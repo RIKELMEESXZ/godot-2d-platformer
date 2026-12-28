@@ -1,0 +1,108 @@
+[gd_scene load_steps=7 format=3 uid="uid://c7t0uchctrls8"]
+
+[ext_resource type="Script" uid="uid://dvwvxs5jmbnjf" path="res://Scripts/touch_controls.gd" id="1_tcgd"]
+[ext_resource type="Texture2D" uid="uid://gmqk8y0dghh2" path="res://pastas/ui/touch_buttons.png" id="2_tctex"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_left"]
+atlas = ExtResource("2_tctex")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_right"]
+atlas = ExtResource("2_tctex")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jump"]
+atlas = ExtResource("2_tctex")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pause"]
+atlas = ExtResource("2_tctex")
+region = Rect2(96, 0, 32, 32)
+
+[node name="TouchControls" type="CanvasLayer"]
+process_mode = 3
+layer = 21
+script = ExtResource("1_tcgd")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GameplayControls" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LeftBtn" type="TextureRect" parent="Root/GameplayControls"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -58.0
+offset_right = 58.0
+offset_bottom = -14.0
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_left")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RightBtn" type="TextureRect" parent="Root/GameplayControls"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 68.0
+offset_top = -58.0
+offset_right = 112.0
+offset_bottom = -14.0
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_right")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="JumpBtn" type="TextureRect" parent="Root/GameplayControls"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -62.0
+offset_right = -16.0
+offset_bottom = -14.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_jump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PauseBtn" type="TextureRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -36.0
+offset_top = 32.0
+offset_right = -8.0
+offset_bottom = 60.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_pause")
+expand_mode = 1
+stretch_mode = 5

@@ -1,0 +1,328 @@
+extends CanvasLayer
+
+const TOUCH_TEX: Texture2D = preload("res://pastas/ui/touch_buttons.png")
+const HIT_PADDING: float = 5.0
+
+@onready var root_control: Control = $Root
+@onready var gameplay_controls: Control = $Root/GameplayControls
+@onready var left_btn: TextureRect = $Root/GameplayControls/LeftBtn
+@onready var right_btn: TextureRect = $Root/GameplayControls/RightBtn
+@onready var jump_btn: TextureRect = $Root/GameplayControls/JumpBtn
+@onready var pause_btn: TextureRect = $Root/PauseBtn
+
+var controls_enabled: bool = false
+var _force_visible: bool = false
+
+var _active_touches: Dictionary = {} # finger_index (int) -> button_key (String)
+var _touch_order: Array[int] = []
+var _touch_holding: Dictionary = {
+	"ui_left": false,
+	"ui_right": false,
+	"jump": false,
+}
+var _pause_finger: int = -1
+var _was_paused: bool = false
+
+var _tex_normal: Dictionary = {}
+var _tex_pressed: Dictionary = {}
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build_button_textures()
+	_apply_button_visuals()
+
+	controls_enabled = _detect_touch_device()
+	_apply_visibility()
+
+	var vp := get_viewport()
+	if vp and not vp.size_changed.is_connected(_update_safe_layout):
+		vp.size_changed.connect(_update_safe_layout)
+	_update_safe_layout()
+
+
+func _exit_tree() -> void:
+	_release_all_gameplay_touches()
+	_active_touches.clear()
+	_touch_order.clear()
+	_pause_finger = -1
+
+
+func _process(_delta: float) -> void:
+	var is_paused := get_tree().paused
+	if is_paused != _was_paused:
+		_was_paused = is_paused
+		if is_paused:
+			_release_all_gameplay_touches()
+		_apply_visibility()
+		_apply_button_visuals()
+
+
+func set_touch_enabled(enabled: bool) -> void:
+	controls_enabled = enabled
+	if not is_visible_active():
+		_release_all_gameplay_touches()
+	_apply_visibility()
+
+
+func set_force_visible(enabled: bool) -> void:
+	_force_visible = enabled
+	if not is_visible_active():
+		_release_all_gameplay_touches()
+	_apply_visibility()
+
+
+func is_visible_active() -> bool:
+	return controls_enabled or _force_visible
+
+
+func _detect_touch_device() -> bool:
+	if DisplayServer.is_touchscreen_available():
+		return true
+	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
+		return true
+	if OS.has_feature("web"):
+		var has_web_touch = JavaScriptBridge.eval("(() => { try { return ((navigator.maxTouchPoints || 0) > 0) || ('ontouchstart' in window) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } })()")
+		if bool(has_web_touch):
+			return true
+	return false
+
+
+func _build_button_textures() -> void:
+	var keys := ["left", "right", "jump", "pause"]
+	for i in range(keys.size()):
+		var k: String = keys[i]
+		var n := AtlasTexture.new()
+		n.atlas = TOUCH_TEX
+		n.region = Rect2(i * 32, 0, 32, 32)
+		_tex_normal[k] = n
+
+		var p := AtlasTexture.new()
+		p.atlas = TOUCH_TEX
+		p.region = Rect2(i * 32, 32, 32, 32)
+		_tex_pressed[k] = p
+
+
+func _apply_visibility() -> void:
+	var active := is_visible_active()
+	if root_control:
+		root_control.visible = active
+	if gameplay_controls:
+		gameplay_controls.visible = active and not get_tree().paused
+
+
+func _update_safe_layout() -> void:
+	if root_control == null:
+		return
+	var vp := get_viewport()
+	if vp == null:
+		return
+
+	var win_size := DisplayServer.window_get_size()
+	var safe := DisplayServer.get_display_safe_area()
+	var pad_left := 14.0
+	var pad_right := 14.0
+	var pad_bottom := 14.0
+	var pad_top_pause := 32.0
+
+	if win_size.x > 0 and win_size.y > 0 and safe.size.x > 0 and safe.size.y > 0:
+		var vp_rect := vp.get_visible_rect().size
+		var sx := vp_rect.x / float(win_size.x)
+		var sy := vp_rect.y / float(win_size.y)
+		pad_left = maxf(14.0, float(safe.position.x) * sx + 8.0)
+		pad_right = maxf(14.0, float(win_size.x - (safe.position.x + safe.size.x)) * sx + 8.0)
+		pad_bottom = maxf(14.0, float(win_size.y - (safe.position.y + safe.size.y)) * sy + 8.0)
+		pad_top_pause = maxf(32.0, float(safe.position.y) * sy + 32.0)
+
+	if left_btn:
+		left_btn.offset_left = pad_left
+		left_btn.offset_right = pad_left + 44.0
+		left_btn.offset_bottom = -pad_bottom
+		left_btn.offset_top = -(pad_bottom + 44.0)
+
+	if right_btn:
+		right_btn.offset_left = pad_left + 54.0
+		right_btn.offset_right = pad_left + 98.0
+		right_btn.offset_bottom = -pad_bottom
+		right_btn.offset_top = -(pad_bottom + 44.0)
+
+	if jump_btn:
+		jump_btn.offset_right = -(pad_right + 2.0)
+		jump_btn.offset_left = -(pad_right + 50.0)
+		jump_btn.offset_bottom = -pad_bottom
+		jump_btn.offset_top = -(pad_bottom + 48.0)
+
+	if pause_btn:
+		pause_btn.offset_right = -maxf(8.0, pad_right - 4.0)
+		pause_btn.offset_left = pause_btn.offset_right - 28.0
+		pause_btn.offset_top = pad_top_pause
+		pause_btn.offset_bottom = pad_top_pause + 28.0
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		var touch: InputEventScreenTouch = event
+		if not controls_enabled and touch.pressed:
+			# Suporte automatico a dispositivos hibridos (toque + teclado)
+			set_touch_enabled(true)
+
+		if not is_visible_active():
+			return
+
+		if touch.pressed:
+			_handle_touch_down(touch.index, touch.position)
+		else:
+			_handle_touch_up(touch.index)
+	elif event is InputEventScreenDrag:
+		if not is_visible_active():
+			return
+		var drag: InputEventScreenDrag = event
+		_handle_touch_drag(drag.index, drag.position)
+
+
+func _hit_test_button(pos: Vector2, allow_pause: bool) -> String:
+	if allow_pause and pause_btn and pause_btn.visible and pause_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "pause"
+	if get_tree().paused:
+		return ""
+	if jump_btn and jump_btn.visible and jump_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "jump"
+	if left_btn and left_btn.visible and left_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "left"
+	if right_btn and right_btn.visible and right_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "right"
+	return ""
+
+
+func _handle_touch_down(finger_idx: int, pos: Vector2) -> void:
+	var hit := _hit_test_button(pos, true)
+	if hit.is_empty():
+		return
+
+	get_viewport().set_input_as_handled()
+
+	if hit == "pause":
+		if _pause_finger == -1:
+			_pause_finger = finger_idx
+			_apply_button_visuals()
+			_trigger_pause_toggle()
+		return
+
+	_active_touches[finger_idx] = hit
+	_touch_order.erase(finger_idx)
+	_touch_order.append(finger_idx)
+	_sync_input_actions()
+	_apply_button_visuals()
+
+
+func _handle_touch_drag(finger_idx: int, pos: Vector2) -> void:
+	if finger_idx == _pause_finger:
+		return
+	if not _active_touches.has(finger_idx):
+		return
+
+	var hit := _hit_test_button(pos, false)
+	var prev: String = _active_touches[finger_idx]
+
+	# Permitir deslizar suavemente o polegar entre esquerda e direita ou soltar ao sair do botao
+	if hit == prev:
+		get_viewport().set_input_as_handled()
+		return
+
+	if hit in ["left", "right", "jump"]:
+		_active_touches[finger_idx] = hit
+		_touch_order.erase(finger_idx)
+		_touch_order.append(finger_idx)
+	else:
+		_active_touches.erase(finger_idx)
+		_touch_order.erase(finger_idx)
+
+	get_viewport().set_input_as_handled()
+	_sync_input_actions()
+	_apply_button_visuals()
+
+
+func _handle_touch_up(finger_idx: int) -> void:
+	var handled := false
+	if finger_idx == _pause_finger:
+		_pause_finger = -1
+		handled = true
+
+	if _active_touches.has(finger_idx):
+		_active_touches.erase(finger_idx)
+		_touch_order.erase(finger_idx)
+		_sync_input_actions()
+		handled = true
+
+	if handled:
+		get_viewport().set_input_as_handled()
+		_apply_button_visuals()
+
+
+func _sync_input_actions() -> void:
+	var want_left := false
+	var want_right := false
+	var want_jump := false
+
+	if not get_tree().paused and is_visible_active():
+		# Se esquerda e direita estiverem pressionadas juntas, priorizar o toque mais recente
+		var latest_dir := ""
+		for idx in _touch_order:
+			var k: String = _active_touches.get(idx, "")
+			if k == "left" or k == "right":
+				latest_dir = k
+			elif k == "jump":
+				want_jump = true
+		want_left = (latest_dir == "left")
+		want_right = (latest_dir == "right")
+
+	_set_touch_action("ui_left", want_left)
+	_set_touch_action("ui_right", want_right)
+	_set_touch_action("jump", want_jump)
+
+
+func _set_touch_action(action_name: String, pressed: bool) -> void:
+	var was_pressed: bool = _touch_holding.get(action_name, false)
+	if pressed == was_pressed:
+		return
+	_touch_holding[action_name] = pressed
+	if pressed:
+		Input.action_press(action_name)
+	else:
+		Input.action_release(action_name)
+
+
+func _release_all_gameplay_touches() -> void:
+	_active_touches.clear()
+	_touch_order.clear()
+	_set_touch_action("ui_left", false)
+	_set_touch_action("ui_right", false)
+	_set_touch_action("jump", false)
+
+
+func _trigger_pause_toggle() -> void:
+	var parent_scene := get_parent()
+	if parent_scene:
+		var pm := parent_scene.get_node_or_null("PauseMenu")
+		if pm and pm.has_method("toggle_pause"):
+			pm.toggle_pause()
+			return
+	# Fallback padrao usando a acao ui_cancel existente
+	var ev := InputEventAction.new()
+	ev.action = "ui_cancel"
+	ev.pressed = true
+	Input.parse_input_event(ev)
+
+
+func _apply_button_visuals() -> void:
+	if _tex_normal.is_empty():
+		return
+	if left_btn:
+		left_btn.texture = _tex_pressed["left"] if _touch_holding["ui_left"] else _tex_normal["left"]
+	if right_btn:
+		right_btn.texture = _tex_pressed["right"] if _touch_holding["ui_right"] else _tex_normal["right"]
+	if jump_btn:
+		jump_btn.texture = _tex_pressed["jump"] if _touch_holding["jump"] else _tex_normal["jump"]
+	if pause_btn:
+		var pause_active := (_pause_finger != -1) or get_tree().paused
+		pause_btn.texture = _tex_pressed["pause"] if pause_active else _tex_normal["pause"]
