@@ -7,6 +7,7 @@ const HIT_PADDING: float = 5.0
 @onready var gameplay_controls: Control = $Root/GameplayControls
 @onready var left_btn: TextureRect = $Root/GameplayControls/LeftBtn
 @onready var right_btn: TextureRect = $Root/GameplayControls/RightBtn
+@onready var attack_btn: TextureRect = $Root/GameplayControls/AttackBtn
 @onready var jump_btn: TextureRect = $Root/GameplayControls/JumpBtn
 @onready var pause_btn: TextureRect = $Root/PauseBtn
 
@@ -19,6 +20,7 @@ var _touch_holding: Dictionary = {
 	"ui_left": false,
 	"ui_right": false,
 	"jump": false,
+	"attack": false,
 }
 var _pause_finger: int = -1
 var _was_paused: bool = false
@@ -110,7 +112,7 @@ func _check_web_touch_bridge() -> bool:
 
 
 func _build_button_textures() -> void:
-	var keys := ["left", "right", "jump", "pause"]
+	var keys := ["left", "right", "jump", "pause", "attack"]
 	for i in range(keys.size()):
 		var k: String = keys[i]
 		var n := AtlasTexture.new()
@@ -171,10 +173,16 @@ func _update_safe_layout() -> void:
 		right_btn.offset_top = -(pad_bottom + 44.0)
 
 	if jump_btn:
-		jump_btn.offset_right = -(pad_right + 2.0)
-		jump_btn.offset_left = -(pad_right + 50.0)
+		jump_btn.offset_right = -pad_right
+		jump_btn.offset_left = -(pad_right + 46.0)
 		jump_btn.offset_bottom = -pad_bottom
-		jump_btn.offset_top = -(pad_bottom + 48.0)
+		jump_btn.offset_top = -(pad_bottom + 46.0)
+
+	if attack_btn:
+		attack_btn.offset_right = -(pad_right + 58.0)
+		attack_btn.offset_left = -(pad_right + 104.0)
+		attack_btn.offset_bottom = -pad_bottom
+		attack_btn.offset_top = -(pad_bottom + 46.0)
 
 	if pause_btn:
 		pause_btn.offset_right = -maxf(8.0, pad_right - 4.0)
@@ -211,6 +219,8 @@ func _hit_test_button(pos: Vector2, allow_pause: bool) -> String:
 		return ""
 	if jump_btn and jump_btn.visible and jump_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
 		return "jump"
+	if attack_btn and attack_btn.visible and attack_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "attack"
 	if left_btn and left_btn.visible and left_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
 		return "left"
 	if right_btn and right_btn.visible and right_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
@@ -253,7 +263,7 @@ func _handle_touch_drag(finger_idx: int, pos: Vector2) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	if hit in ["left", "right", "jump"]:
+	if hit in ["left", "right", "jump", "attack"]:
 		_active_touches[finger_idx] = hit
 		_touch_order.erase(finger_idx)
 		_touch_order.append(finger_idx)
@@ -287,6 +297,7 @@ func _sync_input_actions() -> void:
 	var want_left := false
 	var want_right := false
 	var want_jump := false
+	var want_attack := false
 
 	if not get_tree().paused and is_visible_active():
 		# Se esquerda e direita estiverem pressionadas juntas, priorizar o toque mais recente
@@ -297,12 +308,15 @@ func _sync_input_actions() -> void:
 				latest_dir = k
 			elif k == "jump":
 				want_jump = true
+			elif k == "attack":
+				want_attack = true
 		want_left = (latest_dir == "left")
 		want_right = (latest_dir == "right")
 
 	_set_touch_action("ui_left", want_left)
 	_set_touch_action("ui_right", want_right)
 	_set_touch_action("jump", want_jump)
+	_set_touch_action("attack", want_attack)
 
 
 func _set_touch_action(action_name: String, pressed: bool) -> void:
@@ -322,6 +336,7 @@ func _release_all_gameplay_touches() -> void:
 	_set_touch_action("ui_left", false)
 	_set_touch_action("ui_right", false)
 	_set_touch_action("jump", false)
+	_set_touch_action("attack", false)
 
 
 func _trigger_pause_toggle() -> void:
@@ -347,6 +362,8 @@ func _apply_button_visuals() -> void:
 		right_btn.texture = _tex_pressed["right"] if _touch_holding["ui_right"] else _tex_normal["right"]
 	if jump_btn:
 		jump_btn.texture = _tex_pressed["jump"] if _touch_holding["jump"] else _tex_normal["jump"]
+	if attack_btn:
+		attack_btn.texture = _tex_pressed["attack"] if _touch_holding["attack"] else _tex_normal["attack"]
 	if pause_btn:
 		var pause_active := (_pause_finger != -1) or get_tree().paused
 		pause_btn.texture = _tex_pressed["pause"] if pause_active else _tex_normal["pause"]
