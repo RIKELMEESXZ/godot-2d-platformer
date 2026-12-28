@@ -17,6 +17,9 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	get_tree().paused = false
+	var pm := GameProgress.ensure(get_tree())
+	if pm:
+		pm.pause_journey_timer()
 	if anim_player and anim_player.has_animation("reveal"):
 		anim_player.play("reveal")
 	if hero_anim and hero_anim.has_animation("idle"):
@@ -101,6 +104,10 @@ func _start_fresh_game() -> void:
 	if pm:
 		target_scene = pm.start_new_journey()
 	get_tree().change_scene_to_file(target_scene)
+
+
+func _on_ranking_btn_pressed() -> void:
+	get_tree().change_scene_to_file("res://Scenes/ranking.tscn")
 
 
 func _on_options_btn_pressed() -> void:

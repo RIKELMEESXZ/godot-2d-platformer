@@ -166,7 +166,7 @@ position = Vector2(-56, 8)
 scale = Vector2(2, 2)
 texture = ExtResource("8_props")
 hframes = 8
-vframes = 2
+vframes = 3
 frame = 6
 
 [node name="BlueCrystalLight" type="PointLight2D" parent="ShowcaseLayer/HeroAnchor"]
@@ -182,7 +182,7 @@ position = Vector2(56, 8)
 scale = Vector2(2, 2)
 texture = ExtResource("8_props")
 hframes = 8
-vframes = 2
+vframes = 3
 frame = 14
 
 [node name="CrimsonCrystalLight" type="PointLight2D" parent="ShowcaseLayer/HeroAnchor"]
@@ -198,7 +198,7 @@ position = Vector2(-34, 8)
 scale = Vector2(2, 2)
 texture = ExtResource("8_props")
 hframes = 8
-vframes = 2
+vframes = 3
 frame = 3
 
 [node name="AndroidHero" type="Sprite2D" parent="ShowcaseLayer/HeroAnchor"]
@@ -293,7 +293,7 @@ size_flags_vertical = 4
 
 [node name="MenuButtons" type="VBoxContainer" parent="UI/Margin/Layout/MenuPanel"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 
 [node name="MenuHeader" type="Label" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
@@ -314,6 +314,10 @@ text = "JOGAR"
 visible = false
 layout_mode = 2
 text = "NOVO JOGO"
+
+[node name="ranking_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
+layout_mode = 2
+text = "RANKING"
 
 [node name="options_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
@@ -398,6 +402,7 @@ autoplay = "reveal"
 
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/START_btn" to="." method="_on_start_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/new_game_btn" to="." method="_on_new_game_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/ranking_btn" to="." method="_on_ranking_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/options_btn" to="." method="_on_options_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/creditos_btn" to="." method="_on_creditos_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/sair_btn" to="." method="_on_sair_btn_pressed"]
