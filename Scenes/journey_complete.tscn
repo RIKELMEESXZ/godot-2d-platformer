@@ -1,0 +1,302 @@
+[gd_scene load_steps=16 format=3 uid="uid://c9j0urn3yc0mp"]
+
+[ext_resource type="Script" uid="uid://d01o2i5xpf0a4" path="res://Scripts/journey_complete.gd" id="1_jcgd"]
+[ext_resource type="Theme" uid="uid://d2u8n4t3uithm" path="res://pastas/ui/underground_theme.tres" id="2_theme"]
+[ext_resource type="FontFile" uid="uid://mjaa6r55rihv" path="res://pastas/ui/ui_font_large.fnt" id="3_flarge"]
+[ext_resource type="Texture2D" uid="uid://dokv282gub287" path="res://pastas/underground/bg_cavern_far.png" id="4_bgfar"]
+[ext_resource type="Texture2D" uid="uid://c4bhmatnxt12w" path="res://pastas/underground/bg_cavern_mid.png" id="5_bgmid"]
+[ext_resource type="Texture2D" uid="uid://dp6ktpjlvdqus" path="res://pastas/player/android/android_player.png" id="6_android"]
+[ext_resource type="Texture2D" uid="uid://cu3dqvvqpdqak" path="res://pastas/hud/hud_icons.png" id="7_icons"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_victory_panel"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+bg_color = Color(0.0392157, 0.0666667, 0.12549, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.239216, 0.862745, 0.517647, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blue"]
+atlas = ExtResource("7_icons")
+region = Rect2(12, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_crimson"]
+atlas = ExtResource("7_icons")
+region = Rect2(24, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_depths"]
+atlas = ExtResource("7_icons")
+region = Rect2(72, 0, 12, 12)
+
+[sub_resource type="Animation" id="Animation_idle_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_idle_play"]
+resource_name = "idle"
+length = 0.8
+loop_mode = 1
+step = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_idle"]
+_data = {
+&"RESET": SubResource("Animation_idle_reset"),
+&"idle": SubResource("Animation_idle_play")
+}
+
+[sub_resource type="Animation" id="Animation_fade_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("UI:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_fade_in"]
+resource_name = "fade_in"
+length = 0.55
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("UI:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.55),
+"transitions": PackedFloat32Array(0.5, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fade"]
+_data = {
+&"RESET": SubResource("Animation_fade_reset"),
+&"fade_in": SubResource("Animation_fade_in")
+}
+
+[node name="journey_complete" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_jcgd")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.027451, 0.0392157, 0.0862745, 1)
+
+[node name="BGFar" type="TextureRect" parent="."]
+modulate = Color(0.58, 0.56, 0.96, 0.58)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_bgfar")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BGMid" type="TextureRect" parent="."]
+modulate = Color(0.45, 0.72, 0.88, 0.65)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("5_bgmid")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.06, 0.45)
+
+[node name="UI" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Center" type="CenterContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="UI/Center"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_victory_panel")
+
+[node name="Content" type="VBoxContainer" parent="UI/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Title" type="Label" parent="UI/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.239216, 0.862745, 0.517647, 1)
+theme_override_fonts/font = ExtResource("3_flarge")
+theme_override_font_sizes/font_size = 16
+text = "JORNADA CONCLUÍDA!"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="UI/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.490196, 0.827451, 0.988235, 1)
+text = "TODAS AS REGIÕES SUBTERRÂNEAS EXPLORADAS"
+horizontal_alignment = 1
+
+[node name="HeroBox" type="CenterContainer" parent="UI/Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+
+[node name="HeroHolder" type="Control" parent="UI/Center/Panel/Content/HeroBox"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+
+[node name="AndroidHero" type="Sprite2D" parent="UI/Center/Panel/Content/HeroBox/HeroHolder"]
+position = Vector2(24, 24)
+scale = Vector2(3, 3)
+texture = ExtResource("6_android")
+hframes = 4
+vframes = 5
+frame = 0
+
+[node name="HeroAnim" type="AnimationPlayer" parent="UI/Center/Panel/Content/HeroBox/HeroHolder/AndroidHero"]
+libraries = {
+&"": SubResource("AnimationLibrary_idle")
+}
+autoplay = "idle"
+
+[node name="RegionsRow" type="HBoxContainer" parent="UI/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="BlueIcon" type="TextureRect" parent="UI/Center/Panel/Content/RegionsRow"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+texture = SubResource("AtlasTexture_blue")
+stretch_mode = 5
+
+[node name="BlueTxt" type="Label" parent="UI/Center/Panel/Content/RegionsRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.490196, 0.827451, 0.988235, 1)
+text = "AZUL"
+
+[node name="CrimsonIcon" type="TextureRect" parent="UI/Center/Panel/Content/RegionsRow"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+texture = SubResource("AtlasTexture_crimson")
+stretch_mode = 5
+
+[node name="CrimsonTxt" type="Label" parent="UI/Center/Panel/Content/RegionsRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.643137, 0.686275, 1)
+text = "CARMESIM"
+
+[node name="DepthsIcon" type="TextureRect" parent="UI/Center/Panel/Content/RegionsRow"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+texture = SubResource("AtlasTexture_depths")
+stretch_mode = 5
+
+[node name="DepthsTxt" type="Label" parent="UI/Center/Panel/Content/RegionsRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.705882, 0.996078, 1)
+text = "PROFUNDEZAS"
+
+[node name="SummaryLabel" type="Label" parent="UI/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
+text = "FASES CONCLUÍDAS: 3/3  |  VIDAS RESTANTES: 3"
+horizontal_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="UI/Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.239216, 0.862745, 0.517647, 0.7)
+
+[node name="Buttons" type="HBoxContainer" parent="UI/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="new_journey_btn" type="Button" parent="UI/Center/Panel/Content/Buttons"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "NOVA JORNADA"
+
+[node name="credits_btn" type="Button" parent="UI/Center/Panel/Content/Buttons"]
+custom_minimum_size = Vector2(86, 0)
+layout_mode = 2
+text = "CRÉDITOS"
+
+[node name="menu_btn" type="Button" parent="UI/Center/Panel/Content/Buttons"]
+custom_minimum_size = Vector2(114, 0)
+layout_mode = 2
+text = "MENU PRINCIPAL"
+
+[node name="anim" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_fade")
+}
+autoplay = "fade_in"
+
+[connection signal="pressed" from="UI/Center/Panel/Content/Buttons/new_journey_btn" to="." method="_on_new_journey_btn_pressed"]
+[connection signal="pressed" from="UI/Center/Panel/Content/Buttons/credits_btn" to="." method="_on_credits_btn_pressed"]
+[connection signal="pressed" from="UI/Center/Panel/Content/Buttons/menu_btn" to="." method="_on_menu_btn_pressed"]

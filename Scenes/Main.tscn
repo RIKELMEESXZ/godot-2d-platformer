@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=4 uid="uid://bdv4lpvdggv3r"]
+[gd_scene load_steps=30 format=4 uid="uid://bdv4lpvdggv3r"]
 
 [ext_resource type="PackedScene" uid="uid://b7l4h8suro47" path="res://Scenes/character_body_2d.tscn" id="2_rgh2o"]
 [ext_resource type="PackedScene" uid="uid://csxsf5msxgv25" path="res://Scenes/spike.tscn" id="3_bmxlf"]
@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" uid="uid://d3h7u8d2hudsc" path="res://Scenes/hud.tscn" id="17_hud"]
 [ext_resource type="PackedScene" uid="uid://d6p4u5e2pmenu" path="res://Scenes/pause_menu.tscn" id="18_pause"]
 [ext_resource type="PackedScene" uid="uid://c5c4p7k9b2ecn" path="res://Scenes/checkpoint.tscn" id="19_cp"]
+[ext_resource type="PackedScene" uid="uid://b4p0rtal7c4vn" path="res://Scenes/stage_portal.tscn" id="20_portal"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pbw6q"]
 size = Vector2(128, 27)
@@ -194,10 +195,14 @@ position = Vector2(2840, 936)
 [node name="Wind3" parent="." instance=ExtResource("5_v1gob")]
 position = Vector2(1704, 936)
 
+[node name="StagePortal" parent="." instance=ExtResource("20_portal")]
+position = Vector2(3610, 944)
+
 [node name="FinishAre" type="Area2D" parent="."]
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("13_finish")
+next_scene = "res://Scenes/stage_2_crimson.tscn"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FinishAre"]
 position = Vector2(3610, 942)
