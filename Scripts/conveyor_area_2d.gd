@@ -40,7 +40,7 @@ func _apply_conveyor_effect(object: Node2D) -> void:
 	elif is_moving_against_conveyor:
 		effective_speed *= resistance_multiplier
 	
-	if object.is_on_floor():
+	if object is CharacterBody2D and object.is_on_floor():
 		object.conveyor_velocity = effective_speed
 	else:
 		object.conveyor_velocity = lerp(object.conveyor_velocity, 0.0, 0.1)

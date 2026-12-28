@@ -3,4 +3,6 @@
 [ext_resource type="Script" uid="uid://dg8g8mr5h6tur" path="res://Scripts/conveyor_area_2d__1.gd" id="1_sq7sp"]
 
 [node name="ConveyorArea2D_-1" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
 script = ExtResource("1_sq7sp")
