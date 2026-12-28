@@ -1,0 +1,55 @@
+extends CanvasLayer
+
+@onready var overlay: Control = $Overlay
+@onready var resume_btn: Button = $Overlay/Center/Panel/Content/Buttons/ResumeBtn
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	overlay.visible = false
+
+
+func _exit_tree() -> void:
+	if get_tree().paused:
+		get_tree().paused = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		toggle_pause()
+
+
+func toggle_pause() -> void:
+	if get_tree().paused:
+		resume_game()
+	else:
+		pause_game()
+
+
+func pause_game() -> void:
+	get_tree().paused = true
+	overlay.visible = true
+	if resume_btn:
+		resume_btn.grab_focus()
+
+
+func resume_game() -> void:
+	get_tree().paused = false
+	overlay.visible = false
+
+
+func _on_resume_btn_pressed() -> void:
+	resume_game()
+
+
+func _on_restart_btn_pressed() -> void:
+	get_tree().paused = false
+	overlay.visible = false
+	get_tree().reload_current_scene()
+
+
+func _on_menu_btn_pressed() -> void:
+	get_tree().paused = false
+	overlay.visible = false
+	get_tree().change_scene_to_file("res://Scenes/MainMenu.tscn")

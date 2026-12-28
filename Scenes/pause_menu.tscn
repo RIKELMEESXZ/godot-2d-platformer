@@ -1,0 +1,102 @@
+[gd_scene load_steps=6 format=3 uid="uid://d6p4u5e2pmenu"]
+
+[ext_resource type="Script" uid="uid://bd33d3l6kt0ke" path="res://Scripts/pause_menu.gd" id="1_pmgd"]
+[ext_resource type="Theme" uid="uid://d2u8n4t3uithm" path="res://pastas/ui/underground_theme.tres" id="2_theme"]
+[ext_resource type="FontFile" uid="uid://mjaa6r55rihv" path="res://pastas/ui/ui_font_large.fnt" id="3_flarge"]
+[ext_resource type="Texture2D" uid="uid://dp6ktpjlvdqus" path="res://pastas/player/android/android_player.png" id="4_android"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_android_idle"]
+atlas = ExtResource("4_android")
+region = Rect2(0, 0, 16, 16)
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_pmgd")
+
+[node name="Overlay" type="Control" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.09, 0.65)
+
+[node name="Center" type="CenterContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Overlay/Center"]
+custom_minimum_size = Vector2(226, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Overlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Overlay/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="HeroIcon" type="TextureRect" parent="Overlay/Center/Panel/Content/Header"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+texture = SubResource("AtlasTexture_android_idle")
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Overlay/Center/Panel/Content/Header"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.490196, 0.827451, 0.988235, 1)
+theme_override_fonts/font = ExtResource("3_flarge")
+theme_override_font_sizes/font_size = 16
+text = "PAUSADO"
+
+[node name="Line" type="ColorRect" parent="Overlay/Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.258824, 0.356863, 0.533333, 0.85)
+
+[node name="Buttons" type="VBoxContainer" parent="Overlay/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ResumeBtn" type="Button" parent="Overlay/Center/Panel/Content/Buttons"]
+layout_mode = 2
+text = "CONTINUAR"
+
+[node name="RestartBtn" type="Button" parent="Overlay/Center/Panel/Content/Buttons"]
+layout_mode = 2
+text = "REINICIAR FASE"
+
+[node name="MenuBtn" type="Button" parent="Overlay/Center/Panel/Content/Buttons"]
+layout_mode = 2
+text = "MENU PRINCIPAL"
+
+[node name="Hint" type="Label" parent="Overlay/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 0.9)
+text = "ESC: CONTINUAR"
+horizontal_alignment = 1
+
+[connection signal="pressed" from="Overlay/Center/Panel/Content/Buttons/ResumeBtn" to="." method="_on_resume_btn_pressed"]
+[connection signal="pressed" from="Overlay/Center/Panel/Content/Buttons/RestartBtn" to="." method="_on_restart_btn_pressed"]
+[connection signal="pressed" from="Overlay/Center/Panel/Content/Buttons/MenuBtn" to="." method="_on_menu_btn_pressed"]
