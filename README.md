@@ -1,92 +1,111 @@
-# Jogo de Plataforma 2D Subterrâneo (Godot)
+# Godot 2D Platformer
 
-> **Nome configurado no projeto:** `jogo` (pasta `teste_com_gameover`)
+![Godot 4.8](https://img.shields.io/badge/Godot%20Engine-4.8-478CBF?logo=godotengine&logoColor=white)
+![GDScript](https://img.shields.io/badge/Language-GDScript-355570)
+![Style](https://img.shields.io/badge/Art%20Style-Pixel%20Art-153460)
+![Platform](https://img.shields.io/badge/Platform-Desktop%20%7C%20Web%20Ready-2ea44f)
 
-## Descrição
+Jogo de plataforma 2D em **pixel art** desenvolvido na **Godot Engine 4.8**, inspirado na atmosfera das fases subterrâneas clássicas de plataforma como *Super Mario World*. Explore cavernas escuras, supere obstáculos de precisão, enfrente inimigos e alcance o final da fase.
 
-Um jogo de plataforma 2D em **pixel art** desenvolvido na **Godot Engine**, inspirado na atmosfera das fases subterrâneas de *Super Mario World*. O projeto conta com um menu inicial, tela de créditos e uma fase jogável ambientada em um cenário escuro e subterrâneo repleto de plataformas, obstáculos, espinhos, elementos interativos e inimigos.
+![Gameplay principal — Caverna subterrânea](docs/images/banner_gameplay.png)
 
-## Engine e Versão
+---
 
-- **Engine:** Godot Engine **4.8** (`4.8.stable`)
-- **Renderizador:** Forward Plus
-- **Resolução base (Viewport):** `640 × 320` (`stretch/mode = viewport`)
-- **Filtro de textura padrão:** `Nearest` (`default_texture_filter = 0`, ideal para pixel art)
+## Sobre o Projeto
 
-## Objetivo do Projeto
+O **Godot 2D Platformer** propõe uma experiência direta de plataforma 2D retrô ambientada em um mundo subterrâneo dividido entre cavernas azul-profundas e galerias carmesins. O projeto combina estética pixel art nítida (`640 × 320`, filtro `Nearest`), profundidade em paralaxe multicamada, iluminação ambiental discreta e mecânicas clássicas de movimentação, obstáculos e combate.
 
-Construir e evoluir um jogo de plataforma 2D em pixel art na Godot Engine, combinando estética retrô subterrânea com mecânicas clássicas de movimentação, desvio de obstáculos e combate contra inimigos.
+---
 
-## Funcionalidades Existentes
+## Galeria de Capturas
 
-- **Menu Principal (`Scenes/MainMenu.tscn`):** tela inicial com opções para iniciar o jogo, visualizar os créditos e sair.
-- **Tela de Créditos (`Scenes/titlescream.tscn`):** exibição animada dos créditos da equipe com botão para retornar ao menu principal.
-- **Fase Subterrânea (`Scenes/Main.tscn`):**
+Todas as imagens abaixo são capturas reais do jogo executando na **Godot Engine 4.8**:
+
+| Menu Principal | Esteiras, Espinhos e Jump Pad |
+| :---: | :---: |
+| ![Menu Principal](docs/images/menu_principal.png) | ![Caverna com esteira, espinhos e jump pad](docs/images/caverna_obstaculos.png) |
+
+| Subterrâneo Profundo e Inimigos | Trecho Final da Fase |
+| :---: | :---: |
+| ![Subterrâneo profundo com inimigos e plataformas](docs/images/subterraneo_profundo.png) | ![Área final com cristais luminosos](docs/images/area_final.png) |
+
+---
+
+## Características e Funcionalidades
+
+- **Menu Principal (`Scenes/MainMenu.tscn`):** tela inicial animada com navegação para iniciar a fase, acessar a tela de créditos do jogo e sair *(botão Sair ocultado automaticamente em builds Web)*.
+- **Ambientação Subterrânea (`Scenes/Main.tscn`):**
   - Mapa construído com `TileMapLayer` (`Scenes/word_1.tscn`).
-  - Fundo em paralaxe multicamada (`ParallaxBackground`) com arcos, colunas rochosas e estalactites inspirados em cavernas clássicas de plataforma 2D, com transição suave de tonalidade conforme a profundidade.
-  - Camadas decorativas sem colisão (`Scripts/underground_environment.gd`) com variações de pedra natural nas paredes, estalactites, pedregulhos, pequenas formações rochosas e aglomerados de cristais subterrâneos.
-  - Iluminação ambiental discreta (`CanvasModulate` + `PointLight2D` nos cristais, no personagem e na área final) e partículas sutis de poeira mineral (`CPUParticles2D`).
-- **Personagem Jogável (`Scenes/character_body_2d.tscn`):**
-  - Movimentação horizontal com aceleração e fricção suaves.
-  - Pulo e troca automática de animações (`idle`, `walk`, `jump`, `fall`).
-  - Ataque direcional com área de acerto (`AttackArea2D`).
-- **Obstáculos e Elementos de Fase:**
-  - **Espinhos (`Scenes/spike.tscn`):** levam à tela de Game Over ao contato com o jogador.
-  - **Jump Pads (`Scenes/jump_pad.tscn`):** plataformas elásticas com animação que impulsionam o jogador para cima.
-  - **Esteiras Rolantes (`Scenes/conveyor_area_2d.tscn` e `Scenes/conveyor_area_2d__1.tscn`):** áreas que aplicam velocidade horizontal ao personagem.
-  - **Correntes de Vento (`Scenes/wind.tscn` e `Scenes/wind_area_2d.tscn`):** áreas com animação visual que aplicam impulso vertical ao jogador.
-  - **Área de Finalização (`FinishAre` em `Scenes/Main.tscn`):** conclui a fase ao ser alcançada e encaminha para a tela de créditos.
+  - Fundo em paralaxe multicamada (`ParallaxBackground`) com arcos, pilares rochosos, estalactites e transição suave de tonalidade conforme a profundidade.
+  - Camadas decorativas sem colisão (`Scripts/underground_environment.gd`) com variações naturais nas paredes de pedra, estalactites, pedregulhos, formações rochosas e cristais subterrâneos.
+  - Iluminação ambiental sutil (`CanvasModulate` + `PointLight2D`) e partículas discretas de poeira mineral (`CPUParticles2D`).
+- **Personagem Jogável (`Scenes/character_body_2d.tscn`):** movimentação horizontal com aceleração e fricção, pulo responsivo, animações (`idle`, `walk`, `jump`, `fall`) e ataque direcional.
+- **Obstáculos e Elementos Interativos:**
+  - **Espinhos (`Scenes/spike.tscn`):** levam à tela de Game Over ao contato.
+  - **Jump Pads (`Scenes/jump_pad.tscn`):** plataformas elásticas animadas que impulsionam o personagem para cima.
+  - **Esteiras Rolantes (`Scenes/conveyor_area_2d.tscn` e `Scenes/conveyor_area_2d__1.tscn`):** aplicam velocidade horizontal ao jogador sobre a superfície.
+  - **Correntes de Vento (`Scenes/wind.tscn` e `Scenes/wind_area_2d.tscn`):** aplicam impulso vertical contínuo para atravessar trechos verticais.
+  - **Área de Finalização (`FinishAre`):** encerra a fase ao ser alcançada e encaminha para a tela de créditos.
 - **Inimigos:**
-  - **Inimigo Patrulheiro (`Scenes/character_body_2d_enemy.tscn`):** caminha pelas plataformas, detecta paredes e bordas usando `RayCast2D`, pode ser derrotado pelo ataque do jogador e aciona o Game Over ao contato.
-  - **Inimigo Atirador (`Scenes/character_body_2d_bullet_enemy.tscn` e `Scenes/bullet.tscn`):** detecta a aproximação do jogador, vira na sua direção, dispara projéteis periodicamente (que se destroem ao colidir com paredes ou acertar o jogador) e pode ser derrotado pelo ataque do jogador.
-- **Tela de Game Over (`Scenes/gameover.tscn`):** exibida quando o jogador é atingido por espinhos, inimigos ou projéteis, com animação de entrada (*fade-in*) e botões *Restart* e *Quit Game*.
+  - **Inimigo Patrulheiro (`Scenes/character_body_2d_enemy.tscn`):** patrulha plataformas detectando bordas e paredes com `RayCast2D`, pode ser derrotado pelo ataque do jogador e aciona Game Over ao contato.
+  - **Inimigo Atirador (`Scenes/character_body_2d_bullet_enemy.tscn` e `Scenes/bullet.tscn`):** detecta o jogador, vira na sua direção, dispara projéteis periodicamente e pode ser derrotado pelo ataque.
+- **Tela de Game Over (`Scenes/gameover.tscn`):** tela animada (*fade-in*) acionada ao sofrer dano fatal por espinhos, inimigos ou projéteis, com opção para reiniciar.
+- **Tela de Créditos no Jogo (`Scenes/titlescream.tscn`):** acessível diretamente pelo menu principal ou ao completar a fase.
 
-## Controles Atuais
+---
+
+## Tecnologias Utilizadas
+
+- **Engine:** [Godot Engine 4.8](https://godotengine.org/) (`4.8.stable`)
+- **Linguagem:** GDScript
+- **Renderização:** `Forward Plus` (Desktop) e `GL Compatibility` configurado para exportação Web (`WebGL 2.0`)
+- **Resolução e Gráficos:** Viewport `640 × 320` (`stretch/mode = viewport`) com filtro de textura `Nearest`
+
+---
+
+## Controles
 
 | Ação | Teclas |
 | --- | --- |
 | Mover para a esquerda | `←` (Seta Esquerda) ou `A` |
 | Mover para a direita | `→` (Seta Direita) ou `D` |
 | Pular | `Z` ou `↑` (Seta para Cima) |
-| Mirar ataque (cima/baixo) | `↑` / `↓` |
+| Mirar ataque (cima / baixo) | `↑` / `↓` |
 | Atacar | `X` |
 
-## Como Abrir e Executar na Godot
+---
 
-1. Instale a **Godot Engine 4.8** (disponível em [godotengine.org](https://godotengine.org/)).
-2. Clone ou baixe este repositório:
+## Como Executar o Projeto na Godot 4.8
+
+1. Baixe e instale a **Godot Engine 4.8** em [godotengine.org](https://godotengine.org/).
+2. Clone o repositório:
    ```bash
-   git clone <URL-DO-REPOSITORIO>
+   git clone https://github.com/RIKELMEESXZ/godot-2d-platformer.git
    ```
-3. Abra o **Gerenciador de Projetos da Godot** (*Project Manager*).
-4. Clique em **Importar** (*Import*), navegue até a pasta do projeto e selecione o arquivo `project.godot`.
-5. Clique em **Importar e Editar** (*Import & Edit*).
-6. Pressione **`F5`** (ou clique no botão **Executar Projeto / Play** no canto superior direito) para iniciar o jogo a partir do Menu Principal.
+3. Abra o **Project Manager** da Godot Engine 4.8.
+4. Clique em **Import** (*Importar*), acesse a pasta clonada e selecione o arquivo `project.godot`.
+5. Clique em **Import & Edit** (*Importar e Editar*).
+6. Pressione **`F5`** (ou clique em **Run Project / Play**) para iniciar o jogo a partir do Menu Principal.
 
-## Estrutura de Pastas
+---
+
+## Estrutura do Projeto
 
 ```text
 .
-├── Scenes/          # Cenas do jogo (.tscn), incluindo menu, fase principal, jogador, inimigos e obstáculos
-├── Scripts/         # Scripts GDScript (.gd) e seus arquivos .uid
-├── pastas/          # Sprites, tilesets, fundos em pixel art e recursos do ambiente subterrâneo (`pastas/underground/`)
-├── cenasfim/        # Recursos de tema usados na tela de Game Over
+├── Scenes/          # Cenas do jogo (.tscn): menus, fase principal, jogador, inimigos e obstáculos
+├── Scripts/         # Scripts GDScript (.gd) e metadados (.uid)
+├── pastas/          # Sprites, tilesets, fundos em pixel art e recursos do ambiente subterrâneo
+├── cenasfim/        # Recursos de tema da tela de Game Over
+├── docs/images/     # Capturas reais do jogo utilizadas na documentação (ignoradas pela Godot via .gdignore)
 ├── default_btn.tres # Tema padrão dos botões de interface
-├── project.godot    # Arquivo de configuração principal do projeto Godot
-├── .gitignore       # Regras para evitar versionamento de cache e arquivos temporários
-└── README.md        # Documentação do projeto
+├── project.godot    # Configurações principais do projeto Godot 4.8
+├── .gitignore       # Regras de exclusão de cache e arquivos temporários
+└── README.md        # Documentação do repositório
 ```
 
-## Créditos e Referências
+---
 
-### Equipe (conforme tela de créditos em `pastas/letras.png`)
+## Créditos
 
-- **Roteiro:** Ana, Carlos Augusto, Emilly Vitória, João Pedro Almeida, Lara Queeren, Maria Eduarda, Mary Fernanda, Paulo Henrique, Sarah, Stace
-- **Desenho:** Yasmim, Sophia, Emanuel, Júlia, Greiciane, João Lucas, João Gomez, Áquila, Emilly Raika, Beatriz
-- **Vetorização:** Isaque Miron, Kauã, Cauã Linhares, João Guilherme, Nikalisson, João Pedro Freitas
-- **Programação:** Rikelme Moreira, João Victor Oliveira, Juan Riquelme Sardinha, Arthur Martins, Gabriel Peixoto, Lucas Miranda
-
-### Referências
-
-- Inspiração visual e temática: fases subterrâneas de *Super Mario World* (Nintendo).
-- Engine: [Godot Engine](https://godotengine.org/).
+Os créditos completos da equipe envolvida no desenvolvimento estão preservados e podem ser visualizados diretamente dentro do jogo através do botão **CREDITOS** no Menu Principal.
