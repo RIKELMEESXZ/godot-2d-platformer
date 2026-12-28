@@ -57,4 +57,8 @@ func die() -> void:
 
 func _on_area_2d_enemy_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
-		get_tree().call_deferred("change_scene_to_file", "res://Scenes/gameover.tscn")
+		var pm := GameProgress.ensure(get_tree())
+		if pm:
+			pm.handle_player_death(body)
+		else:
+			get_tree().call_deferred("change_scene_to_file", "res://Scenes/gameover.tscn")
