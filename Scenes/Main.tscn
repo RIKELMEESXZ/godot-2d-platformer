@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=4 uid="uid://bdv4lpvdggv3r"]
+[gd_scene load_steps=27 format=4 uid="uid://bdv4lpvdggv3r"]
 
 [ext_resource type="PackedScene" uid="uid://b7l4h8suro47" path="res://Scenes/character_body_2d.tscn" id="2_rgh2o"]
 [ext_resource type="PackedScene" uid="uid://csxsf5msxgv25" path="res://Scenes/spike.tscn" id="3_bmxlf"]
@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" uid="uid://dokv282gub287" path="res://pastas/underground/bg_cavern_far.png" id="14_bgfar"]
 [ext_resource type="Texture2D" uid="uid://c4bhmatnxt12w" path="res://pastas/underground/bg_cavern_mid.png" id="15_bgmid"]
 [ext_resource type="Script" uid="uid://ciufm6587l4bu" path="res://Scripts/underground_environment.gd" id="16_ugenv"]
+[ext_resource type="PackedScene" uid="uid://d3h7u8d2hudsc" path="res://Scenes/hud.tscn" id="17_hud"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pbw6q"]
 size = Vector2(128, 27)
@@ -90,6 +91,8 @@ centered = false
 
 [node name="UndergroundEnvironment" type="Node2D" parent="."]
 script = ExtResource("16_ugenv")
+
+[node name="HUD" parent="." instance=ExtResource("17_hud")]
 
 [node name="ConveyorArea2D" parent="." instance=ExtResource("4_rgh2o")]
 
