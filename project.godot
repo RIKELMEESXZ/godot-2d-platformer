@@ -182,6 +182,7 @@ jump={
 2d_physics/layer_3="enemy"
 2d_physics/layer_4="attack"
 2d_physics/layer_5="spikes"
+2d_physics/layer_6="hurtbox"
 
 [rendering]
 

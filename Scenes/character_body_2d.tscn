@@ -70,6 +70,7 @@ tracks/0/keys = {
 [sub_resource type="Animation" id="Animation_gbyq6"]
 resource_name = "walk"
 length = 0.2
+loop_mode = 1
 step = 0.05
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -100,7 +101,8 @@ size = Vector2(7, 7)
 size = Vector2(4, 7)
 
 [node name="CharacterBody2D" type="CharacterBody2D"]
-collision_mask = 21
+collision_layer = 2
+collision_mask = 1
 script = ExtResource("1_it8n0")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]

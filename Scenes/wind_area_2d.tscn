@@ -3,4 +3,6 @@
 [ext_resource type="Script" uid="uid://cn48dqlsuih1r" path="res://Scripts/wind_area_2d.gd" id="1_pr8uw"]
 
 [node name="WindArea2D" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
 script = ExtResource("1_pr8uw")

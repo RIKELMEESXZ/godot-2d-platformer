@@ -8,8 +8,8 @@ extends CharacterBody2D
 const MAX_SPEED: float = 150.0
 const ACCELERATION: float = 18.5
 const FRICTION: float = 22.5
-const JUMP_HEIGHT: float = -250
-const GRAVITY: float = 14.5
+const JUMP_HEIGHT: float = -250.0
+const GRAVITY: float = 870.0
 const jump_pad_height: float = -500.0
 
 var look_dir: Vector2 = Vector2.RIGHT
@@ -20,6 +20,7 @@ var attack_distance: float = 10.0
 var conveyor_velocity: float = 0.0
 var wind_velocity: Vector2 = Vector2.ZERO
 var is_player_var: bool = true
+var hit_enemies: Array = []
 
 func _ready() -> void:
 	add_to_group("player")
@@ -39,12 +40,12 @@ func _physics_process(delta: float) -> void:
 	var y_input: float = Input.get_axis("ui_up", "ui_down")
 	look_dir.y = y_input
 	
-	if is_on_floor() and Input.is_action_just_pressed("ui_up"):
+	if is_on_floor() and (Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_up")):
 		velocity.y = JUMP_HEIGHT
 		
-	velocity.y += GRAVITY  if wind_velocity.y == 0.0 else 0.0
+	velocity.y += GRAVITY * delta if wind_velocity.y == 0.0 else 0.0
 	velocity.x += conveyor_velocity
-	velocity += wind_velocity * 1.0
+	velocity += wind_velocity * 60.0 * delta
 	
 	move_and_slide()
 	_animation(x_input)
@@ -58,6 +59,7 @@ func _attack_logic(delta:float) -> void:
 			else:
 				AttackParent.rotation_degrees = 0 if look_dir.x > 0 else 180
 				
+			hit_enemies.clear()
 			AttackArea2D.get_node("CollisionShape2D").disabled = false
 			Attack_duration_timer = TotalAttackDuration
 			AttackSprite.position.x = 0.0
@@ -84,10 +86,12 @@ func _animation(x_input: float) -> void:
 func _on_attack_area_entered(area: Area2D) -> void:
 	if area.is_in_group("enemy_hurtbox"):
 		var enemy = area.get_parent()
-		if enemy.has_method("take_damage"):
+		if enemy and enemy not in hit_enemies and enemy.has_method("take_damage"):
+			hit_enemies.append(enemy)
 			enemy.take_damage(1)
 
 func _on_attack_body_entered(body: Node2D) -> void:
 	if body.is_in_group("enemy"):
-		if body.has_method("take_damage"):
+		if body not in hit_enemies and body.has_method("take_damage"):
+			hit_enemies.append(body)
 			body.take_damage(1)
