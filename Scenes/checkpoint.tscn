@@ -1,0 +1,48 @@
+[gd_scene load_steps=5 format=3 uid="uid://c5c4p7k9b2ecn"]
+
+[ext_resource type="Script" uid="uid://0yjvxsit2v4v" path="res://Scripts/checkpoint.gd" id="1_cpgd"]
+[ext_resource type="Texture2D" uid="uid://j2mly711v2fr" path="res://pastas/underground/checkpoint_beacon.png" id="2_beacon"]
+[ext_resource type="Texture2D" uid="uid://caj7jsmg6t450" path="res://pastas/underground/light_glow.png" id="3_glow"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cp"]
+size = Vector2(24, 34)
+
+[node name="Checkpoint" type="Area2D"]
+z_index = -1
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_cpgd")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -12)
+texture = ExtResource("2_beacon")
+hframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -17)
+shape = SubResource("RectangleShape2D_cp")
+
+[node name="GlowLight" type="PointLight2D" parent="."]
+visible = false
+position = Vector2(0, -18)
+color = Color(0.239216, 0.862745, 0.517647, 1)
+energy = 0.72
+texture = ExtResource("3_glow")
+texture_scale = 2.0
+
+[node name="ActivationBurst" type="CPUParticles2D" parent="."]
+position = Vector2(0, -18)
+emitting = false
+amount = 14
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.85
+direction = Vector2(0, -1)
+spread = 160.0
+gravity = Vector2(0, 60)
+initial_velocity_min = 24.0
+initial_velocity_max = 58.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color = Color(0.584314, 0.968627, 0.745098, 0.95)

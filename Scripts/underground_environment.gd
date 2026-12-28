@@ -107,7 +107,7 @@ func _build_decorative_layers(main: Node, tilemap: TileMapLayer) -> void:
 	for child in main.get_children():
 		if child is Node2D and child != self and child != tilemap:
 			var cname: String = child.name
-			if cname.begins_with("jump_pad") or cname.begins_with("Wind") or cname.begins_with("CharacterBody2D"):
+			if cname.begins_with("jump_pad") or cname.begins_with("Wind") or cname.begins_with("CharacterBody2D") or cname.begins_with("Checkpoint"):
 				var cpos := tilemap.local_to_map(tilemap.to_local(child.global_position))
 				for dx in range(-2, 3):
 					for dy in range(-2, 3):

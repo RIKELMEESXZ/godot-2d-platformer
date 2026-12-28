@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=4 uid="uid://bdv4lpvdggv3r"]
+[gd_scene load_steps=29 format=4 uid="uid://bdv4lpvdggv3r"]
 
 [ext_resource type="PackedScene" uid="uid://b7l4h8suro47" path="res://Scenes/character_body_2d.tscn" id="2_rgh2o"]
 [ext_resource type="PackedScene" uid="uid://csxsf5msxgv25" path="res://Scenes/spike.tscn" id="3_bmxlf"]
@@ -17,6 +17,7 @@
 [ext_resource type="Script" uid="uid://ciufm6587l4bu" path="res://Scripts/underground_environment.gd" id="16_ugenv"]
 [ext_resource type="PackedScene" uid="uid://d3h7u8d2hudsc" path="res://Scenes/hud.tscn" id="17_hud"]
 [ext_resource type="PackedScene" uid="uid://d6p4u5e2pmenu" path="res://Scenes/pause_menu.tscn" id="18_pause"]
+[ext_resource type="PackedScene" uid="uid://c5c4p7k9b2ecn" path="res://Scenes/checkpoint.tscn" id="19_cp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pbw6q"]
 size = Vector2(128, 27)
@@ -96,6 +97,22 @@ script = ExtResource("16_ugenv")
 [node name="HUD" parent="." instance=ExtResource("17_hud")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("18_pause")]
+
+[node name="CheckpointStart" parent="." instance=ExtResource("19_cp")]
+position = Vector2(49, 272)
+checkpoint_id = "stage_1_start"
+stage_id = "stage_1"
+is_initial = true
+
+[node name="Checkpoint1" parent="." instance=ExtResource("19_cp")]
+position = Vector2(588, 272)
+checkpoint_id = "stage_1_cp_1"
+stage_id = "stage_1"
+
+[node name="Checkpoint2" parent="." instance=ExtResource("19_cp")]
+position = Vector2(1336, 944)
+checkpoint_id = "stage_1_cp_2"
+stage_id = "stage_1"
 
 [node name="ConveyorArea2D" parent="." instance=ExtResource("4_rgh2o")]
 
