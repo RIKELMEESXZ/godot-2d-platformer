@@ -1,0 +1,8 @@
+Android Robot Pixel Art Adaptation — Attribution Notice
+
+The Android robot is reproduced or modified from work created and shared by Google
+and used according to terms described in the Creative Commons 3.0 Attribution License
+(https://creativecommons.org/licenses/by/3.0/).
+
+This game is an independent project and is not affiliated with, sponsored by,
+or endorsed by Google LLC.
