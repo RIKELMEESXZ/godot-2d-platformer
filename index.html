@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<meta name="description" content="Android Cavern — Jogo de plataforma 2D em pixel art desenvolvido na Godot Engine 4.8.">
+	<title>Android Cavern</title>
+	<style>
+:root {
+	--bg-deep: #050912;
+	--bg-blue: #0e1d3a;
+	--bg-crimson: #2a0f1c;
+	--border-blue: #425b88;
+	--accent-green: #3ddc84;
+	--accent-cyan: #7dd3fc;
+	--accent-crimson: #f43f5e;
+	--text-main: #e6f0ff;
+	--text-muted: #93adc9;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html, body {
+	margin: 0;
+	padding: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background:
+		radial-gradient(circle at 20% 20%, rgba(30, 64, 128, 0.30), transparent 55%),
+		radial-gradient(circle at 82% 80%, rgba(159, 32, 66, 0.24), transparent 55%),
+		var(--bg-deep);
+	color: var(--text-main);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+	touch-action: none;
+	user-select: none;
+}
+
+#stage {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+#canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+	outline: none;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#fullscreen-btn {
+	position: fixed;
+	right: 12px;
+	bottom: 12px;
+	z-index: 20;
+	padding: 6px 10px;
+	border: 1px solid var(--border-blue);
+	background: rgba(8, 15, 29, 0.78);
+	color: var(--accent-cyan);
+	font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	letter-spacing: 0.06em;
+	cursor: pointer;
+	opacity: 0.72;
+	transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+#fullscreen-btn:hover,
+#fullscreen-btn:focus-visible {
+	opacity: 1;
+	border-color: var(--accent-green);
+	color: var(--accent-green);
+	outline: none;
+}
+
+#status {
+	position: fixed;
+	inset: 0;
+	z-index: 30;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 14px;
+	padding: 24px;
+	background:
+		radial-gradient(circle at 25% 25%, rgba(28, 63, 122, 0.38), transparent 55%),
+		radial-gradient(circle at 78% 75%, rgba(145, 28, 59, 0.30), transparent 55%),
+		var(--bg-deep);
+	visibility: hidden;
+}
+
+.status-card {
+	width: min(460px, 92vw);
+	padding: 24px 26px;
+	border: 2px solid var(--border-blue);
+	background: rgba(9, 17, 33, 0.94);
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+	text-align: center;
+}
+
+.status-title {
+	margin: 0 0 6px 0;
+	font-size: clamp(20px, 4vw, 28px);
+	letter-spacing: 0.14em;
+	color: var(--accent-green);
+	text-shadow: 0 0 14px rgba(61, 220, 132, 0.28);
+}
+
+.status-subtitle {
+	margin: 0 0 18px 0;
+	font-size: 12px;
+	letter-spacing: 0.08em;
+	color: var(--accent-cyan);
+	text-transform: uppercase;
+}
+
+#status-splash {
+	display: none;
+}
+
+#status-progress-wrap {
+	display: none;
+	flex-direction: column;
+	gap: 8px;
+}
+
+#status-progress-bar {
+	width: 100%;
+	height: 12px;
+	border: 1px solid var(--border-blue);
+	background: #070d19;
+	overflow: hidden;
+}
+
+#status-progress-fill {
+	width: 0%;
+	height: 100%;
+	background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
+	transition: width 0.12s linear;
+}
+
+#status-progress-text {
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+#status-notice {
+	display: none;
+	margin-top: 10px;
+	padding: 12px 14px;
+	border: 1px solid var(--accent-crimson);
+	background: rgba(91, 27, 45, 0.55);
+	color: #ffe4e6;
+	font-size: 13px;
+	line-height: 1.45;
+	text-align: left;
+	word-break: break-word;
+}
+
+.controls-hint {
+	margin-top: 16px;
+	padding-top: 12px;
+	border-top: 1px solid rgba(66, 91, 136, 0.45);
+	font-size: 11px;
+	color: var(--text-muted);
+	letter-spacing: 0.04em;
+}
+	</style>
+	<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+	<div id="stage">
+		<canvas id="canvas" tabindex="0">
+			Seu navegador não oferece suporte ao elemento canvas HTML5.
+		</canvas>
+	</div>
+
+	<button id="fullscreen-btn" type="button" title="Alternar tela cheia" hidden>TELA CHEIA</button>
+
+	<noscript>
+		<div style="padding:24px;text-align:center;color:#ffe4e6;">
+			JavaScript precisa estar habilitado para executar Android Cavern no navegador.
+		</div>
+	</noscript>
+
+	<div id="status">
+		<div class="status-card">
+			<h1 class="status-title">ANDROID CAVERN</h1>
+			<p class="status-subtitle">Plataforma 2D Subterrânea · Godot 4.8</p>
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<div id="status-progress-wrap">
+				<div id="status-progress-bar">
+					<div id="status-progress-fill"></div>
+				</div>
+				<div id="status-progress-text">Carregando recursos do jogo...</div>
+			</div>
+			<div id="status-notice"></div>
+			<div class="controls-hint">
+				SETAS / A D: Mover &nbsp;|&nbsp; Z / ↑: Pular &nbsp;|&nbsp; X: Atacar &nbsp;|&nbsp; ESC: Pausa
+			</div>
+		</div>
+	</div>
+
+	<script src="index.js"></script>
+	<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":888624,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const canvas = document.getElementById('canvas');
+	const fullscreenBtn = document.getElementById('fullscreen-btn');
+	const statusOverlay = document.getElementById('status');
+	const progressWrap = document.getElementById('status-progress-wrap');
+	const progressFill = document.getElementById('status-progress-fill');
+	const progressText = document.getElementById('status-progress-text');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			if (document.fullscreenEnabled && fullscreenBtn) {
+				fullscreenBtn.hidden = false;
+			}
+			canvas.focus();
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		progressWrap.style.display = mode === 'progress' ? 'flex' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		text.split('\n').forEach((line, idx) => {
+			if (idx > 0) {
+				statusNotice.appendChild(document.createElement('br'));
+			}
+			statusNotice.appendChild(document.createTextNode(line));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('Ocorreu um erro desconhecido ao carregar o jogo.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	function updateFullscreenLabel() {
+		if (!fullscreenBtn) return;
+		const isFs = Boolean(document.fullscreenElement);
+		fullscreenBtn.textContent = isFs ? 'SAIR TELA CHEIA' : 'TELA CHEIA';
+	}
+
+	if (fullscreenBtn) {
+		fullscreenBtn.addEventListener('click', () => {
+			if (document.fullscreenElement) {
+				document.exitFullscreen().catch(() => {});
+			} else {
+				const target = document.getElementById('stage') || document.documentElement;
+				target.requestFullscreen().catch(() => {});
+			}
+			canvas.focus();
+		});
+		document.addEventListener('fullscreenchange', () => {
+			updateFullscreenLabel();
+			canvas.focus();
+		});
+	}
+
+	canvas.addEventListener('pointerdown', () => {
+		canvas.focus();
+	});
+
+	window.addEventListener('keydown', (ev) => {
+		if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(ev.code)) {
+			ev.preventDefault();
+		}
+	}, { passive: false });
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		const missingMsg = 'Recursos obrigatórios ausentes neste navegador:\n' + missing.join('\n');
+		displayFailureNotice(missingMsg);
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					const pct = Math.min(100, Math.round((current / total) * 100));
+					progressFill.style.width = pct + '%';
+					progressText.textContent = 'Carregando Android Cavern... ' + pct + '%';
+				} else {
+					progressFill.style.width = '100%';
+					progressText.textContent = 'Inicializando engine WebAssembly...';
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+	</script>
+</body>
+</html>
+
