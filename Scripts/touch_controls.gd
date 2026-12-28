@@ -22,6 +22,7 @@ var _touch_holding: Dictionary = {
 }
 var _pause_finger: int = -1
 var _was_paused: bool = false
+var _web_poll_accum: float = 0.0
 
 var _tex_normal: Dictionary = {}
 var _tex_pressed: Dictionary = {}
@@ -39,6 +40,13 @@ func _ready() -> void:
 	if vp and not vp.size_changed.is_connected(_update_safe_layout):
 		vp.size_changed.connect(_update_safe_layout)
 	_update_safe_layout()
+	call_deferred("_deferred_init_check")
+
+
+func _deferred_init_check() -> void:
+	if not controls_enabled and _detect_touch_device():
+		set_touch_enabled(true)
+	_update_safe_layout()
 
 
 func _exit_tree() -> void:
@@ -48,7 +56,14 @@ func _exit_tree() -> void:
 	_pause_finger = -1
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if OS.has_feature("web") and not controls_enabled:
+		_web_poll_accum += delta
+		if _web_poll_accum >= 0.25:
+			_web_poll_accum = 0.0
+			if _check_web_touch_bridge():
+				set_touch_enabled(true)
+
 	var is_paused := get_tree().paused
 	if is_paused != _was_paused:
 		_was_paused = is_paused
@@ -82,10 +97,16 @@ func _detect_touch_device() -> bool:
 	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
 		return true
 	if OS.has_feature("web"):
-		var has_web_touch = JavaScriptBridge.eval("(() => { try { return ((navigator.maxTouchPoints || 0) > 0) || ('ontouchstart' in window) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } })()")
-		if bool(has_web_touch):
-			return true
+		return _check_web_touch_bridge()
 	return false
+
+
+func _check_web_touch_bridge() -> bool:
+	if not OS.has_feature("web"):
+		return false
+	var js_expr := "(() => { try { if (window.__acTouchState && window.__acTouchState.check()) return 1; if ((navigator.maxTouchPoints || 0) > 0 || (navigator.msMaxTouchPoints || 0) > 0 || ('ontouchstart' in window)) return 1; if (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(any-pointer: coarse)').matches || window.matchMedia('(hover: none) and (any-hover: none)').matches)) return 1; return 0; } catch (e) { return 0; } })()"
+	var res = JavaScriptBridge.eval(js_expr)
+	return int(res) == 1
 
 
 func _build_button_textures() -> void:
@@ -118,21 +139,24 @@ func _update_safe_layout() -> void:
 	if vp == null:
 		return
 
-	var win_size := DisplayServer.window_get_size()
-	var safe := DisplayServer.get_display_safe_area()
 	var pad_left := 14.0
 	var pad_right := 14.0
 	var pad_bottom := 14.0
 	var pad_top_pause := 32.0
 
-	if win_size.x > 0 and win_size.y > 0 and safe.size.x > 0 and safe.size.y > 0:
-		var vp_rect := vp.get_visible_rect().size
-		var sx := vp_rect.x / float(win_size.x)
-		var sy := vp_rect.y / float(win_size.y)
-		pad_left = maxf(14.0, float(safe.position.x) * sx + 8.0)
-		pad_right = maxf(14.0, float(win_size.x - (safe.position.x + safe.size.x)) * sx + 8.0)
-		pad_bottom = maxf(14.0, float(win_size.y - (safe.position.y + safe.size.y)) * sy + 8.0)
-		pad_top_pause = maxf(32.0, float(safe.position.y) * sy + 32.0)
+	# Na Web, o canvas ja ocupa a area segura do navegador (100dvh); evitar subtrair window.screen de canvas
+	# (que diverge em Opera/Chrome Android com barras de endereco ou DPR alto e pode empurrar botoes para fora).
+	if not OS.has_feature("web"):
+		var win_size := DisplayServer.window_get_size()
+		var safe := DisplayServer.get_display_safe_area()
+		if win_size.x > 0 and win_size.y > 0 and safe.size.x > 0 and safe.size.y > 0:
+			var vp_rect := vp.get_visible_rect().size
+			var sx := vp_rect.x / float(win_size.x)
+			var sy := vp_rect.y / float(win_size.y)
+			pad_left = clampf(float(safe.position.x) * sx + 8.0, 14.0, 48.0)
+			pad_right = clampf(float(win_size.x - (safe.position.x + safe.size.x)) * sx + 8.0, 14.0, 48.0)
+			pad_bottom = clampf(float(win_size.y - (safe.position.y + safe.size.y)) * sy + 8.0, 14.0, 48.0)
+			pad_top_pause = clampf(float(safe.position.y) * sy + 32.0, 32.0, 64.0)
 
 	if left_btn:
 		left_btn.offset_left = pad_left
