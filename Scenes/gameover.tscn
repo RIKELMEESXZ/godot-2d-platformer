@@ -1,32 +1,71 @@
-[gd_scene load_steps=8 format=3 uid="uid://cu2w8w3edn36x"]
+[gd_scene load_steps=15 format=3 uid="uid://cu2w8w3edn36x"]
 
 [ext_resource type="Script" uid="uid://sot5jhggijrk" path="res://Scripts/gameover.gd" id="1_eeur3"]
-[ext_resource type="Texture2D" uid="uid://dllfnr6buk8lf" path="res://Scenes/game_over.png" id="1_tpdqf"]
-[ext_resource type="Theme" uid="uid://dem0h6p8a2u61" path="res://cenasfim/new_theme.tres" id="2_tpdqf"]
+[ext_resource type="Theme" uid="uid://d2u8n4t3uithm" path="res://pastas/ui/underground_theme.tres" id="2_theme"]
+[ext_resource type="FontFile" uid="uid://mjaa6r55rihv" path="res://pastas/ui/ui_font_large.fnt" id="3_flarge"]
+[ext_resource type="Texture2D" uid="uid://dokv282gub287" path="res://pastas/underground/bg_cavern_far.png" id="4_bgfar"]
+[ext_resource type="Texture2D" uid="uid://c4bhmatnxt12w" path="res://pastas/underground/bg_cavern_mid.png" id="5_bgmid"]
+[ext_resource type="Texture2D" uid="uid://dp6ktpjlvdqus" path="res://pastas/player/android/android_player.png" id="6_android"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tpdqf"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_crimson_panel"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.0823529, 0.0313726, 0.0627451, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.682353, 0.184314, 0.270588, 1)
+
+[sub_resource type="Animation" id="Animation_death_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [16]
+}
+
+[sub_resource type="Animation" id="Animation_death_play"]
+resource_name = "death"
+length = 0.72
+step = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.36, 0.54),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [16, 17, 18, 19]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_death"]
+_data = {
+&"RESET": SubResource("Animation_death_reset"),
+&"death": SubResource("Animation_death_play")
+}
 
 [sub_resource type="Animation" id="Animation_kctv7"]
 length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("ColorRect:modulate")
+tracks/0/path = NodePath("UI:modulate")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Color(1, 1, 1, 1)]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("VBoxContainer:modulate")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
@@ -35,27 +74,16 @@ tracks/1/keys = {
 
 [sub_resource type="Animation" id="Animation_eeur3"]
 resource_name = "fade_in"
+length = 0.55
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("ColorRect:modulate")
+tracks/0/path = NodePath("UI:modulate")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.5),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("VBoxContainer:modulate")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0.46666667, 0.93333334),
-"transitions": PackedFloat32Array(1, 1),
+"times": PackedFloat32Array(0, 0.55),
+"transitions": PackedFloat32Array(0.5, 1),
 "update": 0,
 "values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
 }
@@ -67,12 +95,14 @@ _data = {
 }
 
 [node name="gameover" type="Control"]
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
 script = ExtResource("1_eeur3")
 
 [node name="ColorRect" type="ColorRect" parent="."]
@@ -82,43 +112,122 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+color = Color(0.0470588, 0.0196078, 0.0392157, 1)
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="BGFar" type="TextureRect" parent="."]
+modulate = Color(0.9, 0.42, 0.52, 0.55)
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -84.0
-offset_top = -56.0
-offset_right = 84.0
-offset_bottom = 56.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_bgfar")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BGMid" type="TextureRect" parent="."]
+modulate = Color(0.82, 0.36, 0.46, 0.65)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("5_bgmid")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.01, 0.02, 0.52)
+
+[node name="UI" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="gameover_tittle" type="TextureRect" parent="VBoxContainer"]
-layout_mode = 2
-texture = ExtResource("1_tpdqf")
+[node name="Center" type="CenterContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
+[node name="Panel" type="PanelContainer" parent="UI/Center"]
+custom_minimum_size = Vector2(310, 0)
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_tpdqf")
+theme_override_styles/panel = SubResource("StyleBoxFlat_crimson_panel")
 
-[node name="restart_btn" type="Button" parent="VBoxContainer"]
+[node name="Content" type="VBoxContainer" parent="UI/Center/Panel"]
 layout_mode = 2
-theme = ExtResource("2_tpdqf")
-text = "Restart"
+theme_override_constants/separation = 8
 
-[node name="HSeparator2" type="HSeparator" parent="VBoxContainer"]
+[node name="Title" type="Label" parent="UI/Center/Panel/Content"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_tpdqf")
+theme_override_colors/font_color = Color(0.984314, 0.443137, 0.521569, 1)
+theme_override_fonts/font = ExtResource("3_flarge")
+theme_override_font_sizes/font_size = 16
+text = "GAME OVER"
+horizontal_alignment = 1
 
-[node name="quitgame" type="Button" parent="VBoxContainer"]
+[node name="Message" type="Label" parent="UI/Center/Panel/Content"]
 layout_mode = 2
-theme = ExtResource("2_tpdqf")
-text = "Quit Game"
+theme_override_colors/font_color = Color(0.945098, 0.858824, 0.882353, 1)
+text = "O ROBÔ ANDROID FOI DERROTADO"
+horizontal_alignment = 1
+
+[node name="HeroBox" type="CenterContainer" parent="UI/Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+
+[node name="HeroHolder" type="Control" parent="UI/Center/Panel/Content/HeroBox"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+
+[node name="AndroidDefeated" type="Sprite2D" parent="UI/Center/Panel/Content/HeroBox/HeroHolder"]
+position = Vector2(24, 24)
+scale = Vector2(3, 3)
+texture = ExtResource("6_android")
+hframes = 4
+vframes = 5
+frame = 16
+
+[node name="DeathAnim" type="AnimationPlayer" parent="UI/Center/Panel/Content/HeroBox/HeroHolder/AndroidDefeated"]
+libraries = {
+&"": SubResource("AnimationLibrary_death")
+}
+autoplay = "death"
+
+[node name="Divider" type="ColorRect" parent="UI/Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.682353, 0.184314, 0.270588, 0.85)
+
+[node name="Buttons" type="VBoxContainer" parent="UI/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="restart_btn" type="Button" parent="UI/Center/Panel/Content/Buttons"]
+layout_mode = 2
+text = "TENTAR NOVAMENTE"
+
+[node name="menu_btn" type="Button" parent="UI/Center/Panel/Content/Buttons"]
+layout_mode = 2
+text = "MENU PRINCIPAL"
+
+[node name="quitgame" type="Button" parent="UI/Center/Panel/Content/Buttons"]
+layout_mode = 2
+text = "SAIR"
 
 [node name="anim" type="AnimationPlayer" parent="."]
 libraries = {
@@ -126,5 +235,6 @@ libraries = {
 }
 autoplay = "fade_in"
 
-[connection signal="pressed" from="VBoxContainer/restart_btn" to="." method="_on_restart_btn_pressed"]
-[connection signal="pressed" from="VBoxContainer/quitgame" to="." method="_on_quitgame_pressed"]
+[connection signal="pressed" from="UI/Center/Panel/Content/Buttons/restart_btn" to="." method="_on_restart_btn_pressed"]
+[connection signal="pressed" from="UI/Center/Panel/Content/Buttons/menu_btn" to="." method="_on_menu_btn_pressed"]
+[connection signal="pressed" from="UI/Center/Panel/Content/Buttons/quitgame" to="." method="_on_quitgame_pressed"]
