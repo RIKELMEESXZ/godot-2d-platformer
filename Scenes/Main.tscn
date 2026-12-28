@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=4 uid="uid://bdv4lpvdggv3r"]
+[gd_scene load_steps=23 format=4 uid="uid://bdv4lpvdggv3r"]
 
 [ext_resource type="PackedScene" uid="uid://b7l4h8suro47" path="res://Scenes/character_body_2d.tscn" id="2_rgh2o"]
 [ext_resource type="PackedScene" uid="uid://csxsf5msxgv25" path="res://Scenes/spike.tscn" id="3_bmxlf"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://cwh1mupbkkta1" path="res://Scenes/jump_pad.tscn" id="10_bmxlf"]
 [ext_resource type="PackedScene" uid="uid://bqksyxw28f2jh" path="res://Scenes/conveyor_area_2d__1.tscn" id="11_4kpch"]
 [ext_resource type="PackedScene" uid="uid://b6wg8ic11es1y" path="res://Scenes/character_body_2d_bullet_enemy.tscn" id="12_grg3l"]
+[ext_resource type="Script" uid="uid://c7q785i1fm7jo" path="res://Scripts/finish_area.gd" id="13_finish"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pbw6q"]
 size = Vector2(128, 27)
@@ -47,7 +48,6 @@ radius = 69.260376
 [node name="CharacterBody2D" parent="." instance=ExtResource("2_rgh2o")]
 position = Vector2(49, 264)
 scale = Vector2(2, 2)
-collision_layer = 3
 slide_on_ceiling = false
 
 [node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
@@ -146,9 +146,12 @@ position = Vector2(2840, 936)
 position = Vector2(1704, 936)
 
 [node name="FinishAre" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("13_finish")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FinishAre"]
 position = Vector2(3610, 942)
 shape = SubResource("CircleShape2D_4kpch")
-one_way_collision = true
-one_way_collision_margin = 0.0
+
+[connection signal="body_entered" from="FinishAre" to="FinishAre" method="_on_body_entered"]
