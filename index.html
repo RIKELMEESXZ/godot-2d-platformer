@@ -27,6 +27,7 @@ html, body {
 	padding: 0;
 	width: 100%;
 	height: 100%;
+	height: 100dvh;
 	overflow: hidden;
 	background:
 		radial-gradient(circle at 20% 20%, rgba(30, 64, 128, 0.30), transparent 55%),
@@ -219,9 +220,69 @@ html, body {
 		</div>
 	</div>
 
+	<script>
+// Deteccao antecipada e universal de touchscreen (Chrome Android, Opera Android, Firefox Android, tablets e hibridos)
+window.__acTouchState = {
+	detected: false,
+	reason: 'none',
+	check: function () {
+		if (this.detected) {
+			return true;
+		}
+		try {
+			if ((navigator.maxTouchPoints || 0) > 0) {
+				this.detected = true;
+				this.reason = 'maxTouchPoints';
+				return true;
+			}
+			if ((navigator.msMaxTouchPoints || 0) > 0) {
+				this.detected = true;
+				this.reason = 'msMaxTouchPoints';
+				return true;
+			}
+			if ('ontouchstart' in window) {
+				this.detected = true;
+				this.reason = 'ontouchstart';
+				return true;
+			}
+			if (window.matchMedia) {
+				if (window.matchMedia('(pointer: coarse)').matches) {
+					this.detected = true;
+					this.reason = 'pointer:coarse';
+					return true;
+				}
+				if (window.matchMedia('(any-pointer: coarse)').matches) {
+					this.detected = true;
+					this.reason = 'any-pointer:coarse';
+					return true;
+				}
+				if (window.matchMedia('(hover: none) and (any-hover: none)').matches) {
+					this.detected = true;
+					this.reason = 'hover:none';
+					return true;
+				}
+			}
+		} catch (e) {}
+		return false;
+	}
+};
+window.__acTouchState.check();
+
+window.addEventListener('touchstart', function () {
+	window.__acTouchState.detected = true;
+	window.__acTouchState.reason = 'touchstart-event';
+}, { passive: true, capture: true });
+
+window.addEventListener('pointerdown', function (ev) {
+	if (ev && (ev.pointerType === 'touch' || ev.pointerType === 'pen')) {
+		window.__acTouchState.detected = true;
+		window.__acTouchState.reason = 'pointerdown-' + ev.pointerType;
+	}
+}, { passive: true, capture: true });
+	</script>
 	<script src="index.js"></script>
 	<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1080472,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1081064,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
