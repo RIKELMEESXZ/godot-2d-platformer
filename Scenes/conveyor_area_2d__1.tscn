@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://bqksyxw28f2jh"]
+
+[ext_resource type="Script" uid="uid://dg8g8mr5h6tur" path="res://Scripts/conveyor_area_2d__1.gd" id="1_sq7sp"]
+
+[node name="ConveyorArea2D_-1" type="Area2D"]
+script = ExtResource("1_sq7sp")

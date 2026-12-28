@@ -1,0 +1,47 @@
+# ==========================================
+# Godot 4+ — Cache e arquivos locais
+# ==========================================
+.godot/
+
+# Arquivos legados da Godot 3 (caso apareçam)
+.import/
+
+# Configurações de exportação e builds locais
+export.cfg
+export_presets.cfg
+*.pck
+*.exe
+*.x86_64
+*.app
+*.apk
+*.aab
+*.wasm
+
+# Traduções geradas automaticamente a partir de CSV
+*.translation
+
+# Mono / C# (caso utilizado futuramente)
+.mono/
+data_*/
+mono_crash.*.json
+
+# ==========================================
+# Logs, arquivos temporários e backups locais
+# ==========================================
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# Arquivos compactados locais de referência/backup
+map (1).zip
+
+# ==========================================
+# Sistema Operacional e Editores
+# ==========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
