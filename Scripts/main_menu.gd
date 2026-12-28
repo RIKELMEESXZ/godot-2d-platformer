@@ -1,7 +1,8 @@
 extends Control
 
 func _ready():
-	$AnimationPlayer.play("new_animation")
+	if $AnimationPlayer.has_animation("reveal"):
+		$AnimationPlayer.play("reveal")
 
 func _on_start_btn_pressed():
 	# Altera para a cena principal do jogo original
