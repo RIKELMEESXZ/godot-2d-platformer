@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=4 uid="uid://bdv4lpvdggv3r"]
+[gd_scene load_steps=26 format=4 uid="uid://bdv4lpvdggv3r"]
 
 [ext_resource type="PackedScene" uid="uid://b7l4h8suro47" path="res://Scenes/character_body_2d.tscn" id="2_rgh2o"]
 [ext_resource type="PackedScene" uid="uid://csxsf5msxgv25" path="res://Scenes/spike.tscn" id="3_bmxlf"]
@@ -12,6 +12,9 @@
 [ext_resource type="PackedScene" uid="uid://bqksyxw28f2jh" path="res://Scenes/conveyor_area_2d__1.tscn" id="11_4kpch"]
 [ext_resource type="PackedScene" uid="uid://b6wg8ic11es1y" path="res://Scenes/character_body_2d_bullet_enemy.tscn" id="12_grg3l"]
 [ext_resource type="Script" uid="uid://c7q785i1fm7jo" path="res://Scripts/finish_area.gd" id="13_finish"]
+[ext_resource type="Texture2D" uid="uid://dokv282gub287" path="res://pastas/underground/bg_cavern_far.png" id="14_bgfar"]
+[ext_resource type="Texture2D" uid="uid://c4bhmatnxt12w" path="res://pastas/underground/bg_cavern_mid.png" id="15_bgmid"]
+[ext_resource type="Script" uid="uid://ciufm6587l4bu" path="res://Scripts/underground_environment.gd" id="16_ugenv"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pbw6q"]
 size = Vector2(128, 27)
@@ -58,12 +61,35 @@ tile_map_data = PackedByteArray("AAABAAgAAQACAAEAAAABAAkAAQACAAEAAAABAAoAAQACAAE
 [node name="BG" type="ParallaxBackground" parent="."]
 
 [node name="ParallaxLayer" type="ParallaxLayer" parent="BG"]
-motion_mirroring = Vector2(640, 320)
+motion_scale = Vector2(0.08, 0)
+motion_mirroring = Vector2(640, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="BG/ParallaxLayer"]
+modulate = Color(0.75, 0.85, 1, 0.78)
 scale = Vector2(2, 2)
 texture = ExtResource("4_v1gob")
 centered = false
+
+[node name="ParallaxLayerFar" type="ParallaxLayer" parent="BG"]
+motion_scale = Vector2(0.18, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="BG/ParallaxLayerFar"]
+scale = Vector2(2, 2)
+texture = ExtResource("14_bgfar")
+centered = false
+
+[node name="ParallaxLayerMid" type="ParallaxLayer" parent="BG"]
+motion_scale = Vector2(0.38, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="BG/ParallaxLayerMid"]
+scale = Vector2(2, 2)
+texture = ExtResource("15_bgmid")
+centered = false
+
+[node name="UndergroundEnvironment" type="Node2D" parent="."]
+script = ExtResource("16_ugenv")
 
 [node name="ConveyorArea2D" parent="." instance=ExtResource("4_rgh2o")]
 
