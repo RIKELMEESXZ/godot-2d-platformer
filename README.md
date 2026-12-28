@@ -33,7 +33,9 @@ Todas as imagens abaixo são capturas reais do jogo executando na **Godot Engine
 
 ## Características e Funcionalidades
 
-- **Menu Principal (`Scenes/MainMenu.tscn`):** tela inicial animada com navegação para iniciar a fase, acessar a tela de créditos do jogo e sair *(botão Sair ocultado automaticamente em builds Web)*.
+- **Menu Principal (`Scenes/MainMenu.tscn`):** tela inicial subterrânea com parallax em movimento, cristais iluminados, protagonista Android animado e botões com tema pixel art unificado (`JOGAR`, `OPÇÕES`, `CRÉDITOS` e `SAIR`, com `SAIR` ocultado automaticamente em builds Web).
+- **Tela de Opções (`Scenes/options_menu.tscn`):** configurações funcionais em tempo real (`Modo de Tela` Janela/Tela Cheia, `Tamanho da Janela` 1x/HD/Full HD, `Escala Pixel Art` Inteira/Proporcional e `V-Sync`), preservando o viewport interno `640 × 320`.
+- **Tela de Pausa (`Scenes/pause_menu.tscn`):** acessível a qualquer momento na fase com `Esc`, interrompendo jogabilidade, dano e cronômetro mantendo a HUD visível, com opções `CONTINUAR`, `REINICIAR FASE` e `MENU PRINCIPAL`.
 - **Ambientação Subterrânea (`Scenes/Main.tscn`):**
   - Mapa construído com `TileMapLayer` (`Scenes/word_1.tscn`).
   - Fundo em paralaxe multicamada (`ParallaxBackground`) com arcos, pilares rochosos, estalactites e transição suave de tonalidade conforme a profundidade.
@@ -50,8 +52,8 @@ Todas as imagens abaixo são capturas reais do jogo executando na **Godot Engine
   - **Inimigo Patrulheiro (`Scenes/character_body_2d_enemy.tscn`):** patrulha plataformas detectando bordas e paredes com `RayCast2D`, pode ser derrotado pelo ataque do jogador e aciona Game Over ao contato.
   - **Inimigo Atirador (`Scenes/character_body_2d_bullet_enemy.tscn` e `Scenes/bullet.tscn`):** detecta o jogador, vira na sua direção, dispara projéteis periodicamente e pode ser derrotado pelo ataque.
 - **HUD em Pixel Art (`Scenes/hud.tscn` e `Scripts/hud.gd`):** interface independente da câmera (`CanvasLayer`) com fonte bitmap própria (`Nearest`) e tema dinâmico por região (`Caverna Azul` / `Gruta Carmesim`), exibindo vida, identificação da fase/região, inimigos derrotados e cronômetro da tentativa.
-- **Tela de Game Over (`Scenes/gameover.tscn`):** tela animada (*fade-in*) acionada ao sofrer dano fatal por espinhos, inimigos ou projéteis, com opção para reiniciar.
-- **Tela de Créditos no Jogo (`Scenes/titlescream.tscn`):** acessível diretamente pelo menu principal ou ao completar a fase.
+- **Tela de Game Over (`Scenes/gameover.tscn`):** tela subterrânea carmesim animada (*fade-in*) com o protagonista Android derrotado, acionada por espinhos, inimigos ou projéteis, com botões `TENTAR NOVAMENTE`, `MENU PRINCIPAL` e `SAIR` *(oculto na Web)*.
+- **Tela de Créditos no Jogo (`Scenes/titlescream.tscn`):** exibe integralmente os créditos originais da equipe e a atribuição oficial do mascote Android (CC BY 3.0), acessível pelo menu principal ou ao completar a fase.
 
 ---
 
@@ -73,6 +75,7 @@ Todas as imagens abaixo são capturas reais do jogo executando na **Godot Engine
 | Pular | `Z` ou `↑` (Seta para Cima) |
 | Mirar ataque (cima / baixo) | `↑` / `↓` |
 | Atacar | `X` |
+| Pausar / Continuar | `Esc` |
 
 ---
 
