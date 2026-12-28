@@ -49,6 +49,7 @@ Todas as imagens abaixo são capturas reais do jogo executando na **Godot Engine
 - **Inimigos:**
   - **Inimigo Patrulheiro (`Scenes/character_body_2d_enemy.tscn`):** patrulha plataformas detectando bordas e paredes com `RayCast2D`, pode ser derrotado pelo ataque do jogador e aciona Game Over ao contato.
   - **Inimigo Atirador (`Scenes/character_body_2d_bullet_enemy.tscn` e `Scenes/bullet.tscn`):** detecta o jogador, vira na sua direção, dispara projéteis periodicamente e pode ser derrotado pelo ataque.
+- **HUD em Pixel Art (`Scenes/hud.tscn` e `Scripts/hud.gd`):** interface independente da câmera (`CanvasLayer`) com fonte bitmap própria (`Nearest`) e tema dinâmico por região (`Caverna Azul` / `Gruta Carmesim`), exibindo vida, identificação da fase/região, inimigos derrotados e cronômetro da tentativa.
 - **Tela de Game Over (`Scenes/gameover.tscn`):** tela animada (*fade-in*) acionada ao sofrer dano fatal por espinhos, inimigos ou projéteis, com opção para reiniciar.
 - **Tela de Créditos no Jogo (`Scenes/titlescream.tscn`):** acessível diretamente pelo menu principal ou ao completar a fase.
 
@@ -59,7 +60,7 @@ Todas as imagens abaixo são capturas reais do jogo executando na **Godot Engine
 - **Engine:** [Godot Engine 4.8](https://godotengine.org/) (`4.8.stable`)
 - **Linguagem:** GDScript
 - **Renderização:** `Forward Plus` (Desktop) e `GL Compatibility` configurado para exportação Web (`WebGL 2.0`)
-- **Resolução e Gráficos:** Viewport `640 × 320` (`stretch/mode = viewport`) com filtro de textura `Nearest`
+- **Resolução e Gráficos:** Viewport interno `640 × 320` com filtro `Nearest`, pixel snap 2D ativo e escala `viewport` + `keep` (`scale_mode = integer` no Desktop para nitidez pixel-perfect em HD `1280 × 720` e Full HD `1920 × 1080`, e `fractional` na Web)
 
 ---
 
