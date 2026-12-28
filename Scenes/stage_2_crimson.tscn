@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/stage_portal.tscn" id="17_odx2l"]
 [ext_resource type="PackedScene" path="res://Scenes/checkpoint.tscn" id="18_2ays8"]
 [ext_resource type="Script" path="res://Scripts/finish_area.gd" id="19_f01k0"]
+[ext_resource type="PackedScene" uid="uid://c7t0uchctrls8" path="res://Scenes/touch_controls.tscn" id="20_touch"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlqxo"]
 size = Vector2(28, 11)
@@ -167,6 +168,8 @@ theme_mode = "crimson"
 region_title = "FASE 2 - GRUTA CARMESIM"
 
 [node name="PauseMenu" parent="." unique_id=1568691796 instance=ExtResource("16_vfm25")]
+
+[node name="TouchControls" parent="." instance=ExtResource("20_touch")]
 
 [node name="EntrancePortal" parent="." unique_id=1569148830 instance=ExtResource("17_odx2l")]
 position = Vector2(48, 320)

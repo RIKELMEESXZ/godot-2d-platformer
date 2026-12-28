@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/stage_portal.tscn" id="17_fbape"]
 [ext_resource type="PackedScene" path="res://Scenes/checkpoint.tscn" id="18_oxw6y"]
 [ext_resource type="Script" path="res://Scripts/finish_area.gd" id="19_0pbme"]
+[ext_resource type="PackedScene" uid="uid://c7t0uchctrls8" path="res://Scenes/touch_controls.tscn" id="20_touch"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6tr0l"]
 size = Vector2(236, 11)
@@ -177,6 +178,8 @@ theme_mode = "depths"
 region_title = "FASE 3 - PROFUNDEZAS SUBTERRÂNEAS"
 
 [node name="PauseMenu" parent="." unique_id=1709875407 instance=ExtResource("16_0b2jy")]
+
+[node name="TouchControls" parent="." instance=ExtResource("20_touch")]
 
 [node name="EntrancePortal" parent="." unique_id=1225238318 instance=ExtResource("17_fbape")]
 position = Vector2(48, 320)
