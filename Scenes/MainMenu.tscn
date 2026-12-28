@@ -1,19 +1,21 @@
-[gd_scene load_steps=9 format=3 uid="uid://c34r5dvy1lo20"]
+[gd_scene load_steps=17 format=3 uid="uid://c34r5dvy1lo20"]
 
-[ext_resource type="Texture2D" uid="uid://dda1j0y8iklpt" path="res://pastas/menu.png" id="1_fama1"]
 [ext_resource type="Script" uid="uid://ddlmb1qhu5pqk" path="res://Scripts/main_menu.gd" id="1_mjyii"]
-[ext_resource type="Theme" uid="uid://bxvyvvwyak32q" path="res://default_btn.tres" id="2_0vvoq"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_40fcl"]
-
-[sub_resource type="Theme" id="Theme_2x87w"]
+[ext_resource type="Theme" uid="uid://d2u8n4t3uithm" path="res://pastas/ui/underground_theme.tres" id="2_theme"]
+[ext_resource type="FontFile" uid="uid://mjaa6r55rihv" path="res://pastas/ui/ui_font_large.fnt" id="3_flarge"]
+[ext_resource type="Texture2D" uid="uid://b78k4ok4otxqu" path="res://pastas/back-groung.png" id="4_stars"]
+[ext_resource type="Texture2D" uid="uid://dokv282gub287" path="res://pastas/underground/bg_cavern_far.png" id="5_bgfar"]
+[ext_resource type="Texture2D" uid="uid://c4bhmatnxt12w" path="res://pastas/underground/bg_cavern_mid.png" id="6_bgmid"]
+[ext_resource type="Texture2D" uid="uid://dp6ktpjlvdqus" path="res://pastas/player/android/android_player.png" id="7_android"]
+[ext_resource type="Texture2D" uid="uid://7w6l1ddiwws5" path="res://pastas/underground/cave_props.png" id="8_props"]
+[ext_resource type="Texture2D" uid="uid://caj7jsmg6t450" path="res://pastas/underground/light_glow.png" id="9_glow"]
 
 [sub_resource type="Animation" id="Animation_40fcl"]
 length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("bg:modulate")
+tracks/0/path = NodePath("UI:modulate")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -25,16 +27,16 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id="Animation_mjyii"]
 resource_name = "reveal"
-length = 1.3
+length = 0.45
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("bg:modulate")
+tracks/0/path = NodePath("UI:modulate")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.3),
-"transitions": PackedFloat32Array(1, 1),
+"times": PackedFloat32Array(0, 0.45),
+"transitions": PackedFloat32Array(0.5, 1),
 "update": 0,
 "values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
 }
@@ -45,80 +47,280 @@ _data = {
 &"reveal": SubResource("Animation_mjyii")
 }
 
+[sub_resource type="Animation" id="Animation_hero_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_hero_idle"]
+resource_name = "idle"
+length = 1.6
+loop_mode = 1
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.8, 1.2, 1.45),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 0, 3]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_hero"]
+_data = {
+&"RESET": SubResource("Animation_hero_reset"),
+&"idle": SubResource("Animation_hero_idle")
+}
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pedestal"]
+bg_color = Color(0.0823529, 0.141176, 0.258824, 0.95)
+border_width_left = 2
+border_width_top = 3
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.258824, 0.356863, 0.533333, 1)
+
 [node name="MainMenu" type="Control"]
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
 script = ExtResource("1_mjyii")
 
-[node name="bg" type="TextureRect" parent="."]
-texture_filter = 1
-layout_mode = 0
-offset_top = 2.0
-offset_right = 640.0
-offset_bottom = 319.0
-texture = ExtResource("1_fama1")
-expand_mode = 2
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="LayerStars" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.1, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/LayerStars"]
+modulate = Color(0.75, 0.85, 1, 0.78)
+scale = Vector2(2, 2)
+texture = ExtResource("4_stars")
+centered = false
+
+[node name="LayerFar" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.28, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/LayerFar"]
+scale = Vector2(2, 2)
+texture = ExtResource("5_bgfar")
+centered = false
+
+[node name="LayerMid" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.55, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/LayerMid"]
+scale = Vector2(2, 2)
+texture = ExtResource("6_bgmid")
+centered = false
+
+[node name="ShowcaseLayer" type="Node2D" parent="."]
+
+[node name="CavernDust" type="CPUParticles2D" parent="ShowcaseLayer"]
+position = Vector2(320, 160)
+amount = 20
+lifetime = 5.5
+preprocess = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(310, 150)
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 2.0
+initial_velocity_max = 6.0
+color = Color(0.68, 0.88, 1, 0.28)
+
+[node name="HeroAnchor" type="Node2D" parent="ShowcaseLayer"]
+position = Vector2(182, 224)
+
+[node name="Pedestal" type="Panel" parent="ShowcaseLayer/HeroAnchor"]
+offset_left = -84.0
+offset_top = 24.0
+offset_right = 84.0
+offset_bottom = 44.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_pedestal")
+
+[node name="BlueCrystal" type="Sprite2D" parent="ShowcaseLayer/HeroAnchor"]
+position = Vector2(-56, 8)
+scale = Vector2(2, 2)
+texture = ExtResource("8_props")
+hframes = 8
+vframes = 2
+frame = 6
+
+[node name="BlueCrystalLight" type="PointLight2D" parent="ShowcaseLayer/HeroAnchor"]
+position = Vector2(-56, 8)
+color = Color(0.337255, 0.8, 0.94902, 1)
+energy = 0.65
+blend_mode = 0
+texture = ExtResource("9_glow")
+texture_scale = 2.0
+
+[node name="CrimsonCrystal" type="Sprite2D" parent="ShowcaseLayer/HeroAnchor"]
+position = Vector2(56, 8)
+scale = Vector2(2, 2)
+texture = ExtResource("8_props")
+hframes = 8
+vframes = 2
+frame = 14
+
+[node name="CrimsonCrystalLight" type="PointLight2D" parent="ShowcaseLayer/HeroAnchor"]
+position = Vector2(56, 8)
+color = Color(0.984314, 0.443137, 0.521569, 1)
+energy = 0.6
+blend_mode = 0
+texture = ExtResource("9_glow")
+texture_scale = 2.0
+
+[node name="SmallRock" type="Sprite2D" parent="ShowcaseLayer/HeroAnchor"]
+position = Vector2(-34, 8)
+scale = Vector2(2, 2)
+texture = ExtResource("8_props")
+hframes = 8
+vframes = 2
+frame = 3
+
+[node name="AndroidHero" type="Sprite2D" parent="ShowcaseLayer/HeroAnchor"]
+position = Vector2(0, -4)
+scale = Vector2(4, 4)
+texture = ExtResource("7_android")
+hframes = 4
+vframes = 5
+
+[node name="HeroAnim" type="AnimationPlayer" parent="ShowcaseLayer/HeroAnchor/AndroidHero"]
+libraries = {
+&"": SubResource("AnimationLibrary_hero")
+}
+autoplay = "idle"
+
+[node name="HeroLight" type="PointLight2D" parent="ShowcaseLayer/HeroAnchor"]
+position = Vector2(0, 2)
+color = Color(0.584314, 0.968627, 0.745098, 1)
+energy = 0.35
+blend_mode = 0
+texture = ExtResource("9_glow")
+texture_scale = 2.2
+
+[node name="UI" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 247.0
-offset_top = 82.0
-offset_right = -258.9997
-offset_bottom = -89.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_bottom = 20
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer"]
+[node name="Margin" type="MarginContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="HBoxContainer" parent="UI/Margin"]
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_constants/separation = 24
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/HBoxContainer"]
+[node name="BrandArea" type="VBoxContainer" parent="UI/Margin/Layout"]
 layout_mode = 2
-size_flags_horizontal = 6
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
 
-[node name="gamelogo" type="TextureRect" parent="MarginContainer/HBoxContainer/VBoxContainer"]
+[node name="TitleLabel" type="Label" parent="UI/Margin/Layout/BrandArea"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.239216, 0.862745, 0.517647, 1)
+theme_override_fonts/font = ExtResource("3_flarge")
+theme_override_font_sizes/font_size = 16
+text = "ANDROID CAVERN"
 
-[node name="START_btn" type="Button" parent="MarginContainer/HBoxContainer/VBoxContainer"]
+[node name="SubtitleLabel" type="Label" parent="UI/Margin/Layout/BrandArea"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.490196, 0.827451, 0.988235, 1)
+text = "PLATAFORMA 2D SUBTERRÂNEA"
+
+[node name="AccentBar" type="HBoxContainer" parent="UI/Margin/Layout/BrandArea"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="BlueAccent" type="ColorRect" parent="UI/Margin/Layout/BrandArea/AccentBar"]
+custom_minimum_size = Vector2(110, 2)
+layout_mode = 2
+color = Color(0.337255, 0.8, 0.94902, 0.9)
+
+[node name="CrimsonAccent" type="ColorRect" parent="UI/Margin/Layout/BrandArea/AccentBar"]
+custom_minimum_size = Vector2(56, 2)
+layout_mode = 2
+color = Color(0.682353, 0.184314, 0.270588, 0.95)
+
+[node name="BrandSpacer" type="Control" parent="UI/Margin/Layout/BrandArea"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HintLabel" type="Label" parent="UI/Margin/Layout/BrandArea"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 0.9)
+text = "SETAS/AD: MOVER  |  Z: PULAR  |  X: ATACAR"
+
+[node name="MenuPanel" type="PanelContainer" parent="UI/Margin/Layout"]
+custom_minimum_size = Vector2(176, 0)
 layout_mode = 2
 size_flags_vertical = 4
-theme = ExtResource("2_0vvoq")
-text = "INICIAR JOGO"
 
-[node name="HSeparator" type="HSeparator" parent="MarginContainer/HBoxContainer/VBoxContainer"]
+[node name="MenuButtons" type="VBoxContainer" parent="UI/Margin/Layout/MenuPanel"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_40fcl")
+theme_override_constants/separation = 8
 
-[node name="creditos_btn" type="Button" parent="MarginContainer/HBoxContainer/VBoxContainer"]
+[node name="MenuHeader" type="Label" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
-size_flags_vertical = 0
-theme = ExtResource("2_0vvoq")
-text = "CREDITOS"
+theme_override_colors/font_color = Color(0.490196, 0.827451, 0.988235, 1)
+text = "MENU PRINCIPAL"
+horizontal_alignment = 1
 
-[node name="HSeparator2" type="HSeparator" parent="MarginContainer/HBoxContainer/VBoxContainer"]
+[node name="HeaderLine" type="ColorRect" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxEmpty_40fcl")
+color = Color(0.258824, 0.356863, 0.533333, 0.8)
 
-[node name="sair_btn" type="Button" parent="MarginContainer/HBoxContainer/VBoxContainer"]
+[node name="START_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
-size_flags_vertical = 8
-theme = ExtResource("2_0vvoq")
+text = "JOGAR"
+
+[node name="options_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
+layout_mode = 2
+text = "OPÇÕES"
+
+[node name="creditos_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
+layout_mode = 2
+text = "CRÉDITOS"
+
+[node name="sair_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
+layout_mode = 2
 text = "SAIR"
-
-[node name="mochi" type="TextureRect" parent="MarginContainer/HBoxContainer"]
-layout_mode = 2
-theme = SubResource("Theme_2x87w")
-expand_mode = 2
-flip_h = true
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
@@ -126,6 +328,7 @@ libraries = {
 }
 autoplay = "reveal"
 
-[connection signal="pressed" from="MarginContainer/HBoxContainer/VBoxContainer/START_btn" to="." method="_on_start_btn_pressed"]
-[connection signal="pressed" from="MarginContainer/HBoxContainer/VBoxContainer/creditos_btn" to="." method="_on_creditos_btn_pressed"]
-[connection signal="pressed" from="MarginContainer/HBoxContainer/VBoxContainer/sair_btn" to="." method="_on_sair_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/START_btn" to="." method="_on_start_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/options_btn" to="." method="_on_options_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/creditos_btn" to="." method="_on_creditos_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/sair_btn" to="." method="_on_sair_btn_pressed"]

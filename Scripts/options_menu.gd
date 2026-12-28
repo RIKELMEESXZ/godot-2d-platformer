@@ -1,0 +1,65 @@
+extends Control
+
+@onready var parallax_bg: ParallaxBackground = $ParallaxBackground
+@onready var fullscreen_btn: Button = $UI/Center/Panel/Content/Grid/FullscreenBtn
+@onready var window_size_btn: Button = $UI/Center/Panel/Content/Grid/WindowSizeBtn
+@onready var scale_mode_btn: Button = $UI/Center/Panel/Content/Grid/ScaleModeBtn
+@onready var vsync_btn: Button = $UI/Center/Panel/Content/Grid/VsyncBtn
+@onready var back_btn: Button = $UI/Center/Panel/Content/BackBtn
+
+
+func _ready() -> void:
+	get_tree().paused = false
+	_refresh_labels()
+	if fullscreen_btn:
+		fullscreen_btn.grab_focus()
+
+
+func _process(delta: float) -> void:
+	if parallax_bg:
+		parallax_bg.scroll_offset.x -= 10.0 * delta
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_on_back_btn_pressed()
+
+
+func _refresh_labels() -> void:
+	var is_fs := GameSettings.is_fullscreen()
+	var is_web := GameSettings.is_web()
+
+	fullscreen_btn.text = "TELA CHEIA" if is_fs else "JANELA"
+
+	window_size_btn.text = GameSettings.get_current_window_preset_label()
+	window_size_btn.disabled = is_fs or is_web
+
+	scale_mode_btn.text = "INTEIRA" if GameSettings.is_integer_scale(get_window()) else "PROPORCIONAL"
+
+	vsync_btn.text = "LIGADO" if GameSettings.is_vsync_enabled() else "DESLIGADO"
+	vsync_btn.disabled = is_web
+
+
+func _on_fullscreen_btn_pressed() -> void:
+	GameSettings.toggle_fullscreen()
+	_refresh_labels()
+
+
+func _on_window_size_btn_pressed() -> void:
+	GameSettings.cycle_window_preset()
+	_refresh_labels()
+
+
+func _on_scale_mode_btn_pressed() -> void:
+	GameSettings.toggle_scale_mode(get_window())
+	_refresh_labels()
+
+
+func _on_vsync_btn_pressed() -> void:
+	GameSettings.toggle_vsync()
+	_refresh_labels()
+
+
+func _on_back_btn_pressed() -> void:
+	get_tree().change_scene_to_file("res://Scenes/MainMenu.tscn")
