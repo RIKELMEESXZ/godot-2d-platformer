@@ -44,9 +44,13 @@ func _on_resume_btn_pressed() -> void:
 
 
 func _on_restart_btn_pressed() -> void:
-	get_tree().paused = false
 	overlay.visible = false
-	get_tree().reload_current_scene()
+	var pm := GameProgress.ensure(get_tree())
+	if pm:
+		pm.restart_current_stage()
+	else:
+		get_tree().paused = false
+		get_tree().reload_current_scene()
 
 
 func _on_menu_btn_pressed() -> void:

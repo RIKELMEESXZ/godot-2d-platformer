@@ -310,6 +310,11 @@ color = Color(0.258824, 0.356863, 0.533333, 0.8)
 layout_mode = 2
 text = "JOGAR"
 
+[node name="new_game_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
+visible = false
+layout_mode = 2
+text = "NOVO JOGO"
+
 [node name="options_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
 text = "OPÇÕES"
@@ -322,6 +327,69 @@ text = "CRÉDITOS"
 layout_mode = 2
 text = "SAIR"
 
+[node name="ConfirmNewGameOverlay" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="ConfirmNewGameOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.09, 0.75)
+
+[node name="Center" type="CenterContainer" parent="ConfirmNewGameOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="ConfirmNewGameOverlay/Center"]
+custom_minimum_size = Vector2(310, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="ConfirmNewGameOverlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="ConfirmNewGameOverlay/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.443137, 0.521569, 1)
+theme_override_fonts/font = ExtResource("3_flarge")
+theme_override_font_sizes/font_size = 16
+text = "NOVO JOGO?"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="ConfirmNewGameOverlay/Center/Panel/Content"]
+layout_mode = 2
+text = "O PROGRESSO SALVO SERÁ APAGADO. DESEJA INICIAR UMA NOVA JORNADA?"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="ConfirmNewGameOverlay/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ConfirmYesBtn" type="Button" parent="ConfirmNewGameOverlay/Center/Panel/Content/Actions"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "CONFIRMAR"
+
+[node name="ConfirmNoBtn" type="Button" parent="ConfirmNewGameOverlay/Center/Panel/Content/Actions"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "CANCELAR"
+
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
 &"": SubResource("AnimationLibrary_nf7l7")
@@ -329,6 +397,9 @@ libraries = {
 autoplay = "reveal"
 
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/START_btn" to="." method="_on_start_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/new_game_btn" to="." method="_on_new_game_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/options_btn" to="." method="_on_options_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/creditos_btn" to="." method="_on_creditos_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/sair_btn" to="." method="_on_sair_btn_pressed"]
+[connection signal="pressed" from="ConfirmNewGameOverlay/Center/Panel/Content/Actions/ConfirmYesBtn" to="." method="_on_confirm_yes_btn_pressed"]
+[connection signal="pressed" from="ConfirmNewGameOverlay/Center/Panel/Content/Actions/ConfirmNoBtn" to="." method="_on_confirm_no_btn_pressed"]

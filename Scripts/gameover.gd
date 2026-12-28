@@ -21,7 +21,11 @@ func _ready() -> void:
 
 func _on_restart_btn_pressed() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://Scenes/Main.tscn")
+	var target_scene := "res://Scenes/Main.tscn"
+	var pm := GameProgress.ensure(get_tree())
+	if pm:
+		target_scene = pm.start_new_journey()
+	get_tree().change_scene_to_file(target_scene)
 
 
 func _on_menu_btn_pressed() -> void:

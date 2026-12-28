@@ -6,7 +6,11 @@ extends Control
 @onready var blue_light: PointLight2D = $ShowcaseLayer/HeroAnchor/BlueCrystalLight
 @onready var crimson_light: PointLight2D = $ShowcaseLayer/HeroAnchor/CrimsonCrystalLight
 @onready var start_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/START_btn
+@onready var new_game_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/new_game_btn
 @onready var sair_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/sair_btn
+@onready var confirm_overlay: Control = $ConfirmNewGameOverlay
+@onready var confirm_yes_btn: Button = $ConfirmNewGameOverlay/Center/Panel/Content/Actions/ConfirmYesBtn
+@onready var confirm_no_btn: Button = $ConfirmNewGameOverlay/Center/Panel/Content/Actions/ConfirmNoBtn
 
 var _time: float = 0.0
 
@@ -17,9 +21,12 @@ func _ready() -> void:
 		anim_player.play("reveal")
 	if hero_anim and hero_anim.has_animation("idle"):
 		hero_anim.play("idle")
+	if confirm_overlay:
+		confirm_overlay.visible = false
 	if OS.has_feature("web"):
 		if sair_btn:
 			sair_btn.visible = false
+	_refresh_save_buttons()
 	if start_btn:
 		start_btn.grab_focus()
 
@@ -34,8 +41,66 @@ func _process(delta: float) -> void:
 		crimson_light.energy = 0.60 + sin(_time * 2.1 + 1.4) * 0.12
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if confirm_overlay and confirm_overlay.visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_on_confirm_no_btn_pressed()
+
+
+func _refresh_save_buttons() -> void:
+	var pm := GameProgress.ensure(get_tree())
+	var has_save := pm != null and pm.has_valid_save()
+	if has_save:
+		start_btn.text = "CONTINUAR"
+		new_game_btn.visible = true
+	else:
+		start_btn.text = "JOGAR"
+		new_game_btn.visible = false
+
+
 func _on_start_btn_pressed() -> void:
-	get_tree().change_scene_to_file("res://Scenes/Main.tscn")
+	var target_scene := "res://Scenes/Main.tscn"
+	var pm := GameProgress.ensure(get_tree())
+	if pm:
+		if pm.has_valid_save():
+			target_scene = pm.continue_journey()
+		else:
+			target_scene = pm.start_new_journey()
+	get_tree().change_scene_to_file(target_scene)
+
+
+func _on_new_game_btn_pressed() -> void:
+	var pm := GameProgress.ensure(get_tree())
+	if pm and pm.has_valid_save():
+		if confirm_overlay:
+			confirm_overlay.visible = true
+			if confirm_no_btn:
+				confirm_no_btn.grab_focus()
+		return
+	_start_fresh_game()
+
+
+func _on_confirm_yes_btn_pressed() -> void:
+	if confirm_overlay:
+		confirm_overlay.visible = false
+	_start_fresh_game()
+
+
+func _on_confirm_no_btn_pressed() -> void:
+	if confirm_overlay:
+		confirm_overlay.visible = false
+	if new_game_btn and new_game_btn.visible:
+		new_game_btn.grab_focus()
+	elif start_btn:
+		start_btn.grab_focus()
+
+
+func _start_fresh_game() -> void:
+	var target_scene := "res://Scenes/Main.tscn"
+	var pm := GameProgress.ensure(get_tree())
+	if pm:
+		target_scene = pm.start_new_journey()
+	get_tree().change_scene_to_file(target_scene)
 
 
 func _on_options_btn_pressed() -> void:
