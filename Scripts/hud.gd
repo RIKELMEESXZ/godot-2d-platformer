@@ -71,6 +71,8 @@ func _ready() -> void:
 	if pm:
 		pm.lives_changed.connect(_on_lives_changed)
 		_update_lives_display(pm.lives)
+		if not pm.is_journey_completed():
+			pm.resume_journey_timer()
 	else:
 		_update_lives_display(3)
 
@@ -135,10 +137,14 @@ func _update_indicators() -> void:
 	var defeated := maxi(0, total_enemies - remaining)
 	enemy_label.text = "%d/%d" % [defeated, total_enemies]
 
-	var total_sec := int(elapsed_time)
-	var mins := total_sec / 60
-	var secs := total_sec % 60
-	time_label.text = "%02d:%02d" % [mins, secs]
+	var pm_t := GameProgress.current
+	if pm_t:
+		time_label.text = GameProgress.format_time_ms(pm_t.get_journey_time_ms())
+	else:
+		var total_sec := int(elapsed_time)
+		var mins := total_sec / 60
+		var secs := total_sec % 60
+		time_label.text = "%02d:%02d.000" % [mins, secs]
 
 
 func _apply_theme(tkey: String) -> void:

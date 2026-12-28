@@ -21,6 +21,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 [autoload]
 
 ProgressManager="*res://Scripts/progress_manager.gd"
+RankingClient="*res://Scripts/ranking_client.gd"
 
 [display]
 

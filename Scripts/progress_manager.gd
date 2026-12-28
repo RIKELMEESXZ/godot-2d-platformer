@@ -6,11 +6,19 @@ static var current: GameProgress = null
 signal lives_changed(new_lives: int)
 signal checkpoint_activated(checkpoint_id: String, stage_id: String)
 signal stage_completed(stage_id: String)
+signal journey_completed(run_data: Dictionary)
 
 const SAVE_PATH: String = "user://save_progress.json"
 const SAVE_TMP_PATH: String = "user://save_progress.tmp"
 const WEB_STORAGE_KEY: String = "android_cavern_save_v1"
+
+const PROFILE_PATH: String = "user://player_profile.json"
+const PROFILE_TMP_PATH: String = "user://player_profile.tmp"
+const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
+
 const SAVE_VERSION: int = 1
+const PROFILE_VERSION: int = 1
+const GAME_VERSION: String = "1.0.0"
 const MAX_LIVES: int = 3
 const DEFAULT_STAGE_ID: String = "stage_1"
 
@@ -49,6 +57,7 @@ const STAGES: Dictionary = {
 	},
 }
 
+# Estado da jornada atual
 var lives: int = MAX_LIVES
 var current_stage_id: String = DEFAULT_STAGE_ID
 var current_checkpoint_id: String = "stage_1_start"
@@ -57,7 +66,23 @@ var activated_checkpoints: Array[String] = ["stage_1_start"]
 var completed_stages: Array[String] = []
 var has_saved_progress: bool = false
 
+# Cronometro geral de speedrun (referencia temporal monotonica em milissegundos)
+var current_run_id: String = ""
+var journey_elapsed_ms: int = 0
+var last_completed_run: Dictionary = {}
+
+# Perfil persistente do jogador (sobrevive a Game Over e Nova Jornada)
+var player_id: String = ""
+var player_nickname: String = ""
+var personal_best_ms: int = 0
+var last_known_rank: int = 0
+var pending_submission: Dictionary = {}
+
 var _death_locked: bool = false
+var _timer_running: bool = false
+var _timer_anchor_msec: int = 0
+var _timer_finished: bool = false
+var _timer_paused_by_tree: bool = false
 
 
 func _enter_tree() -> void:
@@ -87,8 +112,98 @@ static func ensure(tree: SceneTree = null) -> GameProgress:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	load_profile()
 	load_progress()
 
+
+func _process(_delta: float) -> void:
+	var tree := get_tree()
+	if tree == null or _timer_finished:
+		return
+	if tree.paused:
+		if _timer_running:
+			pause_journey_timer()
+			_timer_paused_by_tree = true
+	else:
+		if _timer_paused_by_tree:
+			_timer_paused_by_tree = false
+			resume_journey_timer()
+
+
+# ============================================================================
+# CRONOMETRO GERAL DE SPEEDRUN (MILISSEGUNDOS MONOTONICOS)
+# ============================================================================
+
+static func generate_uuid_v4() -> String:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var bytes := PackedByteArray()
+	bytes.resize(16)
+	for i in range(16):
+		bytes[i] = rng.randi_range(0, 255)
+	bytes[6] = (bytes[6] & 0x0F) | 0x40
+	bytes[8] = (bytes[8] & 0x3F) | 0x80
+	var hex := bytes.hex_encode()
+	return "%s-%s-%s-%s-%s" % [
+		hex.substr(0, 8),
+		hex.substr(8, 4),
+		hex.substr(12, 4),
+		hex.substr(16, 4),
+		hex.substr(20, 12),
+	]
+
+
+static func format_time_ms(total_ms: int) -> String:
+	var clamped := maxi(0, total_ms)
+	var mins := clamped / 60000
+	var secs := (clamped % 60000) / 1000
+	var ms := clamped % 1000
+	return "%02d:%02d.%03d" % [mins, secs, ms]
+
+
+func get_journey_time_ms() -> int:
+	if _timer_running and not _timer_finished:
+		var now := Time.get_ticks_msec()
+		return journey_elapsed_ms + maxi(0, now - _timer_anchor_msec)
+	return journey_elapsed_ms
+
+
+func is_journey_timer_running() -> bool:
+	return _timer_running and not _timer_finished
+
+
+func resume_journey_timer() -> void:
+	if _timer_finished or lives <= 0:
+		return
+	if not _timer_running:
+		_timer_anchor_msec = Time.get_ticks_msec()
+		_timer_running = true
+
+
+func pause_journey_timer() -> void:
+	if _timer_running:
+		var now := Time.get_ticks_msec()
+		journey_elapsed_ms += maxi(0, now - _timer_anchor_msec)
+		_timer_running = false
+
+
+func _commit_timer_snapshot() -> void:
+	if _timer_running:
+		var now := Time.get_ticks_msec()
+		journey_elapsed_ms += maxi(0, now - _timer_anchor_msec)
+		_timer_anchor_msec = now
+
+
+func _finish_journey_timer() -> int:
+	pause_journey_timer()
+	_timer_finished = true
+	_timer_paused_by_tree = false
+	return journey_elapsed_ms
+
+
+# ============================================================================
+# PROGRESSAO, VIDAS E CHECKPOINTS
+# ============================================================================
 
 func has_valid_save() -> bool:
 	return has_saved_progress and lives > 0 and STAGES.has(current_stage_id) and is_stage_unlocked(current_stage_id)
@@ -139,12 +254,19 @@ func reset_in_memory() -> void:
 	respawn_position = stage_data["initial_spawn"]
 	activated_checkpoints = [current_checkpoint_id]
 	completed_stages = []
+	current_run_id = generate_uuid_v4()
+	journey_elapsed_ms = 0
+	last_completed_run = {}
 	_death_locked = false
+	_timer_running = false
+	_timer_finished = false
+	_timer_paused_by_tree = false
 
 
 func start_new_journey() -> String:
 	reset_in_memory()
 	clear_save_file()
+	resume_journey_timer()
 	save_progress()
 	lives_changed.emit(lives)
 	return STAGES[current_stage_id]["scene_path"]
@@ -154,6 +276,11 @@ func continue_journey() -> String:
 	_death_locked = false
 	if not has_valid_save():
 		return start_new_journey()
+	if current_run_id.is_empty():
+		current_run_id = generate_uuid_v4()
+	_timer_finished = is_journey_completed()
+	if not _timer_finished:
+		resume_journey_timer()
 	lives_changed.emit(lives)
 	return STAGES[current_stage_id]["scene_path"]
 
@@ -202,12 +329,15 @@ func handle_player_death(player: Node) -> bool:
 	lives_changed.emit(lives)
 
 	if lives > 0:
+		# Cronometro continua contando apos morte/respawn (salva tempo acumulado)
 		save_progress()
 		if is_instance_valid(player) and player.has_method("respawn_at"):
 			player.call_deferred("respawn_at", respawn_position)
 		call_deferred("_unlock_death")
 	else:
-		# Esgotou as 3 vidas: limpa continuacao da tentativa perdida e vai para Game Over
+		# Game Over encerra a tentativa e NUNCA registra conclusao de jornada
+		pause_journey_timer()
+		_timer_finished = true
 		clear_save_file()
 		call_deferred("_unlock_death")
 		get_tree().call_deferred("change_scene_to_file", "res://Scenes/gameover.tscn")
@@ -224,6 +354,8 @@ func restart_current_stage() -> void:
 	get_tree().paused = false
 	if lives <= 0:
 		lives = MAX_LIVES
+	# Reiniciar fase preserva tempo acumulado, vidas e ultimo checkpoint
+	save_progress()
 	get_tree().reload_current_scene()
 
 
@@ -248,15 +380,138 @@ func complete_stage(stage_id: String) -> String:
 		if current_checkpoint_id not in activated_checkpoints:
 			activated_checkpoints.append(current_checkpoint_id)
 		target_scene = next_data["scene_path"]
+		save_progress()
+	elif is_journey_completed():
+		# Jornada completa (Fase 3 concluida): finalizar cronometro e preparar registro no ranking
+		var final_ms := _finish_journey_timer()
+		if current_run_id.is_empty():
+			current_run_id = generate_uuid_v4()
+		if player_id.is_empty():
+			player_id = generate_uuid_v4()
 
-	save_progress()
+		var completed_iso := Time.get_datetime_string_from_system(true, true) + "Z"
+		last_completed_run = {
+			"run_id": current_run_id,
+			"player_id": player_id,
+			"nickname": player_nickname,
+			"completion_time_ms": final_ms,
+			"completed_stages": completed_stages.duplicate(),
+			"completed_at": completed_iso,
+			"game_version": GAME_VERSION,
+			"submitted": false,
+		}
+		if personal_best_ms <= 0 or final_ms < personal_best_ms:
+			personal_best_ms = final_ms
+		pending_submission = last_completed_run.duplicate(true)
+		save_profile()
+		save_progress()
+		journey_completed.emit(last_completed_run)
+	else:
+		save_progress()
+
 	stage_completed.emit(stage_id)
 	return target_scene
 
 
+# ============================================================================
+# PERFIL DO JOGADOR E PENDENCIAS DO RANKING
+# ============================================================================
+
+func set_player_nickname(nick: String) -> void:
+	player_nickname = nick.strip_edges()
+	if not last_completed_run.is_empty():
+		last_completed_run["nickname"] = player_nickname
+	if not pending_submission.is_empty():
+		pending_submission["nickname"] = player_nickname
+	save_profile()
+
+
+func mark_run_submitted(run_id: String, server_best_ms: int, server_rank: int) -> void:
+	if server_best_ms > 0:
+		if personal_best_ms <= 0 or server_best_ms < personal_best_ms:
+			personal_best_ms = server_best_ms
+	if server_rank > 0:
+		last_known_rank = server_rank
+	if not last_completed_run.is_empty() and str(last_completed_run.get("run_id", "")) == run_id:
+		last_completed_run["submitted"] = true
+	if not pending_submission.is_empty() and str(pending_submission.get("run_id", "")) == run_id:
+		pending_submission = {}
+	save_profile()
+
+
+func has_pending_submission() -> bool:
+	return not pending_submission.is_empty() and not bool(pending_submission.get("submitted", false))
+
+
+func get_active_run_for_submission() -> Dictionary:
+	if not last_completed_run.is_empty():
+		return last_completed_run
+	if not pending_submission.is_empty():
+		return pending_submission
+	return {}
+
+
+func save_profile(custom_path: String = PROFILE_PATH) -> bool:
+	if player_id.is_empty():
+		player_id = generate_uuid_v4()
+	var data := {
+		"version": PROFILE_VERSION,
+		"player_id": player_id,
+		"nickname": player_nickname,
+		"personal_best_ms": maxi(0, personal_best_ms),
+		"last_known_rank": maxi(0, last_known_rank),
+		"pending_submission": pending_submission.duplicate(true),
+	}
+	var json_text := JSON.stringify(data, "\t")
+	if json_text.is_empty():
+		return false
+	return _write_json_file(custom_path, PROFILE_TMP_PATH, WEB_PROFILE_KEY, custom_path == PROFILE_PATH, json_text)
+
+
+func load_profile(custom_path: String = PROFILE_PATH) -> bool:
+	var raw_text := _read_json_file(custom_path, WEB_PROFILE_KEY, custom_path == PROFILE_PATH)
+	if raw_text.is_empty():
+		player_id = generate_uuid_v4()
+		player_nickname = ""
+		personal_best_ms = 0
+		last_known_rank = 0
+		pending_submission = {}
+		save_profile(custom_path)
+		return false
+
+	var json := JSON.new()
+	if json.parse(raw_text) != OK or typeof(json.data) != TYPE_DICTIONARY:
+		player_id = generate_uuid_v4()
+		player_nickname = ""
+		personal_best_ms = 0
+		last_known_rank = 0
+		pending_submission = {}
+		save_profile(custom_path)
+		return false
+
+	var dict: Dictionary = json.data
+	player_id = str(dict.get("player_id", "")).strip_edges()
+	if player_id.length() < 8:
+		player_id = generate_uuid_v4()
+	player_nickname = str(dict.get("nickname", "")).strip_edges()
+	personal_best_ms = maxi(0, int(dict.get("personal_best_ms", 0)))
+	last_known_rank = maxi(0, int(dict.get("last_known_rank", 0)))
+	var pend = dict.get("pending_submission", {})
+	pending_submission = pend if typeof(pend) == TYPE_DICTIONARY else {}
+	return true
+
+
+# ============================================================================
+# SALVAMENTO AUTOMATICO DA JORNADA (DESKTOP + WEB)
+# ============================================================================
+
 func build_save_data() -> Dictionary:
+	_commit_timer_snapshot()
+	if current_run_id.is_empty():
+		current_run_id = generate_uuid_v4()
 	return {
 		"version": SAVE_VERSION,
+		"run_id": current_run_id,
 		"current_stage_id": current_stage_id,
 		"current_checkpoint_id": current_checkpoint_id,
 		"respawn_position": {
@@ -266,6 +521,7 @@ func build_save_data() -> Dictionary:
 		"activated_checkpoints": activated_checkpoints.duplicate(),
 		"completed_stages": completed_stages.duplicate(),
 		"lives": clampi(lives, 0, MAX_LIVES),
+		"journey_elapsed_ms": maxi(0, journey_elapsed_ms),
 	}
 
 
@@ -278,55 +534,14 @@ func save_progress(custom_path: String = SAVE_PATH) -> bool:
 	if json_text.is_empty():
 		return false
 
-	# Escrita atomica via arquivo temporario no Desktop; escrita direta + espelho localStorage na Web
-	var is_web := OS.has_feature("web")
-	var use_tmp := (custom_path == SAVE_PATH) and not is_web
-	var write_path := SAVE_TMP_PATH if use_tmp else (custom_path + ".tmp")
-
-	if use_tmp:
-		var file := FileAccess.open(write_path, FileAccess.WRITE)
-		if file != null:
-			file.store_string(json_text)
-			file.flush()
-			file.close()
-			var abs_tmp := ProjectSettings.globalize_path(write_path)
-			var abs_dst := ProjectSettings.globalize_path(custom_path)
-			var rename_err := DirAccess.rename_absolute(abs_tmp, abs_dst)
-			if rename_err == OK:
-				has_saved_progress = true
-				return true
-
-	# Escrita direta (Web/IDBFS ou fallback quando rename nao estiver disponivel)
-	var direct := FileAccess.open(custom_path, FileAccess.WRITE)
-	if direct != null:
-		direct.store_string(json_text)
-		direct.flush()
-		direct.close()
-	elif not is_web:
-		push_warning("ProgressManager: nao foi possivel salvar progresso em %s" % custom_path)
-		return false
-
-	if is_web and custom_path == SAVE_PATH:
-		_web_storage_set(json_text)
-
-	has_saved_progress = true
-	return true
+	var ok := _write_json_file(custom_path, SAVE_TMP_PATH, WEB_STORAGE_KEY, custom_path == SAVE_PATH, json_text)
+	if ok:
+		has_saved_progress = true
+	return ok
 
 
 func load_progress(custom_path: String = SAVE_PATH) -> bool:
-	var raw_text: String = ""
-	var loaded_from_web_fallback := false
-
-	if FileAccess.file_exists(custom_path):
-		var file := FileAccess.open(custom_path, FileAccess.READ)
-		if file != null:
-			raw_text = file.get_as_text()
-			file.close()
-
-	if raw_text.is_empty() and OS.has_feature("web") and custom_path == SAVE_PATH:
-		raw_text = _web_storage_get()
-		loaded_from_web_fallback = not raw_text.is_empty()
-
+	var raw_text := _read_json_file(custom_path, WEB_STORAGE_KEY, custom_path == SAVE_PATH)
 	if raw_text.is_empty():
 		reset_in_memory()
 		has_saved_progress = false
@@ -352,6 +567,10 @@ func load_progress(custom_path: String = SAVE_PATH) -> bool:
 	var rp: Dictionary = dict["respawn_position"]
 	respawn_position = Vector2(float(rp["x"]), float(rp["y"]))
 	lives = clampi(int(dict["lives"]), 1, MAX_LIVES)
+	journey_elapsed_ms = maxi(0, int(dict.get("journey_elapsed_ms", 0)))
+	current_run_id = str(dict.get("run_id", "")).strip_edges()
+	if current_run_id.length() < 8:
+		current_run_id = generate_uuid_v4()
 
 	activated_checkpoints = []
 	for cp in dict["activated_checkpoints"]:
@@ -368,13 +587,10 @@ func load_progress(custom_path: String = SAVE_PATH) -> bool:
 			completed_stages.append(st_str)
 
 	_death_locked = false
+	_timer_running = false
+	_timer_finished = is_journey_completed()
+	_timer_paused_by_tree = false
 	has_saved_progress = true
-	if loaded_from_web_fallback:
-		var sync_file := FileAccess.open(custom_path, FileAccess.WRITE)
-		if sync_file != null:
-			sync_file.store_string(raw_text)
-			sync_file.flush()
-			sync_file.close()
 	lives_changed.emit(lives)
 	return true
 
@@ -411,12 +627,11 @@ func _validate_save_dict(dict: Dictionary) -> bool:
 	if saved_lives < 1 or saved_lives > MAX_LIVES:
 		return false
 
-	# Impedir que um save manipulado pule diretamente para uma fase bloqueada
-	var req: String = STAGES[stage_id].get("required_stage_id", "")
-	if not req.is_empty():
+	var req_stage: String = STAGES[stage_id].get("required_stage_id", "")
+	if not req_stage.is_empty():
 		var has_req := false
 		for st in dict["completed_stages"]:
-			if str(st) == req:
+			if str(st) == req_stage:
 				has_req = true
 				break
 		if not has_req:
@@ -433,24 +648,73 @@ func clear_save_file(custom_path: String = SAVE_PATH) -> void:
 	if FileAccess.file_exists(tmp):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 	if OS.has_feature("web") and custom_path == SAVE_PATH:
-		_web_storage_clear()
+		_web_storage_clear(WEB_STORAGE_KEY)
 
 
-func _web_storage_set(json_text: String) -> void:
+func _write_json_file(dst_path: String, default_tmp: String, web_key: String, use_web_mirror: bool, json_text: String) -> bool:
+	var is_web := OS.has_feature("web")
+	var use_tmp := use_web_mirror and not is_web
+	var write_path := default_tmp if use_tmp else (dst_path + ".tmp")
+
+	if use_tmp:
+		var file := FileAccess.open(write_path, FileAccess.WRITE)
+		if file != null:
+			file.store_string(json_text)
+			file.flush()
+			file.close()
+			var abs_tmp := ProjectSettings.globalize_path(write_path)
+			var abs_dst := ProjectSettings.globalize_path(dst_path)
+			if DirAccess.rename_absolute(abs_tmp, abs_dst) == OK:
+				return true
+
+	var direct := FileAccess.open(dst_path, FileAccess.WRITE)
+	if direct != null:
+		direct.store_string(json_text)
+		direct.flush()
+		direct.close()
+	elif not is_web:
+		push_warning("ProgressManager: nao foi possivel gravar em %s" % dst_path)
+		return false
+
+	if is_web and use_web_mirror:
+		_web_storage_set(web_key, json_text)
+	return true
+
+
+func _read_json_file(src_path: String, web_key: String, use_web_mirror: bool) -> String:
+	var raw_text: String = ""
+	if FileAccess.file_exists(src_path):
+		var file := FileAccess.open(src_path, FileAccess.READ)
+		if file != null:
+			raw_text = file.get_as_text()
+			file.close()
+
+	if raw_text.is_empty() and OS.has_feature("web") and use_web_mirror:
+		raw_text = _web_storage_get(web_key)
+		if not raw_text.is_empty():
+			var sync_file := FileAccess.open(src_path, FileAccess.WRITE)
+			if sync_file != null:
+				sync_file.store_string(raw_text)
+				sync_file.flush()
+				sync_file.close()
+	return raw_text
+
+
+func _web_storage_set(key: String, json_text: String) -> void:
 	if not OS.has_feature("web"):
 		return
 	var safe_val := JSON.stringify(json_text)
-	JavaScriptBridge.eval("try { window.localStorage.setItem('%s', %s); } catch (e) {}" % [WEB_STORAGE_KEY, safe_val])
+	JavaScriptBridge.eval("try { window.localStorage.setItem('%s', %s); } catch (e) {}" % [key, safe_val])
 
 
-func _web_storage_get() -> String:
+func _web_storage_get(key: String) -> String:
 	if not OS.has_feature("web"):
 		return ""
-	var res = JavaScriptBridge.eval("(() => { try { return window.localStorage.getItem('%s') || ''; } catch (e) { return ''; } })()" % WEB_STORAGE_KEY)
+	var res = JavaScriptBridge.eval("(() => { try { return window.localStorage.getItem('%s') || ''; } catch (e) { return ''; } })()" % key)
 	return str(res) if res != null else ""
 
 
-func _web_storage_clear() -> void:
+func _web_storage_clear(key: String) -> void:
 	if not OS.has_feature("web"):
 		return
-	JavaScriptBridge.eval("try { window.localStorage.removeItem('%s'); } catch (e) {}" % WEB_STORAGE_KEY)
+	JavaScriptBridge.eval("try { window.localStorage.removeItem('%s'); } catch (e) {}" % key)

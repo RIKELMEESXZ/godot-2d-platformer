@@ -56,4 +56,8 @@ func _on_restart_btn_pressed() -> void:
 func _on_menu_btn_pressed() -> void:
 	get_tree().paused = false
 	overlay.visible = false
+	var pm := GameProgress.ensure(get_tree())
+	if pm:
+		pm.pause_journey_timer()
+		pm.save_progress()
 	get_tree().change_scene_to_file("res://Scenes/MainMenu.tscn")
