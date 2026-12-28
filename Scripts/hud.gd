@@ -10,9 +10,15 @@ const CRIMSON_BORDER := Color("#ae2f45")
 const CRIMSON_ACCENT := Color("#fda4af")
 const CRIMSON_BG := Color(0.095, 0.045, 0.075, 0.82)
 
+const DEPTHS_BORDER := Color("#7e3af2")
+const DEPTHS_ACCENT := Color("#d8b4fe")
+const DEPTHS_BG := Color(0.055, 0.032, 0.105, 0.84)
+
 const REGION_SPLIT_Y: float = 550.0
 
 @export var stage_name: String = "FASE 1"
+@export_enum("auto", "blue", "crimson", "depths") var theme_mode: String = "blue"
+@export var region_title: String = "FASE 1 - CAVERNA AZUL"
 
 @onready var left_panel: PanelContainer = $Root/Margin/TopBar/LeftPanel
 @onready var right_panel: PanelContainer = $Root/Margin/TopBar/RightPanel
@@ -31,13 +37,14 @@ const REGION_SPLIT_Y: float = 550.0
 var elapsed_time: float = 0.0
 var total_enemies: int = 0
 var displayed_lives: int = 3
-var current_region_is_crimson: bool = false
+var current_region_theme: String = "blue"
 
 var _player: Node2D = null
 var _heart_full_atlas: AtlasTexture
 var _heart_empty_atlas: AtlasTexture
 var _blue_crystal_atlas: AtlasTexture
 var _crimson_crystal_atlas: AtlasTexture
+var _depths_crystal_atlas: AtlasTexture
 var _panel_style: StyleBoxFlat
 
 
@@ -46,6 +53,7 @@ func _ready() -> void:
 	_blue_crystal_atlas = _make_icon_atlas(1)
 	_crimson_crystal_atlas = _make_icon_atlas(2)
 	_heart_empty_atlas = _make_icon_atlas(5)
+	_depths_crystal_atlas = _make_icon_atlas(6)
 
 	_panel_style = StyleBoxFlat.new()
 	_panel_style.bg_color = BLUE_BG
@@ -75,8 +83,11 @@ func _init_stage_refs() -> void:
 		_player = players[0] as Node2D
 
 	total_enemies = get_tree().get_nodes_in_group("enemy").size()
-	var initial_crimson := is_instance_valid(_player) and _player.global_position.y > REGION_SPLIT_Y
-	_apply_region_theme(initial_crimson)
+	if theme_mode == "auto":
+		var is_crimson := is_instance_valid(_player) and _player.global_position.y > REGION_SPLIT_Y
+		_apply_theme("crimson" if is_crimson else "blue")
+	else:
+		_apply_theme(theme_mode)
 	_update_indicators()
 
 
@@ -109,9 +120,10 @@ func _update_indicators() -> void:
 		_update_lives_display(pm.lives)
 
 	if is_instance_valid(_player):
-		var is_crimson := _player.global_position.y > REGION_SPLIT_Y
-		if is_crimson != current_region_is_crimson:
-			_apply_region_theme(is_crimson)
+		if theme_mode == "auto":
+			var target_theme := "crimson" if _player.global_position.y > REGION_SPLIT_Y else "blue"
+			if target_theme != current_region_theme:
+				_apply_theme(target_theme)
 	else:
 		var players := get_tree().get_nodes_in_group("player")
 		if not players.is_empty():
@@ -129,13 +141,21 @@ func _update_indicators() -> void:
 	time_label.text = "%02d:%02d" % [mins, secs]
 
 
-func _apply_region_theme(is_crimson: bool) -> void:
-	current_region_is_crimson = is_crimson
-	if is_crimson:
+func _apply_theme(tkey: String) -> void:
+	current_region_theme = tkey
+	if tkey == "depths":
+		_panel_style.bg_color = DEPTHS_BG
+		_panel_style.border_color = DEPTHS_BORDER
+		region_icon.texture = _depths_crystal_atlas
+		region_label.text = region_title if not region_title.is_empty() else ("%s - PROFUNDEZAS SUBTERRÂNEAS" % stage_name)
+		region_label.add_theme_color_override("font_color", DEPTHS_ACCENT)
+		divider_1.color = Color(DEPTHS_BORDER, 0.75)
+		divider_2.color = Color(DEPTHS_BORDER, 0.75)
+	elif tkey == "crimson":
 		_panel_style.bg_color = CRIMSON_BG
 		_panel_style.border_color = CRIMSON_BORDER
 		region_icon.texture = _crimson_crystal_atlas
-		region_label.text = "%s - GRUTA CARMESIM" % stage_name
+		region_label.text = region_title if not region_title.is_empty() else ("%s - GRUTA CARMESIM" % stage_name)
 		region_label.add_theme_color_override("font_color", CRIMSON_ACCENT)
 		divider_1.color = Color(CRIMSON_BORDER, 0.7)
 		divider_2.color = Color(CRIMSON_BORDER, 0.7)
@@ -143,7 +163,7 @@ func _apply_region_theme(is_crimson: bool) -> void:
 		_panel_style.bg_color = BLUE_BG
 		_panel_style.border_color = BLUE_BORDER
 		region_icon.texture = _blue_crystal_atlas
-		region_label.text = "%s - CAVERNA AZUL" % stage_name
+		region_label.text = region_title if not region_title.is_empty() else ("%s - CAVERNA AZUL" % stage_name)
 		region_label.add_theme_color_override("font_color", BLUE_ACCENT)
 		divider_1.color = Color(BLUE_BORDER, 0.7)
 		divider_2.color = Color(BLUE_BORDER, 0.7)

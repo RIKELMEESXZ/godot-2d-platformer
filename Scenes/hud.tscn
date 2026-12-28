@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dahh8tswpubqh" path="res://Scripts/hud.gd" id="1_hudgd"]
 [ext_resource type="Texture2D" uid="uid://cu3dqvvqpdqak" path="res://pastas/hud/hud_icons.png" id="2_icons"]
-[ext_resource type="FontFile" uid="uid://dym3xc1jv1wpi" path="res://pastas/hud/pixel_font.fnt" id="3_font"]
+[ext_resource type="FontFile" uid="uid://d00k476r16b4f" path="res://pastas/ui/ui_font.fnt" id="3_font"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_heart"]
 atlas = ExtResource("2_icons")

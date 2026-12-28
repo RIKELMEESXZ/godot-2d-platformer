@@ -14,13 +14,38 @@ const SAVE_VERSION: int = 1
 const MAX_LIVES: int = 3
 const DEFAULT_STAGE_ID: String = "stage_1"
 
+const STAGE_ORDER: Array[String] = ["stage_1", "stage_2", "stage_3"]
+
 const STAGES: Dictionary = {
 	"stage_1": {
 		"scene_path": "res://Scenes/Main.tscn",
 		"initial_checkpoint_id": "stage_1_start",
 		"initial_spawn": Vector2(49.0, 264.0),
+		"next_stage_id": "stage_2",
+		"required_stage_id": "",
+		"completion_scene": "res://Scenes/stage_2_crimson.tscn",
+		"region_name": "FASE 1 - CAVERNA AZUL",
+		"theme_key": "blue",
+	},
+	"stage_2": {
+		"scene_path": "res://Scenes/stage_2_crimson.tscn",
+		"initial_checkpoint_id": "stage_2_start",
+		"initial_spawn": Vector2(80.0, 312.0),
+		"next_stage_id": "stage_3",
+		"required_stage_id": "stage_1",
+		"completion_scene": "res://Scenes/stage_3_depths.tscn",
+		"region_name": "FASE 2 - GRUTA CARMESIM",
+		"theme_key": "crimson",
+	},
+	"stage_3": {
+		"scene_path": "res://Scenes/stage_3_depths.tscn",
+		"initial_checkpoint_id": "stage_3_start",
+		"initial_spawn": Vector2(80.0, 312.0),
 		"next_stage_id": "",
-		"completion_scene": "res://Scenes/titlescream.tscn",
+		"required_stage_id": "stage_2",
+		"completion_scene": "res://Scenes/journey_complete.tscn",
+		"region_name": "FASE 3 - PROFUNDEZAS SUBTERRÂNEAS",
+		"theme_key": "depths",
 	},
 }
 
@@ -66,7 +91,44 @@ func _ready() -> void:
 
 
 func has_valid_save() -> bool:
-	return has_saved_progress and lives > 0 and STAGES.has(current_stage_id)
+	return has_saved_progress and lives > 0 and STAGES.has(current_stage_id) and is_stage_unlocked(current_stage_id)
+
+
+func is_stage_unlocked(stage_id: String) -> bool:
+	if not STAGES.has(stage_id):
+		return false
+	var req: String = STAGES[stage_id].get("required_stage_id", "")
+	if req.is_empty():
+		return true
+	return req in completed_stages
+
+
+func get_stage_id_for_scene(scene_path: String) -> String:
+	for sid in STAGE_ORDER:
+		if STAGES[sid]["scene_path"] == scene_path:
+			return sid
+	return ""
+
+
+func get_respawn_for_stage(stage_id: String) -> Vector2:
+	if not STAGES.has(stage_id):
+		return Vector2(49.0, 264.0)
+	if current_stage_id == stage_id and current_checkpoint_id.begins_with(stage_id + "_"):
+		return respawn_position
+	return STAGES[stage_id]["initial_spawn"]
+
+
+func try_enter_stage(stage_id: String) -> String:
+	if not is_stage_unlocked(stage_id):
+		return ""
+	return STAGES[stage_id]["scene_path"]
+
+
+func is_journey_completed() -> bool:
+	for sid in STAGE_ORDER:
+		if sid not in completed_stages:
+			return false
+	return true
 
 
 func reset_in_memory() -> void:
@@ -106,6 +168,10 @@ func is_current_checkpoint(checkpoint_id: String) -> bool:
 
 func activate_checkpoint(checkpoint_id: String, stage_id: String, spawn_pos: Vector2) -> bool:
 	if checkpoint_id.is_empty() or not STAGES.has(stage_id):
+		return false
+	if not is_stage_unlocked(stage_id):
+		return false
+	if not checkpoint_id.begins_with(stage_id + "_"):
 		return false
 
 	var is_new_activation := not is_checkpoint_activated(checkpoint_id)
@@ -163,14 +229,16 @@ func restart_current_stage() -> void:
 
 func complete_stage(stage_id: String) -> String:
 	if not STAGES.has(stage_id):
-		return "res://Scenes/titlescream.tscn"
+		return ""
+	if not is_stage_unlocked(stage_id):
+		return ""
 
 	if stage_id not in completed_stages:
 		completed_stages.append(stage_id)
 
 	var stage_data: Dictionary = STAGES[stage_id]
 	var next_id: String = stage_data.get("next_stage_id", "")
-	var target_scene: String = stage_data.get("completion_scene", "res://Scenes/titlescream.tscn")
+	var target_scene: String = stage_data.get("completion_scene", "res://Scenes/journey_complete.tscn")
 
 	if not next_id.is_empty() and STAGES.has(next_id):
 		var next_data: Dictionary = STAGES[next_id]
@@ -342,6 +410,17 @@ func _validate_save_dict(dict: Dictionary) -> bool:
 	var saved_lives := int(dict["lives"])
 	if saved_lives < 1 or saved_lives > MAX_LIVES:
 		return false
+
+	# Impedir que um save manipulado pule diretamente para uma fase bloqueada
+	var req: String = STAGES[stage_id].get("required_stage_id", "")
+	if not req.is_empty():
+		var has_req := false
+		for st in dict["completed_stages"]:
+			if str(st) == req:
+				has_req = true
+				break
+		if not has_req:
+			return false
 
 	return true
 

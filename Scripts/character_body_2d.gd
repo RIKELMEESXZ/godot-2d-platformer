@@ -41,10 +41,16 @@ func _ready() -> void:
 	AttackArea2D.area_entered.connect(_on_attack_area_entered)
 	AttackArea2D.body_entered.connect(_on_attack_body_entered)
 
-	# Posicionar no ultimo checkpoint ativo ao carregar/reiniciar a fase
+	# Posicionar no ultimo checkpoint valido da fase atual ao carregar/reiniciar
 	var pm := GameProgress.ensure(get_tree())
-	if pm != null and pm.current_stage_id == "stage_1":
-		global_position = pm.respawn_position
+	if pm != null:
+		var parent_scene := get_parent()
+		var scene_path := parent_scene.scene_file_path if parent_scene else ""
+		var scene_stage_id := pm.get_stage_id_for_scene(scene_path)
+		if scene_stage_id.is_empty():
+			scene_stage_id = "stage_1"
+		if pm.current_stage_id == scene_stage_id and pm.is_stage_unlocked(scene_stage_id):
+			global_position = pm.get_respawn_for_stage(scene_stage_id)
 
 
 func _physics_process(delta: float) -> void:
