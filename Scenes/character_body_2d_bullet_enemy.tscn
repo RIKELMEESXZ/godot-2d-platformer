@@ -85,6 +85,8 @@ size = Vector2(8, 7)
 size = Vector2(373.4375, 7)
 
 [node name="CharacterBody2D_bullet_enemy" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
 script = ExtResource("1_faxhq")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
@@ -102,6 +104,8 @@ position = Vector2(-0.5, -1)
 shape = SubResource("RectangleShape2D_o2fou")
 
 [node name="Area2D_Enemy" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D_Enemy"]
 position = Vector2(-0.5, -0.5)
@@ -118,6 +122,8 @@ shape = SubResource("RectangleShape2D_4iuub")
 debug_color = Color(4.283637e-06, 0.62757254, 0.5036311, 0.41960785)
 
 [node name="player_detection" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="player_detection"]
 position = Vector2(0, -0.5)
@@ -127,5 +133,6 @@ debug_color = Color(0.42547053, 0.6030196, 0, 0.41960785)
 [node name="shoot_position" type="Marker2D" parent="."]
 position = Vector2(0, -1)
 
+[connection signal="body_entered" from="Area2D_Enemy" to="." method="_on_area_2d_enemy_body_entered"]
 [connection signal="body_entered" from="player_detection" to="." method="_on_player_detection_body_entered"]
 [connection signal="body_exited" from="player_detection" to="." method="_on_player_detection_body_exited"]

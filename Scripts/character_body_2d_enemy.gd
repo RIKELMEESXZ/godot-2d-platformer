@@ -1,8 +1,7 @@
 extends CharacterBody2D
 
-@onready var player_node: CharacterBody2D = get_parent().get_node("CharacterBody2D")
 var speed: float = 35.0
-var gravity = 15
+var gravity: float = 900.0
 var health: int = 1
 
 @export_range(-1, 1) var dir: int = 1
@@ -16,10 +15,9 @@ func _ready() -> void:
 	
 	if has_node("Hurtbox"):
 		$Hurtbox.add_to_group("enemy_hurtbox")
-		$Hurtbox.area_entered.connect(_on_hurtbox_area_entered)
 
 func _physics_process(delta: float) -> void:
-	velocity.y += gravity
+	velocity.y += gravity * delta
 	
 	if dir == 1 and (_is_edge_detected($rightray) or _is_wall_detected($rightwallray)):
 		_change_direction(-1)
@@ -36,7 +34,7 @@ func _is_edge_detected(ray: RayCast2D) -> bool:
 func _is_wall_detected(ray: RayCast2D) -> bool:
 	if ray.is_colliding():
 		var collider = ray.get_collider()
-		if collider and collider is CharacterBody2D and collider == player_node:
+		if collider and collider.is_in_group("player"):
 			return false
 		return true
 	return false
@@ -58,9 +56,5 @@ func die() -> void:
 	queue_free()
 
 func _on_area_2d_enemy_body_entered(body: Node2D) -> void:
-	if body == player_node:
-		get_tree().call_deferred("reload_current_scene")
-
-func _on_hurtbox_area_entered(area: Area2D) -> void:
-	if area == player_node.AttackArea2D:
-		take_damage(1)
+	if body.is_in_group("player"):
+		get_tree().call_deferred("change_scene_to_file", "res://Scenes/gameover.tscn")

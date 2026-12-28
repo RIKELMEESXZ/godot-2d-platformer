@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://e3tdvo0jekd3" path="res://Scripts/spike.gd" id="2_1hotg"]
 
 [node name="spike" type="Area2D"]
+collision_layer = 16
+collision_mask = 2
 script = ExtResource("2_1hotg")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]
