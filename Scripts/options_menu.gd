@@ -18,6 +18,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if parallax_bg:
 		parallax_bg.scroll_offset.x -= 10.0 * delta
+	if GameSettings.is_web() and fullscreen_btn:
+		var expected := "TELA CHEIA" if GameSettings.is_fullscreen() else "JANELA"
+		if fullscreen_btn.text != expected:
+			fullscreen_btn.text = expected
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -32,12 +36,12 @@ func _refresh_labels() -> void:
 
 	fullscreen_btn.text = "TELA CHEIA" if is_fs else "JANELA"
 
-	window_size_btn.text = GameSettings.get_current_window_preset_label()
+	window_size_btn.text = "AUTO (WEB)" if is_web else GameSettings.get_current_window_preset_label()
 	window_size_btn.disabled = is_fs or is_web
 
 	scale_mode_btn.text = "INTEIRA" if GameSettings.is_integer_scale(get_window()) else "PROPORCIONAL"
 
-	vsync_btn.text = "LIGADO" if GameSettings.is_vsync_enabled() else "DESLIGADO"
+	vsync_btn.text = "AUTO (WEB)" if is_web else ("LIGADO" if GameSettings.is_vsync_enabled() else "DESLIGADO")
 	vsync_btn.disabled = is_web
 
 

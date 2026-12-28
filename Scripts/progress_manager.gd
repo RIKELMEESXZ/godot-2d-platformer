@@ -9,6 +9,7 @@ signal stage_completed(stage_id: String)
 
 const SAVE_PATH: String = "user://save_progress.json"
 const SAVE_TMP_PATH: String = "user://save_progress.tmp"
+const WEB_STORAGE_KEY: String = "android_cavern_save_v1"
 const SAVE_VERSION: int = 1
 const MAX_LIVES: int = 3
 const DEFAULT_STAGE_ID: String = "stage_1"
@@ -209,48 +210,59 @@ func save_progress(custom_path: String = SAVE_PATH) -> bool:
 	if json_text.is_empty():
 		return false
 
-	# Escrita atomica via arquivo temporario quando possivel (com fallback direto para Web/IDBFS)
-	var use_tmp := (custom_path == SAVE_PATH)
+	# Escrita atomica via arquivo temporario no Desktop; escrita direta + espelho localStorage na Web
+	var is_web := OS.has_feature("web")
+	var use_tmp := (custom_path == SAVE_PATH) and not is_web
 	var write_path := SAVE_TMP_PATH if use_tmp else (custom_path + ".tmp")
 
-	var file := FileAccess.open(write_path, FileAccess.WRITE)
-	if file != null:
-		file.store_string(json_text)
-		file.flush()
-		file.close()
-		var abs_tmp := ProjectSettings.globalize_path(write_path)
-		var abs_dst := ProjectSettings.globalize_path(custom_path)
-		var rename_err := DirAccess.rename_absolute(abs_tmp, abs_dst)
-		if rename_err == OK:
-			has_saved_progress = true
-			return true
+	if use_tmp:
+		var file := FileAccess.open(write_path, FileAccess.WRITE)
+		if file != null:
+			file.store_string(json_text)
+			file.flush()
+			file.close()
+			var abs_tmp := ProjectSettings.globalize_path(write_path)
+			var abs_dst := ProjectSettings.globalize_path(custom_path)
+			var rename_err := DirAccess.rename_absolute(abs_tmp, abs_dst)
+			if rename_err == OK:
+				has_saved_progress = true
+				return true
 
-	# Fallback direto (util em ambientes onde rename entre arquivos no sandbox falha)
+	# Escrita direta (Web/IDBFS ou fallback quando rename nao estiver disponivel)
 	var direct := FileAccess.open(custom_path, FileAccess.WRITE)
-	if direct == null:
+	if direct != null:
+		direct.store_string(json_text)
+		direct.flush()
+		direct.close()
+	elif not is_web:
 		push_warning("ProgressManager: nao foi possivel salvar progresso em %s" % custom_path)
 		return false
-	direct.store_string(json_text)
-	direct.flush()
-	direct.close()
+
+	if is_web and custom_path == SAVE_PATH:
+		_web_storage_set(json_text)
+
 	has_saved_progress = true
 	return true
 
 
 func load_progress(custom_path: String = SAVE_PATH) -> bool:
-	if not FileAccess.file_exists(custom_path):
+	var raw_text: String = ""
+	var loaded_from_web_fallback := false
+
+	if FileAccess.file_exists(custom_path):
+		var file := FileAccess.open(custom_path, FileAccess.READ)
+		if file != null:
+			raw_text = file.get_as_text()
+			file.close()
+
+	if raw_text.is_empty() and OS.has_feature("web") and custom_path == SAVE_PATH:
+		raw_text = _web_storage_get()
+		loaded_from_web_fallback = not raw_text.is_empty()
+
+	if raw_text.is_empty():
 		reset_in_memory()
 		has_saved_progress = false
 		return false
-
-	var file := FileAccess.open(custom_path, FileAccess.READ)
-	if file == null:
-		reset_in_memory()
-		has_saved_progress = false
-		return false
-
-	var raw_text := file.get_as_text()
-	file.close()
 
 	var json := JSON.new()
 	var parse_err := json.parse(raw_text)
@@ -289,6 +301,12 @@ func load_progress(custom_path: String = SAVE_PATH) -> bool:
 
 	_death_locked = false
 	has_saved_progress = true
+	if loaded_from_web_fallback:
+		var sync_file := FileAccess.open(custom_path, FileAccess.WRITE)
+		if sync_file != null:
+			sync_file.store_string(raw_text)
+			sync_file.flush()
+			sync_file.close()
 	lives_changed.emit(lives)
 	return true
 
@@ -335,3 +353,25 @@ func clear_save_file(custom_path: String = SAVE_PATH) -> void:
 	var tmp := SAVE_TMP_PATH if custom_path == SAVE_PATH else (custom_path + ".tmp")
 	if FileAccess.file_exists(tmp):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+	if OS.has_feature("web") and custom_path == SAVE_PATH:
+		_web_storage_clear()
+
+
+func _web_storage_set(json_text: String) -> void:
+	if not OS.has_feature("web"):
+		return
+	var safe_val := JSON.stringify(json_text)
+	JavaScriptBridge.eval("try { window.localStorage.setItem('%s', %s); } catch (e) {}" % [WEB_STORAGE_KEY, safe_val])
+
+
+func _web_storage_get() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var res = JavaScriptBridge.eval("(() => { try { return window.localStorage.getItem('%s') || ''; } catch (e) { return ''; } })()" % WEB_STORAGE_KEY)
+	return str(res) if res != null else ""
+
+
+func _web_storage_clear() -> void:
+	if not OS.has_feature("web"):
+		return
+	JavaScriptBridge.eval("try { window.localStorage.removeItem('%s'); } catch (e) {}" % WEB_STORAGE_KEY)
