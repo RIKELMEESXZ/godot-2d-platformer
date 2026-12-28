@@ -1,6 +1,6 @@
 [gd_scene load_steps=8 format=3 uid="uid://cu2w8w3edn36x"]
 
-[ext_resource type="Script" uid="uid://bgn4g8o2keu7q" path="res://Scripts/gameover.gd" id="1_eeur3"]
+[ext_resource type="Script" uid="uid://sot5jhggijrk" path="res://Scripts/gameover.gd" id="1_eeur3"]
 [ext_resource type="Texture2D" uid="uid://dllfnr6buk8lf" path="res://Scenes/game_over.png" id="1_tpdqf"]
 [ext_resource type="Theme" uid="uid://dem0h6p8a2u61" path="res://cenasfim/new_theme.tres" id="2_tpdqf"]
 

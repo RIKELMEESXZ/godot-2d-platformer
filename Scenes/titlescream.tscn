@@ -1,9 +1,9 @@
 [gd_scene load_steps=8 format=3 uid="uid://k4phl132pn54"]
 
-[ext_resource type="Texture2D" uid="uid://chmlwwpxjyc7i" path="res://pastas/fundo.png" id="1_syof3"]
-[ext_resource type="Texture2D" uid="uid://dngqehco86c4q" path="res://pastas/letras.png" id="2_lo1nl"]
-[ext_resource type="Script" path="res://Scripts/titlescreen.gd" id="3_script"]
-[ext_resource type="Theme" path="res://default_btn.tres" id="4_theme"]
+[ext_resource type="Texture2D" uid="uid://driegttepxq1h" path="res://pastas/fundo.png" id="1_syof3"]
+[ext_resource type="Texture2D" uid="uid://b48syu8xwkphk" path="res://pastas/letras.png" id="2_lo1nl"]
+[ext_resource type="Script" uid="uid://coylkpgo6i730" path="res://Scripts/titlescreen.gd" id="3_script"]
+[ext_resource type="Theme" uid="uid://bxvyvvwyak32q" path="res://default_btn.tres" id="4_theme"]
 
 [sub_resource type="Animation" id="Animation_rbd47"]
 length = 0.001
