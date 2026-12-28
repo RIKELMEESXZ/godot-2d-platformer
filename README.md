@@ -21,7 +21,11 @@ Construir e evoluir um jogo de plataforma 2D em pixel art na Godot Engine, combi
 
 - **Menu Principal (`Scenes/MainMenu.tscn`):** tela inicial com opções para iniciar o jogo, visualizar os créditos e sair.
 - **Tela de Créditos (`Scenes/titlescream.tscn`):** exibição animada dos créditos da equipe com botão para retornar ao menu principal.
-- **Fase Subterrânea (`Scenes/Main.tscn`):** mapa construído com `TileMapLayer` (`Scenes/word_1.tscn`) e fundo em paralaxe (`ParallaxBackground`).
+- **Fase Subterrânea (`Scenes/Main.tscn`):**
+  - Mapa construído com `TileMapLayer` (`Scenes/word_1.tscn`).
+  - Fundo em paralaxe multicamada (`ParallaxBackground`) com arcos, colunas rochosas e estalactites inspirados em cavernas clássicas de plataforma 2D, com transição suave de tonalidade conforme a profundidade.
+  - Camadas decorativas sem colisão (`Scripts/underground_environment.gd`) com variações de pedra natural nas paredes, estalactites, pedregulhos, pequenas formações rochosas e aglomerados de cristais subterrâneos.
+  - Iluminação ambiental discreta (`CanvasModulate` + `PointLight2D` nos cristais, no personagem e na área final) e partículas sutis de poeira mineral (`CPUParticles2D`).
 - **Personagem Jogável (`Scenes/character_body_2d.tscn`):**
   - Movimentação horizontal com aceleração e fricção suaves.
   - Pulo e troca automática de animações (`idle`, `walk`, `jump`, `fall`).
@@ -65,7 +69,7 @@ Construir e evoluir um jogo de plataforma 2D em pixel art na Godot Engine, combi
 .
 ├── Scenes/          # Cenas do jogo (.tscn), incluindo menu, fase principal, jogador, inimigos e obstáculos
 ├── Scripts/         # Scripts GDScript (.gd) e seus arquivos .uid
-├── pastas/          # Sprites, tilesets e fundos em pixel art (com arquivos .import)
+├── pastas/          # Sprites, tilesets, fundos em pixel art e recursos do ambiente subterrâneo (`pastas/underground/`)
 ├── cenasfim/        # Recursos de tema usados na tela de Game Over
 ├── default_btn.tres # Tema padrão dos botões de interface
 ├── project.godot    # Arquivo de configuração principal do projeto Godot
