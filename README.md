@@ -33,15 +33,20 @@ Todas as imagens abaixo são capturas reais do jogo executando na **Godot Engine
 
 ## Características e Funcionalidades
 
-- **Menu Principal (`Scenes/MainMenu.tscn`):** tela inicial subterrânea com parallax em movimento, cristais iluminados, protagonista Android animado e botões com tema pixel art unificado (`JOGAR`, `OPÇÕES`, `CRÉDITOS` e `SAIR`, com `SAIR` ocultado automaticamente em builds Web).
+- **Menu Principal (`Scenes/MainMenu.tscn`):** tela inicial subterrânea com parallax em movimento, cristais iluminados, protagonista Android animado e botões com tema pixel art unificado (`JOGAR` ou `CONTINUAR` + `NOVO JOGO` com modal de confirmação quando há progresso salvo, `OPÇÕES`, `CRÉDITOS` e `SAIR`, com `SAIR` ocultado automaticamente em builds Web).
 - **Tela de Opções (`Scenes/options_menu.tscn`):** configurações funcionais em tempo real (`Modo de Tela` Janela/Tela Cheia, `Tamanho da Janela` 1x/HD/Full HD, `Escala Pixel Art` Inteira/Proporcional e `V-Sync`), preservando o viewport interno `640 × 320`.
-- **Tela de Pausa (`Scenes/pause_menu.tscn`):** acessível a qualquer momento na fase com `Esc`, interrompendo jogabilidade, dano e cronômetro mantendo a HUD visível, com opções `CONTINUAR`, `REINICIAR FASE` e `MENU PRINCIPAL`.
+- **Tela de Pausa (`Scenes/pause_menu.tscn`):** acessível a qualquer momento na fase com `Esc`, interrompendo jogabilidade, dano e cronômetro mantendo a HUD visível, com opções `CONTINUAR`, `REINICIAR FASE` (preservando as vidas atuais e o último checkpoint ativado) e `MENU PRINCIPAL` (sem apagar o progresso salvo).
+- **Sistema de Três Vidas, Checkpoints e Salvamento Automático (`Scripts/progress_manager.gd` e `Scenes/checkpoint.tscn`):**
+  - **Três Vidas:** toda nova jornada inicia com exatamente **3 vidas** exibidas na HUD; cada morte válida consome exatamente 1 vida (com trava contra colisões simultâneas no mesmo quadro e breve invulnerabilidade pós-respawn) e reposiciona o jogador no último checkpoint ativado. Ao chegar a zero vidas, o jogo exibe a tela de Game Over e `TENTAR NOVAMENTE` inicia uma nova jornada completa com 3 vidas no checkpoint inicial.
+  - **Checkpoints:** três totens de cristal distribuídos pela fase (`CheckpointStart`, `Checkpoint1` na Caverna Azul e `Checkpoint2` na Gruta Carmesim) com ativação ao contato, iluminação verde pulsante e explosão de partículas.
+  - **Salvamento Automático em JSON (`user://save_progress.json`):** grava automaticamente ao ativar checkpoints, perder uma vida mantendo a tentativa ou concluir uma fase, registrando versão do formato, fase atual, último checkpoint, posição de retorno, checkpoints ativados, fases concluídas e vidas restantes. Arquivos ausentes, corrompidos ou incompletos são tratados com segurança sem travar o jogo.
+  - **Persistência Desktop e Web:** no Desktop o arquivo é gravado no diretório `user://` do sistema operacional; em builds Web (Godot WebAssembly) o caminho `user://` é mapeado nativamente para o **IndexedDB** do navegador (sujeito à limpeza de dados do site ou modo anônimo/privado do navegador).
 - **Ambientação Subterrânea (`Scenes/Main.tscn`):**
   - Mapa construído com `TileMapLayer` (`Scenes/word_1.tscn`).
   - Fundo em paralaxe multicamada (`ParallaxBackground`) com arcos, pilares rochosos, estalactites e transição suave de tonalidade conforme a profundidade.
   - Camadas decorativas sem colisão (`Scripts/underground_environment.gd`) com variações naturais nas paredes de pedra, estalactites, pedregulhos, formações rochosas e cristais subterrâneos.
   - Iluminação ambiental sutil (`CanvasModulate` + `PointLight2D`) e partículas discretas de poeira mineral (`CPUParticles2D`).
-- **Personagem Jogável (`Scenes/character_body_2d.tscn`):** protagonizado por uma adaptação em pixel art do robô verde do Android (`pastas/player/android/android_player.png`), com movimentação horizontal com aceleração e fricção, pulo responsivo, animações (`idle`, `walk`, `jump`, `fall`, além de `hurt` e `death` preparadas) e ataque direcional.
+- **Personagem Jogável (`Scenes/character_body_2d.tscn`):** protagonizado por uma adaptação em pixel art do robô verde do Android (`pastas/player/android/android_player.png`), com movimentação horizontal com aceleração e fricção, pulo responsivo com *Coyote Time*, *Jump Buffer* e altura variável preservando os parâmetros físicos originais, invulnerabilidade pós-respawn, animações (`idle`, `walk`, `jump`, `fall`, além de `hurt` e `death` preparadas) e ataque direcional.
 - **Obstáculos e Elementos Interativos:**
   - **Espinhos (`Scenes/spike.tscn`):** levam à tela de Game Over ao contato.
   - **Jump Pads (`Scenes/jump_pad.tscn`):** plataformas elásticas animadas que impulsionam o personagem para cima.
@@ -51,7 +56,7 @@ Todas as imagens abaixo são capturas reais do jogo executando na **Godot Engine
 - **Inimigos:**
   - **Inimigo Patrulheiro (`Scenes/character_body_2d_enemy.tscn`):** patrulha plataformas detectando bordas e paredes com `RayCast2D`, pode ser derrotado pelo ataque do jogador e aciona Game Over ao contato.
   - **Inimigo Atirador (`Scenes/character_body_2d_bullet_enemy.tscn` e `Scenes/bullet.tscn`):** detecta o jogador, vira na sua direção, dispara projéteis periodicamente e pode ser derrotado pelo ataque.
-- **HUD em Pixel Art (`Scenes/hud.tscn` e `Scripts/hud.gd`):** interface independente da câmera (`CanvasLayer`) com fonte bitmap própria (`Nearest`) e tema dinâmico por região (`Caverna Azul` / `Gruta Carmesim`), exibindo vida, identificação da fase/região, inimigos derrotados e cronômetro da tentativa.
+- **HUD em Pixel Art (`Scenes/hud.tscn` e `Scripts/hud.gd`):** interface independente da câmera (`CanvasLayer`) com fonte bitmap própria (`Nearest`) e tema dinâmico por região (`Caverna Azul` / `Gruta Carmesim`), exibindo os **3 corações de vida** atualizados em tempo real, identificação da fase/região, inimigos derrotados e cronômetro da tentativa.
 - **Tela de Game Over (`Scenes/gameover.tscn`):** tela subterrânea carmesim animada (*fade-in*) com o protagonista Android derrotado, acionada por espinhos, inimigos ou projéteis, com botões `TENTAR NOVAMENTE`, `MENU PRINCIPAL` e `SAIR` *(oculto na Web)*.
 - **Tela de Créditos no Jogo (`Scenes/titlescream.tscn`):** exibe integralmente os créditos originais da equipe e a atribuição oficial do mascote Android (CC BY 3.0), acessível pelo menu principal ou ao completar a fase.
 
