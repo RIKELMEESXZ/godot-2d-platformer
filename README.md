@@ -39,7 +39,7 @@ Todas as imagens abaixo são capturas reais do jogo executando na **Godot Engine
   - Fundo em paralaxe multicamada (`ParallaxBackground`) com arcos, pilares rochosos, estalactites e transição suave de tonalidade conforme a profundidade.
   - Camadas decorativas sem colisão (`Scripts/underground_environment.gd`) com variações naturais nas paredes de pedra, estalactites, pedregulhos, formações rochosas e cristais subterrâneos.
   - Iluminação ambiental sutil (`CanvasModulate` + `PointLight2D`) e partículas discretas de poeira mineral (`CPUParticles2D`).
-- **Personagem Jogável (`Scenes/character_body_2d.tscn`):** movimentação horizontal com aceleração e fricção, pulo responsivo, animações (`idle`, `walk`, `jump`, `fall`) e ataque direcional.
+- **Personagem Jogável (`Scenes/character_body_2d.tscn`):** protagonizado por uma adaptação em pixel art do robô verde do Android (`pastas/player/android/android_player.png`), com movimentação horizontal com aceleração e fricção, pulo responsivo, animações (`idle`, `walk`, `jump`, `fall`, além de `hurt` e `death` preparadas) e ataque direcional.
 - **Obstáculos e Elementos Interativos:**
   - **Espinhos (`Scenes/spike.tscn`):** levam à tela de Game Over ao contato.
   - **Jump Pads (`Scenes/jump_pad.tscn`):** plataformas elásticas animadas que impulsionam o personagem para cima.
@@ -107,6 +107,12 @@ Todas as imagens abaixo são capturas reais do jogo executando na **Godot Engine
 
 ---
 
-## Créditos
+## Créditos e Licenças
 
 Os créditos completos da equipe envolvida no desenvolvimento estão preservados e podem ser visualizados diretamente dentro do jogo através do botão **CREDITOS** no Menu Principal.
+
+### Atribuição do Mascote Android (CC BY 3.0)
+
+O robô Android presente no jogo é reproduzido ou modificado a partir de trabalho criado e compartilhado pelo Google e utilizado de acordo com os termos descritos na licença [Creative Commons Attribution 3.0 (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/).
+
+Este é um projeto independente e não possui afiliação, patrocínio ou endosso oficial do Google LLC.
