@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/enemy_health_bar.gd" id="1_ehb"]
+
+[node name="EnemyHealthBar" type="Node2D"]
+z_index = 12
+position = Vector2(0, -18)
+script = ExtResource("1_ehb")
