@@ -9,18 +9,16 @@ const BULLET = preload("uid://e7a1ybnnb5r3")
 @export var target: CharacterBody2D
 @export var health: int = 1
 @export var shoot_cooldown: float = 1.2
-@export var fire_once_per_jump_cycle: bool = false
-@export var jump_trigger_range_x: float = 300.0
-@export var jump_trigger_range_y: float = 170.0
+@export var strict_fire_interval: bool = false
 
 var shoot_timer: float = 0.0
 
-var _tracked_player: CharacterBody2D = null
-var _was_player_on_floor: bool = true
-var _was_ascending: bool = false
-var _jump_cycle_active: bool = false
-var _fired_this_jump_cycle: bool = false
-var _shot_pending: bool = false
+# Cooldown centralizado (usado nos lancadores com strict_fire_interval = true)
+var _game_time: float = 0.0
+var _last_shot_game_time: float = -999.0
+var _cooldown_remaining: float = 0.0
+var _shot_in_progress: bool = false
+var _pending_aim_dir: float = 1.0
 
 
 func _ready() -> void:
@@ -30,44 +28,27 @@ func _ready() -> void:
 	frame_anim.play("idle")
 
 
-func _physics_process(_delta: float) -> void:
-	if not fire_once_per_jump_cycle:
+func _physics_process(delta: float) -> void:
+	if not strict_fire_interval:
 		return
 
-	var player := _resolve_tracked_player()
-	if player == null:
-		return
+	_game_time += delta
+	if _cooldown_remaining > 0.0:
+		_cooldown_remaining = maxf(0.0, _cooldown_remaining - delta)
 
-	var on_floor := player.is_on_floor()
-	var ascending := player.velocity.y < -10.0
+	if _shot_in_progress and not frame_anim.is_playing():
+		_shot_in_progress = false
 
-	if on_floor:
-		# Aterrissou: encerra o ciclo de pulo atual e reabilita um novo disparo no proximo pulo
-		_was_player_on_floor = true
-		_was_ascending = false
-		_jump_cycle_active = false
-		_fired_this_jump_cycle = false
-		return
+	if target != null and not is_instance_valid(target):
+		target = null
 
-	# Detecta inicio de um novo ciclo de pulo (do chao para o ar, Coyote Time ou impulso vertical)
-	if not _jump_cycle_active:
-		if (_was_player_on_floor and ascending) or (not _was_ascending and player.velocity.y < -120.0):
-			_jump_cycle_active = true
-			_fired_this_jump_cycle = false
-
-	_was_player_on_floor = false
-	_was_ascending = ascending
-
-	# Dispara exatamente um projetil por ciclo de pulo enquanto no alcance do lancador
-	if _jump_cycle_active and not _fired_this_jump_cycle and _is_player_in_jump_range(player):
-		_trigger_single_jump_shot(player)
+	if target != null:
+		sprite_2d.flip_h = target.global_position.x < global_position.x
+		_try_start_shoot()
 
 
 func _process(delta: float) -> void:
-	if fire_once_per_jump_cycle:
-		var player := _resolve_tracked_player()
-		if player != null and _is_player_in_jump_range(player):
-			sprite_2d.flip_h = player.global_position.x < global_position.x
+	if strict_fire_interval:
 		return
 
 	if target == null or not is_instance_valid(target):
@@ -85,53 +66,50 @@ func _process(delta: float) -> void:
 		frame_anim.play("shoot")
 
 
-func _resolve_tracked_player() -> CharacterBody2D:
-	if _tracked_player != null and is_instance_valid(_tracked_player):
-		return _tracked_player
-	var p := get_tree().get_first_node_in_group("player")
-	if p is CharacterBody2D:
-		_tracked_player = p
-		_was_player_on_floor = _tracked_player.is_on_floor()
-		_was_ascending = _tracked_player.velocity.y < -10.0
-	else:
-		_tracked_player = null
-	return _tracked_player
+func _try_start_shoot() -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	if _cooldown_remaining > 0.0 or _shot_in_progress:
+		return
 
+	var dx: float = target.global_position.x - global_position.x
+	if dx == 0.0:
+		dx = -1.0 if sprite_2d.flip_h else 1.0
+	_pending_aim_dir = sign(dx)
+	sprite_2d.flip_h = _pending_aim_dir < 0.0
 
-func _is_player_in_jump_range(player: CharacterBody2D) -> bool:
-	var dx := absf(player.global_position.x - global_position.x)
-	var dy := absf(player.global_position.y - global_position.y)
-	return dx <= jump_trigger_range_x and dy <= jump_trigger_range_y
-
-
-func _trigger_single_jump_shot(player: CharacterBody2D) -> void:
-	_fired_this_jump_cycle = true
-	_shot_pending = true
-	sprite_2d.flip_h = player.global_position.x < global_position.x
+	_shot_in_progress = true
 	frame_anim.stop()
 	frame_anim.play("shoot")
 
 
 func shoot_seed() -> void:
-	var aim_target: CharacterBody2D = null
-	if fire_once_per_jump_cycle:
-		if not _shot_pending:
+	var dir_x: float = 0.0
+	if strict_fire_interval:
+		# Verificacao obrigatoria e centralizada antes de instanciar qualquer projetil
+		var min_interval := maxf(0.001, shoot_cooldown)
+		if _cooldown_remaining > 0.0 or not _shot_in_progress or (_game_time - _last_shot_game_time) < (min_interval - 0.0001):
 			return
-		_shot_pending = false
-		aim_target = _resolve_tracked_player()
+		_shot_in_progress = false
+		_cooldown_remaining = min_interval
+		_last_shot_game_time = _game_time
+		if target != null and is_instance_valid(target):
+			var dx_now: float = target.global_position.x - global_position.x
+			dir_x = sign(dx_now) if dx_now != 0.0 else _pending_aim_dir
+		else:
+			dir_x = _pending_aim_dir
 	else:
-		aim_target = target
-
-	if aim_target == null or not is_instance_valid(aim_target):
-		return
+		if target == null or not is_instance_valid(target):
+			return
+		var dx: float = target.global_position.x - global_position.x
+		if dx == 0.0:
+			dx = -1.0 if sprite_2d.flip_h else 1.0
+		dir_x = sign(dx)
 
 	var bullet_instance = BULLET.instantiate()
 	get_parent().add_child(bullet_instance)
 	bullet_instance.global_position = shoot_position.global_position
-	var dx: float = aim_target.global_position.x - global_position.x
-	if dx == 0.0:
-		dx = -1.0 if sprite_2d.flip_h else 1.0
-	bullet_instance.direction = Vector2(sign(dx), 0.0)
+	bullet_instance.direction = Vector2(dir_x, 0.0)
 
 
 func take_damage(damage: int) -> void:
@@ -147,21 +125,25 @@ func die() -> void:
 func _on_player_detection_body_entered(body: Node2D) -> void:
 	if not (body.is_in_group("player") and body is CharacterBody2D):
 		return
-	if fire_once_per_jump_cycle:
-		_tracked_player = body
-		return
 	target = body
+	if strict_fire_interval:
+		_try_start_shoot()
+		return
 	shoot_timer = shoot_cooldown
 	frame_anim.play("shoot")
 
 
 func _on_player_detection_body_exited(body: Node2D) -> void:
-	if fire_once_per_jump_cycle:
+	if body != target:
 		return
-	if body == target:
-		target = null
-		shoot_timer = 0.0
-		frame_anim.play("idle")
+	target = null
+	if strict_fire_interval:
+		# Nao zerar _cooldown_remaining ao sair da area de deteccao
+		if not _shot_in_progress:
+			frame_anim.play("idle")
+		return
+	shoot_timer = 0.0
+	frame_anim.play("idle")
 
 
 func _on_area_2d_enemy_body_entered(body: Node2D) -> void:
