@@ -104,7 +104,7 @@ func _ready() -> void:
 	_find_player()
 	boss_ready.emit(BOSS_NAME, max_health)
 	health_updated.emit(health, max_health)
-	_start_intro()
+	call_deferred("_start_intro")
 
 
 func _find_player() -> Node2D:

@@ -282,7 +282,8 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("19_0pbme")
 stage_id = "stage_3"
-next_scene = "res://Scenes/journey_complete.tscn"
+next_scene = "res://Scenes/sanctuary_boss_arena.tscn"
+is_boss_gate = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FinishAre" unique_id=1782501564]
 position = Vector2(2496, 232)

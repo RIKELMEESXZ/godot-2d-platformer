@@ -94,6 +94,9 @@ var _timer_paused_by_tree: bool = false
 var _active_stage_timer_id: String = DEFAULT_STAGE_ID
 var _pending_stage_entry_id: String = ""
 var _restored_stage_ids: Array[String] = []
+var last_gameover_stage_id: String = ""
+var _saved_stage_times_before_gameover: Dictionary = {}
+var _saved_crystals_before_gameover: Array[String] = []
 
 
 func _enter_tree() -> void:
@@ -258,6 +261,8 @@ func is_stage_unlocked(stage_id: String) -> bool:
 
 
 func get_stage_id_for_scene(scene_path: String) -> String:
+	if scene_path == "res://Scenes/sanctuary_boss_arena.tscn":
+		return "stage_3"
 	for sid in STAGE_ORDER:
 		if STAGES[sid]["scene_path"] == scene_path:
 			return sid
@@ -412,12 +417,19 @@ func handle_player_death(player: Node) -> bool:
 	if lives > 0:
 		# Cronometro continua contando apos morte/respawn (salva tempo acumulado)
 		save_progress()
+		var target_pos := respawn_position
+		var cur_scene := get_tree().current_scene
+		if cur_scene != null and cur_scene.scene_file_path == "res://Scenes/sanctuary_boss_arena.tscn":
+			target_pos = Vector2(104.0, 248.0)
 		if is_instance_valid(player) and player.has_method("respawn_at"):
-			player.call_deferred("respawn_at", respawn_position)
+			player.call_deferred("respawn_at", target_pos)
 		call_deferred("_unlock_death")
 	else:
 		# Game Over encerra a tentativa e NUNCA registra conclusao de jornada
 		pause_journey_timer()
+		last_gameover_stage_id = current_stage_id
+		_saved_stage_times_before_gameover = stage_times_ms.duplicate()
+		_saved_crystals_before_gameover = collected_crystals.duplicate()
 		_timer_finished = true
 		clear_save_file()
 		call_deferred("_unlock_death")
@@ -438,6 +450,34 @@ func restart_current_stage() -> void:
 	# Reiniciar fase preserva tempo acumulado, vidas e ultimo checkpoint
 	save_progress()
 	get_tree().reload_current_scene()
+
+
+func retry_stage_3_checkpoint() -> String:
+	_death_locked = false
+	lives = MAX_LIVES
+	current_stage_id = "stage_3"
+	current_checkpoint_id = STAGES["stage_3"]["initial_checkpoint_id"]
+	respawn_position = STAGES["stage_3"]["initial_spawn"]
+	completed_stages = ["stage_1", "stage_2"]
+	activated_checkpoints = ["stage_1_start", "stage_2_start", "stage_3_start"]
+	if not _saved_stage_times_before_gameover.is_empty():
+		stage_times_ms = {
+			"stage_1": maxi(0, int(_saved_stage_times_before_gameover.get("stage_1", 0))),
+			"stage_2": maxi(0, int(_saved_stage_times_before_gameover.get("stage_2", 0))),
+			"stage_3": maxi(0, int(_saved_stage_times_before_gameover.get("stage_3", 0))),
+		}
+		journey_elapsed_ms = int(stage_times_ms["stage_1"]) + int(stage_times_ms["stage_2"]) + int(stage_times_ms["stage_3"])
+	if not _saved_crystals_before_gameover.is_empty():
+		collected_crystals = _saved_crystals_before_gameover.duplicate()
+	_active_stage_timer_id = "stage_3"
+	_timer_finished = false
+	_timer_paused_by_tree = false
+	_pending_stage_entry_id = ""
+	resume_journey_timer()
+	save_progress()
+	lives_changed.emit(lives)
+	crystals_changed.emit(collected_crystals.size())
+	return STAGES["stage_3"]["scene_path"]
 
 
 func on_stage_loaded(stage_id: String) -> void:

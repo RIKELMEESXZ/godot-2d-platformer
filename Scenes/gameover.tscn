@@ -217,6 +217,11 @@ color = Color(0.682353, 0.184314, 0.270588, 0.85)
 layout_mode = 2
 theme_override_constants/separation = 6
 
+[node name="retry_stage3_btn" type="Button" parent="UI/Center/Panel/Content/Buttons"]
+visible = false
+layout_mode = 2
+text = "VOLTAR À FASE 3"
+
 [node name="restart_btn" type="Button" parent="UI/Center/Panel/Content/Buttons"]
 layout_mode = 2
 text = "TENTAR NOVAMENTE"
@@ -235,6 +240,7 @@ libraries = {
 }
 autoplay = "fade_in"
 
+[connection signal="pressed" from="UI/Center/Panel/Content/Buttons/retry_stage3_btn" to="." method="_on_retry_stage3_btn_pressed"]
 [connection signal="pressed" from="UI/Center/Panel/Content/Buttons/restart_btn" to="." method="_on_restart_btn_pressed"]
 [connection signal="pressed" from="UI/Center/Panel/Content/Buttons/menu_btn" to="." method="_on_menu_btn_pressed"]
 [connection signal="pressed" from="UI/Center/Panel/Content/Buttons/quitgame" to="." method="_on_quitgame_pressed"]

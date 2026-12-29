@@ -1,0 +1,183 @@
+[gd_scene load_steps=16 format=3 uid="uid://b12s4nct4r3n4"]
+
+[ext_resource type="Script" path="res://Scripts/sanctuary_boss_arena.gd" id="1_arenagd"]
+[ext_resource type="Texture2D" path="res://pastas/ui/victory_sanctuary_bg.png" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://b7l4h8suro47" path="res://Scenes/character_body_2d.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://Scenes/sanctuary_lord.tscn" id="4_boss"]
+[ext_resource type="PackedScene" uid="uid://d3h7u8d2hudsc" path="res://Scenes/hud.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://Scenes/boss_hud.tscn" id="6_bhud"]
+[ext_resource type="PackedScene" uid="uid://d6p4u5e2pmenu" path="res://Scenes/pause_menu.tscn" id="7_pause"]
+[ext_resource type="PackedScene" uid="uid://c7t0uchctrls8" path="res://Scenes/touch_controls.tscn" id="8_touch"]
+[ext_resource type="Texture2D" uid="uid://caj7jsmg6t450" path="res://pastas/underground/light_glow.png" id="9_glow"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(640, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(28, 320)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ceil"]
+size = Vector2(640, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_plat"]
+size = Vector2(88, 12)
+
+[node name="SanctuaryBossArena" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_arenagd")
+
+[node name="ArenaCamera" type="Camera2D" parent="."]
+position = Vector2(320, 160)
+
+[node name="ArenaBG" type="Sprite2D" parent="."]
+z_index = -10
+modulate = Color(0.76, 0.72, 0.94, 1)
+position = Vector2(320, 160)
+texture = ExtResource("2_bg")
+
+[node name="AmbientDark" type="CanvasModulate" parent="."]
+color = Color(0.86, 0.84, 0.96, 1)
+
+[node name="LeftTorchLight" type="PointLight2D" parent="."]
+position = Vector2(140, 180)
+color = Color(0.490196, 0.827451, 0.988235, 1)
+energy = 0.55
+texture = ExtResource("9_glow")
+texture_scale = 2.4
+
+[node name="RightTorchLight" type="PointLight2D" parent="."]
+position = Vector2(500, 180)
+color = Color(0.752941, 0.517647, 0.988235, 1)
+energy = 0.55
+texture = ExtResource("9_glow")
+texture_scale = 2.4
+
+[node name="ArenaGeometry" type="Node2D" parent="."]
+
+[node name="Floor" type="StaticBody2D" parent="ArenaGeometry"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGeometry/Floor"]
+position = Vector2(320, 292)
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="StoneTop" type="ColorRect" parent="ArenaGeometry/Floor"]
+offset_top = 264.0
+offset_right = 640.0
+offset_bottom = 268.0
+color = Color(0.486275, 0.368627, 0.788235, 1)
+
+[node name="StoneBody" type="ColorRect" parent="ArenaGeometry/Floor"]
+offset_top = 268.0
+offset_right = 640.0
+offset_bottom = 320.0
+color = Color(0.0823529, 0.0666667, 0.168627, 1)
+
+[node name="LeftWall" type="StaticBody2D" parent="ArenaGeometry"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGeometry/LeftWall"]
+position = Vector2(14, 160)
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Visual" type="ColorRect" parent="ArenaGeometry/LeftWall"]
+offset_right = 28.0
+offset_bottom = 320.0
+color = Color(0.0705882, 0.054902, 0.14902, 0.92)
+
+[node name="Edge" type="ColorRect" parent="ArenaGeometry/LeftWall"]
+offset_left = 26.0
+offset_right = 28.0
+offset_bottom = 264.0
+color = Color(0.388235, 0.658824, 0.929412, 0.75)
+
+[node name="RightWall" type="StaticBody2D" parent="ArenaGeometry"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGeometry/RightWall"]
+position = Vector2(626, 160)
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Visual" type="ColorRect" parent="ArenaGeometry/RightWall"]
+offset_left = 612.0
+offset_right = 640.0
+offset_bottom = 320.0
+color = Color(0.0705882, 0.054902, 0.14902, 0.92)
+
+[node name="Edge" type="ColorRect" parent="ArenaGeometry/RightWall"]
+offset_left = 612.0
+offset_right = 614.0
+offset_bottom = 264.0
+color = Color(0.658824, 0.333333, 0.968627, 0.75)
+
+[node name="Ceiling" type="StaticBody2D" parent="ArenaGeometry"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGeometry/Ceiling"]
+position = Vector2(320, 4)
+shape = SubResource("RectangleShape2D_ceil")
+
+[node name="LeftPlatform" type="StaticBody2D" parent="ArenaGeometry"]
+position = Vector2(140, 188)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGeometry/LeftPlatform"]
+shape = SubResource("RectangleShape2D_plat")
+
+[node name="Visual" type="ColorRect" parent="ArenaGeometry/LeftPlatform"]
+offset_left = -44.0
+offset_top = -6.0
+offset_right = 44.0
+offset_bottom = 6.0
+color = Color(0.14902, 0.12549, 0.298039, 1)
+
+[node name="Trim" type="ColorRect" parent="ArenaGeometry/LeftPlatform"]
+offset_left = -44.0
+offset_top = -6.0
+offset_right = 44.0
+offset_bottom = -4.0
+color = Color(0.490196, 0.827451, 0.988235, 0.95)
+
+[node name="RightPlatform" type="StaticBody2D" parent="ArenaGeometry"]
+position = Vector2(500, 188)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGeometry/RightPlatform"]
+shape = SubResource("RectangleShape2D_plat")
+
+[node name="Visual" type="ColorRect" parent="ArenaGeometry/RightPlatform"]
+offset_left = -44.0
+offset_top = -6.0
+offset_right = 44.0
+offset_bottom = 6.0
+color = Color(0.14902, 0.12549, 0.298039, 1)
+
+[node name="Trim" type="ColorRect" parent="ArenaGeometry/RightPlatform"]
+offset_left = -44.0
+offset_top = -6.0
+offset_right = 44.0
+offset_bottom = -4.0
+color = Color(0.752941, 0.517647, 0.988235, 0.95)
+
+[node name="CharacterBody2D" parent="." instance=ExtResource("3_player")]
+position = Vector2(104, 248)
+
+[node name="SanctuaryLord" parent="." instance=ExtResource("4_boss")]
+position = Vector2(492, 230)
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+stage_name = "FASE 3"
+theme_mode = "depths"
+region_title = "FASE 3 - SANTUÁRIO"
+
+[node name="BossHUD" parent="." instance=ExtResource("6_bhud")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
+
+[node name="TouchControls" parent="." instance=ExtResource("8_touch")]

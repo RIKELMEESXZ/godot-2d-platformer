@@ -131,6 +131,8 @@ func _style_for_target(target_scene: String) -> Dictionary:
 		return {"text": "FASE 2 - GRUTA CARMESIM", "color": Color("#fb7185")}
 	if target_scene.ends_with("stage_3_depths.tscn"):
 		return {"text": "FASE 3 - PROFUNDEZAS SUBTERRÂNEAS", "color": Color("#c084fc")}
+	if target_scene.ends_with("sanctuary_boss_arena.tscn"):
+		return {"text": "SENHOR DO SANTUÁRIO", "color": Color("#c084fc")}
 	if target_scene.ends_with("journey_complete.tscn"):
 		return {"text": "SANTUÁRIO ALCANÇADO!", "color": Color("#3ddc84")}
 	return {"text": "AVANÇANDO...", "color": Color("#7dd3fc")}
