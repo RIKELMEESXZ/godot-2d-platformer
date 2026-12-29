@@ -9,6 +9,12 @@ const SFX_JUMP: AudioStream = preload("res://pastas/audio/sfx_jump.wav")
 const SFX_CHECKPOINT: AudioStream = preload("res://pastas/audio/sfx_checkpoint.wav")
 const SFX_HURT: AudioStream = preload("res://pastas/audio/sfx_hurt.wav")
 const SFX_PORTAL: AudioStream = preload("res://pastas/audio/sfx_portal.wav")
+const SFX_BOSS_INTRO: AudioStream = preload("res://pastas/audio/sfx_boss_intro.wav")
+const SFX_BOSS_ATTACK: AudioStream = preload("res://pastas/audio/sfx_boss_attack.wav")
+const SFX_BOSS_HURT: AudioStream = preload("res://pastas/audio/sfx_boss_hurt.wav")
+const SFX_BOSS_PHASE: AudioStream = preload("res://pastas/audio/sfx_boss_phase.wav")
+const SFX_BOSS_DEFEAT: AudioStream = preload("res://pastas/audio/sfx_boss_defeat.wav")
+const SFX_BOSS_VICTORY: AudioStream = preload("res://pastas/audio/sfx_boss_victory.wav")
 
 
 static func play_attack_sfx(host: Node) -> void:
@@ -41,6 +47,30 @@ static func play_hurt_sfx(host: Node) -> void:
 
 static func play_portal_sfx(host: Node) -> void:
 	_play_one_shot(host, SFX_PORTAL, -4.5, 0.98, 1.04)
+
+
+static func play_boss_intro_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_BOSS_INTRO, -3.5, 0.96, 1.02)
+
+
+static func play_boss_attack_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_BOSS_ATTACK, -5.0, 0.94, 1.08)
+
+
+static func play_boss_hurt_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_BOSS_HURT, -4.0, 0.94, 1.06)
+
+
+static func play_boss_phase_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_BOSS_PHASE, -3.0, 0.97, 1.03)
+
+
+static func play_boss_defeat_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_BOSS_DEFEAT, -2.5, 0.96, 1.02)
+
+
+static func play_boss_victory_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_BOSS_VICTORY, -3.0, 1.0, 1.0)
 
 
 static func _play_one_shot(host: Node, stream: AudioStream, vol_db: float, min_pitch: float, max_pitch: float) -> void:
@@ -79,6 +109,17 @@ static func spawn_crystal_burst(host: Node, world_pos: Vector2) -> void:
 static func spawn_portal_burst(host: Node, world_pos: Vector2, tint: Color = Color("#7dd3fc")) -> void:
 	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 16, 0.38, 36.0, 96.0, 180.0, tint, 2.8)
 	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 8, 0.30, 24.0, 72.0, 180.0, Color("#e0f2fe"), 2.0)
+
+
+static func spawn_boss_phase_burst(host: Node, world_pos: Vector2, tint: Color = Color("#c084fc")) -> void:
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 22, 0.48, 48.0, 138.0, 180.0, tint, 3.2)
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 12, 0.38, 32.0, 96.0, 180.0, Color("#7dd3fc"), 2.4)
+
+
+static func spawn_boss_defeat_explosion(host: Node, world_pos: Vector2) -> void:
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 28, 0.65, 52.0, 160.0, 180.0, Color("#c084fc"), 3.6)
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 20, 0.55, 40.0, 128.0, 180.0, Color("#3ddc84"), 3.0)
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 14, 0.45, 36.0, 110.0, 180.0, Color("#fbbf24"), 2.5)
 
 
 static func _spawn_particles(
