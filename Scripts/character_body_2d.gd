@@ -75,7 +75,7 @@ func set_input_locked(locked: bool) -> void:
 		if AttackSprite:
 			AttackSprite.modulate.a = 0.0
 		if AttackArea2D and AttackArea2D.has_node("CollisionShape2D"):
-			AttackArea2D.get_node("CollisionShape2D").disabled = true
+			AttackArea2D.get_node("CollisionShape2D").set_deferred("disabled", true)
 
 
 func _physics_process(delta: float) -> void:
