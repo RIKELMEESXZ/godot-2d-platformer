@@ -49,10 +49,16 @@ Região vulcânica de desafio intermediário com tons vermelhos e alaranjados, p
 
 ![Fase 2 — Gruta Carmesim](docs/images/fase_2_gruta_carmesim.png)
 
-### 3. Fase 3 — Profundezas Subterrâneas (`Scenes/stage_3_depths.tscn`)
-Região mais profunda e desafiadora da expedição, com estética mineral violeta/índigo, cristais ametista maiores, iluminação mais dramática, obstáculos combinados, três checkpoints e o Portal do Santuário que conclui a jornada.
+### 3. Fase 3 — Profundezas Subterrâneas (`Scenes/stage_3_depths.tscn`) e Arena do Chefe (`Scenes/sanctuary_boss_arena.tscn`)
+Região mais profunda e desafiadora da expedição, com estética mineral violeta/índigo, cristais ametista maiores, iluminação dramática, obstáculos combinados, três checkpoints e o Portal do Santuário que conduz à batalha final contra o **Senhor do Santuário**.
 
 ![Fase 3 — Profundezas Subterrâneas](docs/images/fase_3_profundezas.png)
+
+### Chefe Final — Senhor do Santuário (`Scenes/sanctuary_lord.tscn` e `Scenes/boss_hud.tscn`)
+- **Arena Exclusiva (`Scenes/sanctuary_boss_arena.tscn`):** câmara antiga iluminada em azul e roxo com câmera travada, limites sólidos e plataformas táticas laterais.
+- **Três Fases de Batalha (`18` HP):** **Fase 1 — Despertar** (`Orb Sombrio` + `Avanço do Guardião`), **Fase 2 — Ira** (`Onda Sísmica` com alerta visual + cadência mais intensa) e **Fase 3 — Desespero** (`Salto Teleporte + Impacto` com coluna luminosa de aviso), todas com sinais visuais claros e efeitos sonoros exclusivos.
+- **Regra Global de Projéteis Preservada:** o chefe utiliza `ProjectileCooldown`, garantindo intervalo mínimo real de `3,0s` entre projéteis (sem rajadas e sem reinício indevido em mudanças de fase ou pausas).
+- **HUD Dedicada e Conclusão Integrada:** barra de vida animada com nome do chefe e indicador de fase sem sobrepor os controles touchscreen; ao ser derrotado, encerra a Fase 3 (contabilizando o tempo da luta dentro da Fase 3, sem criar uma 4ª fase) e conduz à tela final `journey_complete.tscn`. Em caso de Game Over na Fase 3/Chefe, a tela permite retornar diretamente ao checkpoint da Fase 3 com 5 vidas.
 
 ---
 
