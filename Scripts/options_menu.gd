@@ -1,6 +1,7 @@
 extends Control
 
 @onready var parallax_bg: ParallaxBackground = $ParallaxBackground
+@onready var audio_btn: Button = $UI/Center/Panel/Content/Grid/AudioBtn
 @onready var fullscreen_btn: Button = $UI/Center/Panel/Content/Grid/FullscreenBtn
 @onready var window_size_btn: Button = $UI/Center/Panel/Content/Grid/WindowSizeBtn
 @onready var scale_mode_btn: Button = $UI/Center/Panel/Content/Grid/ScaleModeBtn
@@ -11,7 +12,9 @@ extends Control
 func _ready() -> void:
 	get_tree().paused = false
 	_refresh_labels()
-	if fullscreen_btn:
+	if audio_btn:
+		audio_btn.grab_focus()
+	elif fullscreen_btn:
 		fullscreen_btn.grab_focus()
 
 
@@ -34,6 +37,9 @@ func _refresh_labels() -> void:
 	var is_fs := GameSettings.is_fullscreen()
 	var is_web := GameSettings.is_web()
 
+	if audio_btn:
+		audio_btn.text = GameSettings.get_audio_preset_label()
+
 	fullscreen_btn.text = "TELA CHEIA" if is_fs else "JANELA"
 
 	window_size_btn.text = "AUTO (WEB)" if is_web else GameSettings.get_current_window_preset_label()
@@ -43,6 +49,13 @@ func _refresh_labels() -> void:
 
 	vsync_btn.text = "AUTO (WEB)" if is_web else ("LIGADO" if GameSettings.is_vsync_enabled() else "DESLIGADO")
 	vsync_btn.disabled = is_web
+
+
+func _on_audio_btn_pressed() -> void:
+	GameSettings.cycle_audio_preset()
+	_refresh_labels()
+	if not GameSettings.is_audio_muted():
+		CombatVFX.play_crystal_sfx(self)
 
 
 func _on_fullscreen_btn_pressed() -> void:

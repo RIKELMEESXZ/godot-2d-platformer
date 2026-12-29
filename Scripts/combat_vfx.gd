@@ -4,6 +4,10 @@ extends RefCounted
 const SFX_ATTACK: AudioStream = preload("res://pastas/audio/sfx_attack.wav")
 const SFX_HIT: AudioStream = preload("res://pastas/audio/sfx_hit.wav")
 const SFX_DEFEAT: AudioStream = preload("res://pastas/audio/sfx_defeat.wav")
+const SFX_CRYSTAL: AudioStream = preload("res://pastas/audio/sfx_crystal.wav")
+const SFX_JUMP: AudioStream = preload("res://pastas/audio/sfx_jump.wav")
+const SFX_CHECKPOINT: AudioStream = preload("res://pastas/audio/sfx_checkpoint.wav")
+const SFX_HURT: AudioStream = preload("res://pastas/audio/sfx_hurt.wav")
 
 
 static func play_attack_sfx(host: Node) -> void:
@@ -18,10 +22,27 @@ static func play_defeat_sfx(host: Node) -> void:
 	_play_one_shot(host, SFX_DEFEAT, -5.0, 0.92, 1.05)
 
 
+static func play_crystal_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_CRYSTAL, -5.5, 0.97, 1.07)
+
+
+static func play_jump_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_JUMP, -10.5, 0.95, 1.06)
+
+
+static func play_checkpoint_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_CHECKPOINT, -5.0, 0.98, 1.03)
+
+
+static func play_hurt_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_HURT, -5.0, 0.95, 1.04)
+
+
 static func _play_one_shot(host: Node, stream: AudioStream, vol_db: float, min_pitch: float, max_pitch: float) -> void:
-	if host == null or not is_instance_valid(host) or stream == null:
+	if host == null or not is_instance_valid(host) or not host.is_inside_tree() or stream == null:
 		return
-	var parent := host.get_tree().current_scene if host.get_tree() else null
+	var tree := host.get_tree()
+	var parent := tree.current_scene if tree else null
 	if parent == null:
 		return
 	var player := AudioStreamPlayer.new()
@@ -45,6 +66,11 @@ static func spawn_defeat_burst(host: Node, world_pos: Vector2, tint: Color = Col
 	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 12, 0.36, 42.0, 108.0, 180.0, tint, 3.0)
 
 
+static func spawn_crystal_burst(host: Node, world_pos: Vector2) -> void:
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 10, 0.32, 34.0, 86.0, 180.0, Color("#3ddc84"), 2.5)
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 6, 0.26, 26.0, 68.0, 160.0, Color("#7dd3fc"), 2.0)
+
+
 static func _spawn_particles(
 	host: Node,
 	world_pos: Vector2,
@@ -57,9 +83,10 @@ static func _spawn_particles(
 	color: Color,
 	scale_px: float
 ) -> void:
-	if host == null or not is_instance_valid(host) or host.get_tree() == null:
+	if host == null or not is_instance_valid(host) or not host.is_inside_tree():
 		return
-	var parent := host.get_tree().current_scene
+	var tree := host.get_tree()
+	var parent := tree.current_scene if tree else null
 	if parent == null:
 		return
 	var p := CPUParticles2D.new()

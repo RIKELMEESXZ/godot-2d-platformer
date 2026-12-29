@@ -71,6 +71,7 @@ func _sync_visual_state(play_feedback: bool) -> void:
 		glow_light.energy = 0.72 if is_latest else 0.35
 
 	if play_feedback and is_active and (not was_active or pm.is_current_checkpoint(checkpoint_id)):
+		CombatVFX.play_checkpoint_sfx(self)
 		if burst_particles:
 			burst_particles.restart()
 			burst_particles.emitting = true

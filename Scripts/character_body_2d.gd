@@ -36,6 +36,10 @@ var _invuln_timer: float = 0.0
 var _attack_cooldown_timer: float = 0.0
 var _attack_sequence_id: int = 0
 var _attack_hit_any: bool = false
+var _shake_timer: float = 0.0
+var _shake_duration: float = 0.0
+var _shake_strength: float = 0.0
+var _shake_active: bool = false
 
 
 func _ready() -> void:
@@ -60,6 +64,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_invulnerability(delta)
+	_update_camera_shake(delta)
 
 	var x_input: float = Input.get_axis("ui_left", "ui_right")
 	var velocity_weight_x: float = 1.0 - exp(-(ACCELERATION if x_input else FRICTION) * delta)
@@ -85,6 +90,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_HEIGHT
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
+		CombatVFX.play_jump_sfx(self)
 
 	# Controle variavel da altura do pulo ao soltar o botao durante a subida
 	if (Input.is_action_just_released("jump") or Input.is_action_just_released("ui_up")) and velocity.y < -100.0:
@@ -121,6 +127,37 @@ func respawn_at(target_position: Vector2) -> void:
 	AttackArea2D.get_node("CollisionShape2D").disabled = true
 	if sprite_2d:
 		sprite_2d.modulate.a = 0.5
+	CombatVFX.play_hurt_sfx(self)
+	add_camera_shake(2.6, 0.14)
+
+
+func add_camera_shake(strength: float, duration: float) -> void:
+	if strength <= 0.0 or duration <= 0.0:
+		return
+	_shake_strength = maxf(_shake_strength, strength)
+	_shake_duration = maxf(_shake_duration, duration)
+	_shake_timer = maxf(_shake_timer, duration)
+	_shake_active = true
+
+
+func _update_camera_shake(delta: float) -> void:
+	if not _shake_active:
+		return
+	var cam := get_node_or_null("Camera2D") as Camera2D
+	if cam == null:
+		_shake_active = false
+		_shake_timer = 0.0
+		return
+	_shake_timer = maxf(0.0, _shake_timer - delta)
+	if _shake_timer <= 0.0:
+		cam.offset = Vector2.ZERO
+		_shake_strength = 0.0
+		_shake_duration = 0.0
+		_shake_active = false
+	else:
+		var ratio := _shake_timer / maxf(0.001, _shake_duration)
+		var mag := _shake_strength * ratio
+		cam.offset = Vector2(randf_range(-mag, mag), randf_range(-mag, mag))
 
 
 func _update_invulnerability(delta: float) -> void:
@@ -204,6 +241,7 @@ func _apply_hit_to_enemy(enemy: Node2D) -> void:
 	var hit_dir := 1.0 if look_dir.x >= 0.0 else -1.0
 	CombatVFX.spawn_hit_spark(self, enemy.global_position + Vector2(0.0, -8.0), hit_dir)
 	CombatVFX.play_hit_sfx(self)
+	add_camera_shake(1.4, 0.08)
 
 
 func _on_attack_area_entered(area: Area2D) -> void:
