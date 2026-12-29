@@ -26,6 +26,8 @@ const REGION_SPLIT_Y: float = 550.0
 	$Root/Margin/TopBar/LeftPanel/LeftContent/HeartsBox/Heart1,
 	$Root/Margin/TopBar/LeftPanel/LeftContent/HeartsBox/Heart2,
 	$Root/Margin/TopBar/LeftPanel/LeftContent/HeartsBox/Heart3,
+	$Root/Margin/TopBar/LeftPanel/LeftContent/HeartsBox/Heart4,
+	$Root/Margin/TopBar/LeftPanel/LeftContent/HeartsBox/Heart5,
 ]
 @onready var region_icon: TextureRect = $Root/Margin/TopBar/LeftPanel/LeftContent/RegionIcon
 @onready var region_label: Label = $Root/Margin/TopBar/LeftPanel/LeftContent/RegionLabel
@@ -39,7 +41,7 @@ const REGION_SPLIT_Y: float = 550.0
 var elapsed_time: float = 0.0
 var total_enemies: int = 0
 var total_crystals: int = 0
-var displayed_lives: int = 3
+var displayed_lives: int = GameProgress.MAX_LIVES
 var current_region_theme: String = "blue"
 
 var _stage_id: String = "stage_1"
@@ -81,7 +83,7 @@ func _ready() -> void:
 		if not pm.is_journey_completed():
 			pm.resume_journey_timer()
 	else:
-		_update_lives_display(3)
+		_update_lives_display(GameProgress.MAX_LIVES)
 
 	call_deferred("_init_stage_refs")
 

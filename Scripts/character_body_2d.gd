@@ -28,6 +28,7 @@ var attack_damage: int = 1
 var conveyor_velocity: float = 0.0
 var wind_velocity: Vector2 = Vector2.ZERO
 var is_player_var: bool = true
+var input_locked: bool = false
 var hit_enemies: Array = []
 
 var _coyote_timer: float = 0.0
@@ -50,7 +51,7 @@ func _ready() -> void:
 	AttackArea2D.area_entered.connect(_on_attack_area_entered)
 	AttackArea2D.body_entered.connect(_on_attack_body_entered)
 
-	# Posicionar no ultimo checkpoint valido da fase atual ao carregar/reiniciar
+	# Atualizar checkpoint automatico da fase carregada e posicionar no ponto de retorno valido
 	var pm := GameProgress.ensure(get_tree())
 	if pm != null:
 		var parent_scene := get_parent()
@@ -58,13 +59,34 @@ func _ready() -> void:
 		var scene_stage_id := pm.get_stage_id_for_scene(scene_path)
 		if scene_stage_id.is_empty():
 			scene_stage_id = "stage_1"
-		if pm.current_stage_id == scene_stage_id and pm.is_stage_unlocked(scene_stage_id):
+		if pm.is_stage_unlocked(scene_stage_id):
+			pm.on_stage_loaded(scene_stage_id)
 			global_position = pm.get_respawn_for_stage(scene_stage_id)
+
+
+func set_input_locked(locked: bool) -> void:
+	input_locked = locked
+	if locked:
+		velocity = Vector2.ZERO
+		conveyor_velocity = 0.0
+		wind_velocity = Vector2.ZERO
+		_jump_buffer_timer = 0.0
+		Attack_duration_timer = 0.0
+		if AttackSprite:
+			AttackSprite.modulate.a = 0.0
+		if AttackArea2D and AttackArea2D.has_node("CollisionShape2D"):
+			AttackArea2D.get_node("CollisionShape2D").disabled = true
 
 
 func _physics_process(delta: float) -> void:
 	_update_invulnerability(delta)
 	_update_camera_shake(delta)
+
+	if input_locked:
+		velocity = Vector2.ZERO
+		if frame_anim and frame_anim.has_animation("idle") and frame_anim.current_animation != "idle":
+			frame_anim.play("idle")
+		return
 
 	var x_input: float = Input.get_axis("ui_left", "ui_right")
 	var velocity_weight_x: float = 1.0 - exp(-(ACCELERATION if x_input else FRICTION) * delta)

@@ -67,7 +67,7 @@ theme_override_constants/separation = 5
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 1
 
 [node name="Heart1" type="TextureRect" parent="Root/Margin/TopBar/LeftPanel/LeftContent/HeartsBox"]
 custom_minimum_size = Vector2(12, 12)
@@ -86,6 +86,22 @@ texture = SubResource("AtlasTexture_heart")
 stretch_mode = 3
 
 [node name="Heart3" type="TextureRect" parent="Root/Margin/TopBar/LeftPanel/LeftContent/HeartsBox"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = SubResource("AtlasTexture_heart")
+stretch_mode = 3
+
+[node name="Heart4" type="TextureRect" parent="Root/Margin/TopBar/LeftPanel/LeftContent/HeartsBox"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = SubResource("AtlasTexture_heart")
+stretch_mode = 3
+
+[node name="Heart5" type="TextureRect" parent="Root/Margin/TopBar/LeftPanel/LeftContent/HeartsBox"]
 custom_minimum_size = Vector2(12, 12)
 layout_mode = 2
 size_flags_vertical = 4

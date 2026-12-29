@@ -19,8 +19,8 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.0.0"
-const MAX_LIVES: int = 3
+const GAME_VERSION: String = "1.1.0"
+const MAX_LIVES: int = 5
 const TOTAL_JOURNEY_CRYSTALS: int = 24
 const DEFAULT_STAGE_ID: String = "stage_1"
 
@@ -86,6 +86,8 @@ var _timer_running: bool = false
 var _timer_anchor_msec: int = 0
 var _timer_finished: bool = false
 var _timer_paused_by_tree: bool = false
+var _pending_stage_entry_id: String = ""
+var _restored_stage_ids: Array[String] = []
 
 
 func _enter_tree() -> void:
@@ -266,6 +268,8 @@ func reset_in_memory() -> void:
 	_timer_running = false
 	_timer_finished = false
 	_timer_paused_by_tree = false
+	_pending_stage_entry_id = ""
+	_restored_stage_ids = []
 
 
 func start_new_journey() -> String:
@@ -396,27 +400,59 @@ func restart_current_stage() -> void:
 	get_tree().reload_current_scene()
 
 
+func on_stage_loaded(stage_id: String) -> void:
+	if not STAGES.has(stage_id) or not is_stage_unlocked(stage_id):
+		return
+
+	var stage_data: Dictionary = STAGES[stage_id]
+	var init_cp: String = stage_data["initial_checkpoint_id"]
+	var init_spawn: Vector2 = stage_data["initial_spawn"]
+
+	if _pending_stage_entry_id == stage_id:
+		_pending_stage_entry_id = ""
+		current_stage_id = stage_id
+		current_checkpoint_id = init_cp
+		respawn_position = init_spawn
+		if init_cp not in activated_checkpoints:
+			activated_checkpoints.append(init_cp)
+		if stage_id not in _restored_stage_ids:
+			_restored_stage_ids.append(stage_id)
+			lives = MAX_LIVES
+			lives_changed.emit(lives)
+		save_progress()
+		checkpoint_activated.emit(init_cp, stage_id)
+		return
+
+	# Garantir que o checkpoint ativo pertenca sempre a fase carregada (nunca usar checkpoint de fase anterior)
+	if current_stage_id != stage_id or not current_checkpoint_id.begins_with(stage_id + "_"):
+		current_stage_id = stage_id
+		current_checkpoint_id = init_cp
+		respawn_position = init_spawn
+		if init_cp not in activated_checkpoints:
+			activated_checkpoints.append(init_cp)
+		save_progress()
+		checkpoint_activated.emit(init_cp, stage_id)
+
+
 func complete_stage(stage_id: String) -> String:
 	if not STAGES.has(stage_id):
 		return ""
 	if not is_stage_unlocked(stage_id):
 		return ""
+	if stage_id in completed_stages:
+		return ""
 
-	if stage_id not in completed_stages:
-		completed_stages.append(stage_id)
+	pause_journey_timer()
+	completed_stages.append(stage_id)
 
 	var stage_data: Dictionary = STAGES[stage_id]
 	var next_id: String = stage_data.get("next_stage_id", "")
 	var target_scene: String = stage_data.get("completion_scene", "res://Scenes/journey_complete.tscn")
 
 	if not next_id.is_empty() and STAGES.has(next_id):
-		var next_data: Dictionary = STAGES[next_id]
-		current_stage_id = next_id
-		current_checkpoint_id = next_data["initial_checkpoint_id"]
-		respawn_position = next_data["initial_spawn"]
-		if current_checkpoint_id not in activated_checkpoints:
-			activated_checkpoints.append(current_checkpoint_id)
-		target_scene = next_data["scene_path"]
+		# Checkpoint e restauracao para 5 vidas ocorrem em on_stage_loaded() somente apos a nova fase carregar
+		_pending_stage_entry_id = next_id
+		target_scene = STAGES[next_id]["scene_path"]
 		save_progress()
 	elif is_journey_completed():
 		# Jornada completa (Fase 3 concluida): finalizar cronometro e preparar registro no ranking
