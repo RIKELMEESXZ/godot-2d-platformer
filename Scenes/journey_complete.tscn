@@ -1,30 +1,29 @@
-[gd_scene load_steps=16 format=3 uid="uid://c9j0urn3yc0mp"]
+[gd_scene load_steps=15 format=3 uid="uid://c9j0urn3yc0mp"]
 
 [ext_resource type="Script" uid="uid://d01o2i5xpf0a4" path="res://Scripts/journey_complete.gd" id="1_jcgd"]
 [ext_resource type="Theme" uid="uid://d2u8n4t3uithm" path="res://pastas/ui/underground_theme.tres" id="2_theme"]
 [ext_resource type="FontFile" uid="uid://mjaa6r55rihv" path="res://pastas/ui/ui_font_large.fnt" id="3_flarge"]
-[ext_resource type="Texture2D" uid="uid://dokv282gub287" path="res://pastas/underground/bg_cavern_far.png" id="4_bgfar"]
-[ext_resource type="Texture2D" uid="uid://c4bhmatnxt12w" path="res://pastas/underground/bg_cavern_mid.png" id="5_bgmid"]
+[ext_resource type="Texture2D" path="res://pastas/ui/victory_sanctuary_bg.png" id="4_victorybg"]
 [ext_resource type="Texture2D" uid="uid://dp6ktpjlvdqus" path="res://pastas/player/android/android_player.png" id="6_android"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_victory_panel"]
-content_margin_left = 18.0
-content_margin_top = 12.0
-content_margin_right = 18.0
-content_margin_bottom = 12.0
-bg_color = Color(0.0392157, 0.0666667, 0.12549, 0.94)
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.0352941, 0.054902, 0.113725, 0.84)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.239216, 0.862745, 0.517647, 1)
+border_color = Color(0.239216, 0.862745, 0.517647, 0.95)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_input_normal"]
 content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 8.0
 content_margin_bottom = 4.0
-bg_color = Color(0.0235294, 0.0431373, 0.0862745, 0.96)
+bg_color = Color(0.0235294, 0.0431373, 0.0862745, 0.94)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -139,27 +138,15 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.027451, 0.0392157, 0.0862745, 1)
 
-[node name="BGFar" type="TextureRect" parent="."]
-modulate = Color(0.58, 0.56, 0.96, 0.58)
+[node name="VictoryArt" type="TextureRect" parent="."]
+texture_filter = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("4_bgfar")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="BGMid" type="TextureRect" parent="."]
-modulate = Color(0.45, 0.72, 0.88, 0.65)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("5_bgmid")
+texture = ExtResource("4_victorybg")
 expand_mode = 1
 stretch_mode = 6
 
@@ -170,7 +157,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.03, 0.06, 0.48)
+color = Color(0.02, 0.03, 0.07, 0.16)
 
 [node name="UI" type="Control" parent="."]
 layout_mode = 1
@@ -189,36 +176,36 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="UI/Center"]
-custom_minimum_size = Vector2(430, 0)
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_victory_panel")
 
 [node name="Content" type="VBoxContainer" parent="UI/Center/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
 [node name="HeaderRow" type="HBoxContainer" parent="UI/Center/Panel/Content"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 alignment = 1
 
-[node name="HeroBox" type="CenterContainer" parent="UI/Center/Panel/Content"]
-visible = false
+[node name="HeroBox" type="CenterContainer" parent="UI/Center/Panel/Content/HeaderRow"]
 layout_mode = 2
 
-[node name="HeroHolder" type="Control" parent="UI/Center/Panel/Content/HeroBox"]
-custom_minimum_size = Vector2(36, 36)
+[node name="HeroHolder" type="Control" parent="UI/Center/Panel/Content/HeaderRow/HeroBox"]
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 
-[node name="AndroidHero" type="Sprite2D" parent="UI/Center/Panel/Content/HeroBox/HeroHolder"]
-position = Vector2(18, 18)
-scale = Vector2(2, 2)
+[node name="AndroidHero" type="Sprite2D" parent="UI/Center/Panel/Content/HeaderRow/HeroBox/HeroHolder"]
+texture_filter = 1
+position = Vector2(14, 15)
+scale = Vector2(1.5, 1.5)
 texture = ExtResource("6_android")
 hframes = 4
 vframes = 5
 frame = 0
 
-[node name="HeroAnim" type="AnimationPlayer" parent="UI/Center/Panel/Content/HeroBox/HeroHolder/AndroidHero"]
+[node name="HeroAnim" type="AnimationPlayer" parent="UI/Center/Panel/Content/HeaderRow/HeroBox/HeroHolder/AndroidHero"]
 libraries = {
 &"": SubResource("AnimationLibrary_idle")
 }
@@ -237,19 +224,25 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
 theme_override_fonts/font = ExtResource("3_flarge")
 theme_override_font_sizes/font_size = 16
-text = "TEMPO: 00:00.000"
+text = "TEMPO TOTAL: 00:00.000"
+horizontal_alignment = 1
+
+[node name="PhaseTimesLabel" type="Label" parent="UI/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.705882, 0.996078, 1)
+text = "FASE 1: 00:00  |  FASE 2: 00:00  |  FASE 3: 00:00"
+horizontal_alignment = 1
+
+[node name="SummaryLabel" type="Label" parent="UI/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.490196, 0.827451, 0.988235, 1)
+text = "RECORDE: 00:00.000  |  CRISTAIS: 0/24  |  VIDAS: 5"
 horizontal_alignment = 1
 
 [node name="RankLabel" type="Label" parent="UI/Center/Panel/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 1)
 text = "SUA POSIÇÃO: AGUARDANDO ENVIO AO RANKING"
-horizontal_alignment = 1
-
-[node name="SummaryLabel" type="Label" parent="UI/Center/Panel/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.490196, 0.827451, 0.988235, 1)
-text = "RECORDE PESSOAL: 00:00.000  |  VIDAS: 3"
 horizontal_alignment = 1
 
 [node name="Divider1" type="ColorRect" parent="UI/Center/Panel/Content"]
@@ -259,7 +252,7 @@ color = Color(0.239216, 0.862745, 0.517647, 0.55)
 
 [node name="NickSection" type="VBoxContainer" parent="UI/Center/Panel/Content"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 
 [node name="NickPrompt" type="Label" parent="UI/Center/Panel/Content/NickSection"]
 layout_mode = 2
@@ -282,7 +275,7 @@ placeholder_text = "SEU_APELIDO"
 max_length = 16
 
 [node name="SubmitBtn" type="Button" parent="UI/Center/Panel/Content/NickSection/NickRow"]
-custom_minimum_size = Vector2(138, 0)
+custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 text = "ENVIAR RESULTADO"
 
@@ -306,21 +299,21 @@ color = Color(0.258824, 0.356863, 0.533333, 0.75)
 
 [node name="Buttons" type="HBoxContainer" parent="UI/Center/Panel/Content"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 alignment = 1
 
 [node name="ranking_btn" type="Button" parent="UI/Center/Panel/Content/Buttons"]
-custom_minimum_size = Vector2(114, 0)
+custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 text = "VER RANKING"
 
 [node name="new_journey_btn" type="Button" parent="UI/Center/Panel/Content/Buttons"]
-custom_minimum_size = Vector2(114, 0)
+custom_minimum_size = Vector2(126, 0)
 layout_mode = 2
-text = "NOVA JORNADA"
+text = "JOGAR NOVAMENTE"
 
 [node name="menu_btn" type="Button" parent="UI/Center/Panel/Content/Buttons"]
-custom_minimum_size = Vector2(124, 0)
+custom_minimum_size = Vector2(118, 0)
 layout_mode = 2
 text = "MENU PRINCIPAL"
 

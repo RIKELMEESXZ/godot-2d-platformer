@@ -1,8 +1,9 @@
 extends Control
 
 @onready var anim_player: AnimationPlayer = $anim
-@onready var hero_anim: AnimationPlayer = $UI/Center/Panel/Content/HeroBox/HeroHolder/AndroidHero/HeroAnim
+@onready var hero_anim: AnimationPlayer = $UI/Center/Panel/Content/HeaderRow/HeroBox/HeroHolder/AndroidHero/HeroAnim
 @onready var time_label: Label = $UI/Center/Panel/Content/TimeLabel
+@onready var phase_times_label: Label = $UI/Center/Panel/Content/PhaseTimesLabel
 @onready var summary_label: Label = $UI/Center/Panel/Content/SummaryLabel
 @onready var rank_label: Label = $UI/Center/Panel/Content/RankLabel
 @onready var nick_box: VBoxContainer = $UI/Center/Panel/Content/NickSection
@@ -35,7 +36,16 @@ func _ready() -> void:
 		var best_ms := pm.personal_best_ms if pm.personal_best_ms > 0 else run_ms
 
 		if time_label:
-			time_label.text = "TEMPO: %s" % GameProgress.format_time_ms(run_ms)
+			time_label.text = "TEMPO TOTAL: %s" % GameProgress.format_time_ms(run_ms)
+		if phase_times_label:
+			var s1_ms := int(_active_run.get("stage_1_time_ms", pm.get_stage_time_ms("stage_1")))
+			var s2_ms := int(_active_run.get("stage_2_time_ms", pm.get_stage_time_ms("stage_2")))
+			var s3_ms := int(_active_run.get("stage_3_time_ms", pm.get_stage_time_ms("stage_3")))
+			phase_times_label.text = "FASE 1: %s  |  FASE 2: %s  |  FASE 3: %s" % [
+				GameProgress.format_time_short_ms(s1_ms),
+				GameProgress.format_time_short_ms(s2_ms),
+				GameProgress.format_time_short_ms(s3_ms),
+			]
 		if summary_label:
 			var crystals_got := int(_active_run.get("collected_crystals", pm.get_total_collected_crystals()))
 			summary_label.text = "RECORDE: %s  |  CRISTAIS: %d/%d  |  VIDAS: %d" % [
