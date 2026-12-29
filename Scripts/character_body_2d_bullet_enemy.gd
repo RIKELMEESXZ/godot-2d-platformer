@@ -66,10 +66,15 @@ func _process(delta: float) -> void:
 		frame_anim.play("shoot")
 
 
+func _can_fire_now() -> bool:
+	var min_interval := maxf(0.001, shoot_cooldown)
+	return _cooldown_remaining <= 0.0 and (_game_time - _last_shot_game_time) >= (min_interval - 0.0001)
+
+
 func _try_start_shoot() -> void:
 	if target == null or not is_instance_valid(target):
 		return
-	if _cooldown_remaining > 0.0 or _shot_in_progress:
+	if _shot_in_progress or not _can_fire_now():
 		return
 
 	var dx: float = target.global_position.x - global_position.x
@@ -87,9 +92,9 @@ func shoot_seed() -> void:
 	var dir_x: float = 0.0
 	if strict_fire_interval:
 		# Verificacao obrigatoria e centralizada antes de instanciar qualquer projetil
-		var min_interval := maxf(0.001, shoot_cooldown)
-		if _cooldown_remaining > 0.0 or not _shot_in_progress or (_game_time - _last_shot_game_time) < (min_interval - 0.0001):
+		if not _shot_in_progress or not _can_fire_now():
 			return
+		var min_interval := maxf(0.001, shoot_cooldown)
 		_shot_in_progress = false
 		_cooldown_remaining = min_interval
 		_last_shot_game_time = _game_time
