@@ -37,7 +37,13 @@ func _ready() -> void:
 		if time_label:
 			time_label.text = "TEMPO: %s" % GameProgress.format_time_ms(run_ms)
 		if summary_label:
-			summary_label.text = "RECORDE PESSOAL: %s  |  VIDAS: %d" % [GameProgress.format_time_ms(best_ms), pm.lives]
+			var crystals_got := int(_active_run.get("collected_crystals", pm.get_total_collected_crystals()))
+			summary_label.text = "RECORDE: %s  |  CRISTAIS: %d/%d  |  VIDAS: %d" % [
+				GameProgress.format_time_ms(best_ms),
+				crystals_got,
+				GameProgress.TOTAL_JOURNEY_CRYSTALS,
+				pm.lives,
+			]
 		if rank_label:
 			if pm.last_known_rank > 0 and bool(_active_run.get("submitted", false)):
 				rank_label.text = "SUA POSIÇÃO: %dº LUGAR" % pm.last_known_rank
@@ -144,7 +150,13 @@ func _on_run_submitted(ok: bool, result: Dictionary, error_msg: String) -> void:
 
 	var pm := GameProgress.ensure(get_tree())
 	if summary_label and pm:
-		summary_label.text = "RECORDE PESSOAL: %s  |  VIDAS: %d" % [GameProgress.format_time_ms(best_ms), pm.lives]
+		var crystals_got := int(_active_run.get("collected_crystals", pm.get_total_collected_crystals()))
+		summary_label.text = "RECORDE: %s  |  CRISTAIS: %d/%d  |  VIDAS: %d" % [
+			GameProgress.format_time_ms(best_ms),
+			crystals_got,
+			GameProgress.TOTAL_JOURNEY_CRYSTALS,
+			pm.lives,
+		]
 
 	if improved:
 		_set_feedback("RECORDE PESSOAL MELHORADO E ENVIADO!", Color("#3ddc84"))

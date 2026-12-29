@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" uid="uid://c7t0uchctrls8" path="res://Scenes/touch_controls.tscn" id="20_touch"]
 [ext_resource type="PackedScene" path="res://Scenes/ground_patroller.tscn" id="21_gp"]
 [ext_resource type="PackedScene" path="res://Scenes/flying_enemy.tscn" id="22_fe"]
+[ext_resource type="PackedScene" uid="uid://c9e7crys4l2st9" path="res://Scenes/energy_crystal.tscn" id="23_cry"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlqxo"]
 size = Vector2(28, 11)
@@ -222,6 +223,46 @@ stage_id = "stage_2"
 [node name="StagePortal" parent="." unique_id=868234709 instance=ExtResource("17_odx2l")]
 position = Vector2(2384, 304)
 portal_style = 1
+
+[node name="EnergyCrystal1" parent="." instance=ExtResource("23_cry")]
+position = Vector2(188, 302)
+crystal_id = "stage_2_c1"
+stage_id = "stage_2"
+
+[node name="EnergyCrystal2" parent="." instance=ExtResource("23_cry")]
+position = Vector2(440, 286)
+crystal_id = "stage_2_c2"
+stage_id = "stage_2"
+
+[node name="EnergyCrystal3" parent="." instance=ExtResource("23_cry")]
+position = Vector2(660, 302)
+crystal_id = "stage_2_c3"
+stage_id = "stage_2"
+
+[node name="EnergyCrystal4" parent="." instance=ExtResource("23_cry")]
+position = Vector2(848, 222)
+crystal_id = "stage_2_c4"
+stage_id = "stage_2"
+
+[node name="EnergyCrystal5" parent="." instance=ExtResource("23_cry")]
+position = Vector2(1184, 254)
+crystal_id = "stage_2_c5"
+stage_id = "stage_2"
+
+[node name="EnergyCrystal6" parent="." instance=ExtResource("23_cry")]
+position = Vector2(1440, 190)
+crystal_id = "stage_2_c6"
+stage_id = "stage_2"
+
+[node name="EnergyCrystal7" parent="." instance=ExtResource("23_cry")]
+position = Vector2(2032, 190)
+crystal_id = "stage_2_c7"
+stage_id = "stage_2"
+
+[node name="EnergyCrystal8" parent="." instance=ExtResource("23_cry")]
+position = Vector2(2320, 286)
+crystal_id = "stage_2_c8"
+stage_id = "stage_2"
 
 [node name="FinishAre" type="Area2D" parent="." unique_id=1447104206]
 collision_layer = 0

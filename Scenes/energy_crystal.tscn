@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3 uid="uid://c9e7crys4l2st9"]
+
+[ext_resource type="Script" path="res://Scripts/energy_crystal.gd" id="1_crygd"]
+[ext_resource type="Texture2D" path="res://pastas/collectibles/energy_crystal.png" id="2_crytex"]
+[ext_resource type="Texture2D" uid="uid://caj7jsmg6t450" path="res://pastas/underground/light_glow.png" id="3_glow"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_cry"]
+radius = 7.5
+
+[node name="EnergyCrystal" type="Area2D"]
+z_index = 2
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_crygd")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_crytex")
+hframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_cry")
+
+[node name="GlowLight" type="PointLight2D" parent="."]
+color = Color(0.239216, 0.862745, 0.517647, 1)
+energy = 0.36
+texture = ExtResource("3_glow")
+texture_scale = 1.15

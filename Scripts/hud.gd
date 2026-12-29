@@ -29,15 +29,21 @@ const REGION_SPLIT_Y: float = 550.0
 ]
 @onready var region_icon: TextureRect = $Root/Margin/TopBar/LeftPanel/LeftContent/RegionIcon
 @onready var region_label: Label = $Root/Margin/TopBar/LeftPanel/LeftContent/RegionLabel
+@onready var crystal_label: Label = $Root/Margin/TopBar/RightPanel/RightContent/CrystalLabel
 @onready var enemy_label: Label = $Root/Margin/TopBar/RightPanel/RightContent/EnemyLabel
 @onready var time_label: Label = $Root/Margin/TopBar/RightPanel/RightContent/TimeLabel
 @onready var divider_1: ColorRect = $Root/Margin/TopBar/LeftPanel/LeftContent/Divider1
 @onready var divider_2: ColorRect = $Root/Margin/TopBar/RightPanel/RightContent/Divider2
+@onready var divider_3: ColorRect = $Root/Margin/TopBar/RightPanel/RightContent/Divider3
 
 var elapsed_time: float = 0.0
 var total_enemies: int = 0
+var total_crystals: int = 0
 var displayed_lives: int = 3
 var current_region_theme: String = "blue"
+
+var _stage_id: String = "stage_1"
+var _crystal_pulse_timer: float = 0.0
 
 var _player: Node2D = null
 var _heart_full_atlas: AtlasTexture
@@ -70,6 +76,7 @@ func _ready() -> void:
 	var pm := GameProgress.ensure(get_tree())
 	if pm:
 		pm.lives_changed.connect(_on_lives_changed)
+		pm.crystals_changed.connect(_on_crystals_changed)
 		_update_lives_display(pm.lives)
 		if not pm.is_journey_completed():
 			pm.resume_journey_timer()
@@ -84,7 +91,19 @@ func _init_stage_refs() -> void:
 	if not players.is_empty():
 		_player = players[0] as Node2D
 
+	var pm := GameProgress.ensure(get_tree())
+	var parent_scene := get_parent()
+	var scene_path := parent_scene.scene_file_path if parent_scene else ""
+	if pm != null:
+		var detected := pm.get_stage_id_for_scene(scene_path)
+		if not detected.is_empty():
+			_stage_id = detected
+
 	total_enemies = get_tree().get_nodes_in_group("enemy").size()
+	var remaining_crystals := get_tree().get_nodes_in_group("crystal").size()
+	var already_collected := pm.get_stage_collected_crystals(_stage_id) if pm != null else 0
+	total_crystals = remaining_crystals + already_collected
+
 	if theme_mode == "auto":
 		var is_crimson := is_instance_valid(_player) and _player.global_position.y > REGION_SPLIT_Y
 		_apply_theme("crimson" if is_crimson else "blue")
@@ -95,6 +114,8 @@ func _init_stage_refs() -> void:
 
 func _process(delta: float) -> void:
 	elapsed_time += delta
+	if _crystal_pulse_timer > 0.0:
+		_crystal_pulse_timer = maxf(0.0, _crystal_pulse_timer - delta)
 	_update_indicators()
 
 
@@ -107,6 +128,11 @@ func _make_icon_atlas(index: int) -> AtlasTexture:
 
 func _on_lives_changed(new_lives: int) -> void:
 	_update_lives_display(new_lives)
+
+
+func _on_crystals_changed(_total: int) -> void:
+	_crystal_pulse_timer = 0.35
+	_update_indicators()
 
 
 func _update_lives_display(count: int) -> void:
@@ -137,6 +163,19 @@ func _update_indicators() -> void:
 	var defeated := maxi(0, total_enemies - remaining)
 	enemy_label.text = "%d/%d" % [defeated, total_enemies]
 
+	if is_instance_valid(crystal_label):
+		var collected_stage := pm.get_stage_collected_crystals(_stage_id) if pm != null else 0
+		if total_crystals == 0:
+			var rem_crystals := get_tree().get_nodes_in_group("crystal").size()
+			total_crystals = collected_stage + rem_crystals
+		crystal_label.text = "%d/%d" % [collected_stage, total_crystals]
+		if _crystal_pulse_timer > 0.0:
+			crystal_label.add_theme_color_override("font_color", Color("#7dd3fc"))
+		elif total_crystals > 0 and collected_stage >= total_crystals:
+			crystal_label.add_theme_color_override("font_color", Color("#3ddc84"))
+		else:
+			crystal_label.add_theme_color_override("font_color", Color(0.97, 0.98, 1.0, 1.0))
+
 	var pm_t := GameProgress.current
 	if pm_t:
 		time_label.text = GameProgress.format_time_ms(pm_t.get_journey_time_ms())
@@ -157,6 +196,8 @@ func _apply_theme(tkey: String) -> void:
 		region_label.add_theme_color_override("font_color", DEPTHS_ACCENT)
 		divider_1.color = Color(DEPTHS_BORDER, 0.75)
 		divider_2.color = Color(DEPTHS_BORDER, 0.75)
+		if is_instance_valid(divider_3):
+			divider_3.color = Color(DEPTHS_BORDER, 0.75)
 	elif tkey == "crimson":
 		_panel_style.bg_color = CRIMSON_BG
 		_panel_style.border_color = CRIMSON_BORDER
@@ -165,6 +206,8 @@ func _apply_theme(tkey: String) -> void:
 		region_label.add_theme_color_override("font_color", CRIMSON_ACCENT)
 		divider_1.color = Color(CRIMSON_BORDER, 0.7)
 		divider_2.color = Color(CRIMSON_BORDER, 0.7)
+		if is_instance_valid(divider_3):
+			divider_3.color = Color(CRIMSON_BORDER, 0.7)
 	else:
 		_panel_style.bg_color = BLUE_BG
 		_panel_style.border_color = BLUE_BORDER
@@ -173,3 +216,5 @@ func _apply_theme(tkey: String) -> void:
 		region_label.add_theme_color_override("font_color", BLUE_ACCENT)
 		divider_1.color = Color(BLUE_BORDER, 0.7)
 		divider_2.color = Color(BLUE_BORDER, 0.7)
+		if is_instance_valid(divider_3):
+			divider_3.color = Color(BLUE_BORDER, 0.7)

@@ -7,6 +7,7 @@ signal lives_changed(new_lives: int)
 signal checkpoint_activated(checkpoint_id: String, stage_id: String)
 signal stage_completed(stage_id: String)
 signal journey_completed(run_data: Dictionary)
+signal crystals_changed(total_collected: int)
 
 const SAVE_PATH: String = "user://save_progress.json"
 const SAVE_TMP_PATH: String = "user://save_progress.tmp"
@@ -20,6 +21,7 @@ const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
 const GAME_VERSION: String = "1.0.0"
 const MAX_LIVES: int = 3
+const TOTAL_JOURNEY_CRYSTALS: int = 24
 const DEFAULT_STAGE_ID: String = "stage_1"
 
 const STAGE_ORDER: Array[String] = ["stage_1", "stage_2", "stage_3"]
@@ -64,6 +66,7 @@ var current_checkpoint_id: String = "stage_1_start"
 var respawn_position: Vector2 = Vector2(49.0, 264.0)
 var activated_checkpoints: Array[String] = ["stage_1_start"]
 var completed_stages: Array[String] = []
+var collected_crystals: Array[String] = []
 var has_saved_progress: bool = false
 
 # Cronometro geral de speedrun (referencia temporal monotonica em milissegundos)
@@ -112,6 +115,7 @@ static func ensure(tree: SceneTree = null) -> GameProgress:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	GameSettings.load_audio_settings()
 	load_profile()
 	load_progress()
 
@@ -254,6 +258,7 @@ func reset_in_memory() -> void:
 	respawn_position = stage_data["initial_spawn"]
 	activated_checkpoints = [current_checkpoint_id]
 	completed_stages = []
+	collected_crystals = []
 	current_run_id = generate_uuid_v4()
 	journey_elapsed_ms = 0
 	last_completed_run = {}
@@ -269,6 +274,7 @@ func start_new_journey() -> String:
 	resume_journey_timer()
 	save_progress()
 	lives_changed.emit(lives)
+	crystals_changed.emit(collected_crystals.size())
 	return STAGES[current_stage_id]["scene_path"]
 
 
@@ -282,7 +288,38 @@ func continue_journey() -> String:
 	if not _timer_finished:
 		resume_journey_timer()
 	lives_changed.emit(lives)
+	crystals_changed.emit(collected_crystals.size())
 	return STAGES[current_stage_id]["scene_path"]
+
+
+func is_crystal_collected(crystal_id: String) -> bool:
+	return not crystal_id.is_empty() and crystal_id in collected_crystals
+
+
+func collect_crystal(crystal_id: String, stage_id: String) -> bool:
+	if crystal_id.is_empty() or not STAGES.has(stage_id):
+		return false
+	if crystal_id in collected_crystals:
+		return false
+	collected_crystals.append(crystal_id)
+	save_progress()
+	crystals_changed.emit(collected_crystals.size())
+	return true
+
+
+func get_stage_collected_crystals(stage_id: String) -> int:
+	if stage_id.is_empty():
+		return 0
+	var prefix := stage_id + "_"
+	var count := 0
+	for cid in collected_crystals:
+		if cid.begins_with(prefix):
+			count += 1
+	return count
+
+
+func get_total_collected_crystals() -> int:
+	return collected_crystals.size()
 
 
 func is_checkpoint_activated(checkpoint_id: String) -> bool:
@@ -396,6 +433,7 @@ func complete_stage(stage_id: String) -> String:
 			"nickname": player_nickname,
 			"completion_time_ms": final_ms,
 			"completed_stages": completed_stages.duplicate(),
+			"collected_crystals": collected_crystals.size(),
 			"completed_at": completed_iso,
 			"game_version": GAME_VERSION,
 			"submitted": false,
@@ -520,6 +558,7 @@ func build_save_data() -> Dictionary:
 		},
 		"activated_checkpoints": activated_checkpoints.duplicate(),
 		"completed_stages": completed_stages.duplicate(),
+		"collected_crystals": collected_crystals.duplicate(),
 		"lives": clampi(lives, 0, MAX_LIVES),
 		"journey_elapsed_ms": maxi(0, journey_elapsed_ms),
 	}
@@ -586,12 +625,21 @@ func load_progress(custom_path: String = SAVE_PATH) -> bool:
 		if STAGES.has(st_str) and st_str not in completed_stages:
 			completed_stages.append(st_str)
 
+	collected_crystals = []
+	var raw_crystals = dict.get("collected_crystals", [])
+	if typeof(raw_crystals) == TYPE_ARRAY:
+		for cid in raw_crystals:
+			var cid_str := str(cid).strip_edges()
+			if not cid_str.is_empty() and cid_str not in collected_crystals:
+				collected_crystals.append(cid_str)
+
 	_death_locked = false
 	_timer_running = false
 	_timer_finished = is_journey_completed()
 	_timer_paused_by_tree = false
 	has_saved_progress = true
 	lives_changed.emit(lives)
+	crystals_changed.emit(collected_crystals.size())
 	return true
 
 
