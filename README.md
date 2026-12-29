@@ -79,11 +79,12 @@ Região mais profunda e desafiadora da expedição, com estética mineral violet
 - **24 Cristais Energéticos** em pixel art (8 por fase) distribuídos em rotas principais e trechos de desafio pelas três regiões subterrâneas, com animação de brilho, flutuação suave, iluminação discreta, partículas e som de coleta.
 - **Persistência Integrada:** cristais coletados são salvos automaticamente junto ao progresso (Desktop e Web), não reaparecem após respawn ou recarregamento e são exibidos ao vivo na HUD (`X/8` por fase) e no resumo da tela de conclusão da jornada (`CRISTAIS: X/24`).
 
-### Sistema de Vidas, Checkpoints e Salvamento Automático (`Scripts/progress_manager.gd`)
-- **Três Vidas:** toda nova jornada começa com exatamente **3 vidas** exibidas em corações na HUD. Cada morte válida desconta exatamente 1 vida (com trava contra colisões simultâneas) e reposiciona o personagem no último checkpoint ativado.
-- **Game Over (`Scenes/gameover.tscn`):** acionado quando as 3 vidas se esgotam; selecionar `TENTAR NOVAMENTE` inicia uma nova jornada completa com 3 vidas a partir do início.
-- **Checkpoints (`Scenes/checkpoint.tscn`):** totens de cristal distribuídos pelas três fases que acendem em verde pulsante com partículas ao contato e atualizam o ponto de retorno.
-- **Salvamento Automático (`user://save_progress.json`):** salva automaticamente ao ativar checkpoints, perder uma vida (mantendo a jornada) ou avançar de fase, preservando fase atual, checkpoint, vidas, fases concluídas e tempo acumulado.
+### Sistema de Vidas, Checkpoints, Transições e Salvamento Automático (`Scripts/progress_manager.gd` e `Scripts/stage_transition.gd`)
+- **Cinco Vidas com Restauração por Fase:** toda nova jornada começa com exatamente **5 vidas** exibidas em corações na HUD. Cada morte válida desconta exatamente 1 vida (com trava contra colisões simultâneas) e reposiciona o personagem no último checkpoint ativado. Ao avançar para uma nova fase (Fase 2 ou Fase 3), as vidas são restauradas automaticamente para **5** uma única vez após o carregamento da fase.
+- **Game Over (`Scenes/gameover.tscn`):** acionado quando as 5 vidas se esgotam; selecionar `TENTAR NOVAMENTE` inicia uma nova jornada completa com 5 vidas a partir do início.
+- **Transição Visual de Portal (`Scripts/stage_transition.gd` e `pastas/audio/sfx_portal.wav`):** ao atravessar a porta de saída, os controles são travados contra acionamentos duplicados, o cronômetro da fase pausa imediatamente, um efeito de energia de portal com `fade-out` e som retrô é reproduzido, a próxima fase é carregada somente após a animação e revelada com `fade-in` antes de liberar os controles.
+- **Checkpoints Automáticos e Intermediários (`Scenes/checkpoint.tscn`):** ao carregar cada nova fase, o checkpoint inicial da fase é ativado automaticamente como ponto de retorno (impedindo respawn na fase anterior), além dos totens intermediários distribuídos ao longo dos mapas.
+- **Salvamento Automático (`user://save_progress.json`):** salva automaticamente ao ativar checkpoints, coletar cristais, perder uma vida (mantendo a jornada) ou avançar de fase, preservando fase atual, checkpoint, vidas, cristais, fases concluídas e tempos individuais de cada fase.
   - **Desktop:** salvo em `user://` do sistema operacional com proteção contra arquivos corrompidos ou incompletos.
   - **Web:** persistido via `IndexedDB` da Godot Web com espelho em `localStorage` *(sujeito à limpeza de dados do site ou modo anônimo do navegador)*.
 
@@ -102,15 +103,15 @@ Região mais profunda e desafiadora da expedição, com estética mineral violet
 - **Tela de Pausa (`Scenes/pause_menu.tscn`):** ativada por `Esc` ou pelo botão `||`, interrompe jogabilidade, dano e cronômetro mantendo a HUD visível, com `CONTINUAR`, `REINICIAR FASE` (preservando vidas e checkpoint atual) e `MENU PRINCIPAL`.
 - **Tela de Opções (`Scenes/options_menu.tscn`):** ajustes reais e persistentes de **Áudio (Efeitos)** (`ALTO`, `MÉDIO` e `MUDO`, salvos no Desktop e na Web), modo de tela (Janela / Tela Cheia), tamanho de janela (`1x`, HD, Full HD), escala pixel art (Inteira / Proporcional) e V-Sync.
 
-### Sistema de Ranking (Speedrun)
+### Sistema de Ranking por Fase (Speedrun)
 
 ![Tela de Ranking Global do Android Cavern](docs/images/tela_ranking.png)
 
-O jogo conta com a arquitetura completa de **cronômetro e ranking de speedrun** integrada ao progresso:
+O jogo conta com a arquitetura completa de **cronômetro individual por fase e ranking de speedrun** integrada ao progresso:
 
-- **Cronômetro Geral em Milissegundos (`00:00.000`):** conta de forma monotônica do início da Fase 1 até a conclusão da Fase 3, preservando o tempo entre fases, mortes, checkpoints e salvamentos, e pausando corretamente nos menus de pausa.
-- **Tela de Conclusão da Jornada (`Scenes/journey_complete.tscn`):** exibe o tempo final, recorde pessoal, campo de apelido validado (`3–16` caracteres `[A-Za-z0-9_]`, com prévia) e envio do resultado.
-- **Tela de Ranking (`Scenes/ranking.tscn` e `Scripts/ranking_client.gd`):** consulta assíncrona do Top 100 em ordem crescente de tempo com identificação por UUID local (sem exigir criação de conta) e preservação local do resultado quando offline.
+- **Cronômetro Individual por Fase e Total (`00:00.000`):** contabiliza separadamente o tempo jogável da **Fase 1**, **Fase 2** e **Fase 3** (excluindo pausas e animações de transição de portal) e soma os três valores para o tempo total da campanha.
+- **Tela de Conclusão da Jornada (`Scenes/journey_complete.tscn`):** apresenta ilustração exclusiva em pixel art do santuário subterrâneo (`pastas/ui/victory_sanctuary_bg.png`) com um detalhe secreto escondido para jogadores atentos, protagonista Android em destaque, tempo total, tempos individuais das três fases, cristais coletados (`X/24`), campo de apelido validado (`3–16` caracteres `[A-Za-z0-9_]`) e botões para ranking, nova jornada e menu principal.
+- **Tela de Ranking por Fase (`Scenes/ranking.tscn` e `Scripts/ranking_client.gd`):** exibe `POS`, `JOGADOR`, `FASE 1`, `FASE 2`, `FASE 3`, `TOTAL` e `DATA` (com layout adaptável em 2 linhas para telas móveis estreitas e retrocompatibilidade `--:--` para registros antigos), ordenado pelo menor tempo total com persistência local automática (Desktop + Web `localStorage`) e suporte a sincronização online.
 - **Backend Supabase (`supabase/`):** o repositório inclui a migração SQL PostgreSQL com RLS (`supabase/migrations/001_speedrun_ranking.sql`), as Edge Functions `submit-run` e `get-ranking` e o guia de implantação (`supabase/README.md`). Para ativar o servidor global em produção, basta configurar a URL e a chave pública (`anon`) do projeto Supabase em `Scripts/ranking_client.gd`.
 
 ---
