@@ -118,6 +118,16 @@ position = Vector2(1336, 944)
 checkpoint_id = "stage_1_cp_2"
 stage_id = "stage_1"
 
+[node name="Checkpoint3" parent="." instance=ExtResource("19_cp")]
+position = Vector2(1768, 800)
+checkpoint_id = "stage_1_cp_3"
+stage_id = "stage_1"
+
+[node name="Checkpoint4" parent="." instance=ExtResource("19_cp")]
+position = Vector2(2752, 832)
+checkpoint_id = "stage_1_cp_4"
+stage_id = "stage_1"
+
 [node name="ConveyorArea2D" parent="." instance=ExtResource("4_rgh2o")]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ConveyorArea2D"]
