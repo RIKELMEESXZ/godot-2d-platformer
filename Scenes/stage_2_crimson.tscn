@@ -123,10 +123,12 @@ scale = Vector2(2, 2)
 [node name="CharacterBody2D_bullet_enemy" parent="." unique_id=1202295211 instance=ExtResource("10_xjg26")]
 position = Vector2(1504, 194)
 scale = Vector2(2, 2)
+fire_once_per_jump_cycle = true
 
 [node name="CharacterBody2D_bullet_enemy2" parent="." unique_id=1308393672 instance=ExtResource("10_xjg26")]
 position = Vector2(2064, 194)
 scale = Vector2(2, 2)
+fire_once_per_jump_cycle = true
 
 [node name="BG" type="ParallaxBackground" parent="." unique_id=2039521135]
 
