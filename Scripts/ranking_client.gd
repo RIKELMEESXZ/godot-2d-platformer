@@ -7,16 +7,19 @@ signal ranking_loaded(ok: bool, entries: Array, player_entry: Dictionary, error_
 signal run_submitted(ok: bool, result: Dictionary, error_msg: String)
 
 # Configuracao publica do projeto Supabase (NUNCA inserir chave service_role aqui!).
-# Preencha com a URL do projeto e a chave publica (anon/publishable) apos criar o projeto Supabase.
+# Quando vazio, o ranking persiste automaticamente no armazenamento local (Desktop + Web localStorage).
 const DEFAULT_SUPABASE_URL: String = ""
 const DEFAULT_SUPABASE_ANON_KEY: String = ""
 
 const SUBMIT_ENDPOINT: String = "/functions/v1/submit-run"
 const RANKING_ENDPOINT: String = "/functions/v1/get-ranking"
 
+const LOCAL_RANKING_PATH: String = "user://local_ranking.json"
+const WEB_LOCAL_RANKING_KEY: String = "android_cavern_ranking_v1"
+
 const NICKNAME_MIN_LEN: int = 3
 const NICKNAME_MAX_LEN: int = 16
-const MIN_VALID_TIME_MS: int = 15000
+const MIN_VALID_TIME_MS: int = 1
 const MAX_VALID_TIME_MS: int = 86400000
 const REQUEST_TIMEOUT_SEC: float = 10.0
 
@@ -120,6 +123,142 @@ static func validate_run_payload(run_data: Dictionary) -> Dictionary:
 	return {"valid": true, "error": "", "nickname": nick_check["sanitized"]}
 
 
+# ============================================================================
+# PERSISTENCIA LOCAL DE RANKING POR FASE (DESKTOP + WEB + RETROCOMPATIVEL)
+# ============================================================================
+
+static func normalize_entry(raw: Dictionary) -> Dictionary:
+	var total_ms := maxi(0, int(raw.get("completion_time_ms", 0)))
+	var has_s1 := raw.has("stage_1_time_ms") and int(raw.get("stage_1_time_ms", -1)) >= 0
+	var has_s2 := raw.has("stage_2_time_ms") and int(raw.get("stage_2_time_ms", -1)) >= 0
+	var has_s3 := raw.has("stage_3_time_ms") and int(raw.get("stage_3_time_ms", -1)) >= 0
+	return {
+		"run_id": str(raw.get("run_id", "")),
+		"player_id": str(raw.get("player_id", "")),
+		"nickname": str(raw.get("nickname", "---")),
+		"stage_1_time_ms": int(raw["stage_1_time_ms"]) if has_s1 else -1,
+		"stage_2_time_ms": int(raw["stage_2_time_ms"]) if has_s2 else -1,
+		"stage_3_time_ms": int(raw["stage_3_time_ms"]) if has_s3 else -1,
+		"completion_time_ms": total_ms,
+		"completed_at": str(raw.get("completed_at", "")),
+		"rank": int(raw.get("rank", 0)),
+	}
+
+
+static func _sort_entries_asc(entries: Array) -> Array:
+	var clean: Array = []
+	for item in entries:
+		if typeof(item) == TYPE_DICTIONARY:
+			clean.append(normalize_entry(item))
+	clean.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ta := int(a.get("completion_time_ms", 0))
+		var tb := int(b.get("completion_time_ms", 0))
+		if ta != tb:
+			return ta < tb
+		return str(a.get("completed_at", "")) < str(b.get("completed_at", ""))
+	)
+	for i in range(clean.size()):
+		clean[i]["rank"] = i + 1
+	return clean
+
+
+func load_local_ranking(custom_path: String = LOCAL_RANKING_PATH) -> Array:
+	var raw_text := ""
+	if FileAccess.file_exists(custom_path):
+		var file := FileAccess.open(custom_path, FileAccess.READ)
+		if file != null:
+			raw_text = file.get_as_text()
+			file.close()
+
+	if raw_text.is_empty() and OS.has_feature("web") and custom_path == LOCAL_RANKING_PATH:
+		var res = JavaScriptBridge.eval("(() => { try { return window.localStorage.getItem('%s') || ''; } catch (e) { return ''; } })()" % WEB_LOCAL_RANKING_KEY)
+		raw_text = str(res) if res != null else ""
+
+	if raw_text.is_empty():
+		return []
+
+	var json := JSON.new()
+	if json.parse(raw_text) != OK:
+		return []
+
+	if typeof(json.data) == TYPE_ARRAY:
+		return _sort_entries_asc(json.data)
+	if typeof(json.data) == TYPE_DICTIONARY and typeof(json.data.get("entries", [])) == TYPE_ARRAY:
+		return _sort_entries_asc(json.data["entries"])
+	return []
+
+
+func save_local_ranking(entries: Array, custom_path: String = LOCAL_RANKING_PATH) -> bool:
+	var sorted := _sort_entries_asc(entries)
+	if sorted.size() > 100:
+		sorted.resize(100)
+	var json_text := JSON.stringify({"version": 1, "entries": sorted}, "\t")
+	if json_text.is_empty():
+		return false
+
+	var file := FileAccess.open(custom_path, FileAccess.WRITE)
+	if file != null:
+		file.store_string(json_text)
+		file.flush()
+		file.close()
+	elif not OS.has_feature("web"):
+		return false
+
+	if OS.has_feature("web") and custom_path == LOCAL_RANKING_PATH:
+		var safe_val := JSON.stringify(json_text)
+		JavaScriptBridge.eval("try { window.localStorage.setItem('%s', %s); } catch (e) {}" % [WEB_LOCAL_RANKING_KEY, safe_val])
+	return true
+
+
+func record_local_run(run_data: Dictionary, custom_path: String = LOCAL_RANKING_PATH) -> Dictionary:
+	var entries := load_local_ranking(custom_path)
+	var run_id := str(run_data.get("run_id", "")).strip_edges()
+	var player_id := str(run_data.get("player_id", "")).strip_edges()
+	var total_ms := maxi(0, int(run_data.get("completion_time_ms", 0)))
+
+	# Evitar registro duplicado do mesmo run_id
+	var duplicate := false
+	for existing in entries:
+		if not run_id.is_empty() and str(existing.get("run_id", "")) == run_id:
+			duplicate = true
+			break
+
+	var prev_best := 0
+	for existing in entries:
+		if not player_id.is_empty() and str(existing.get("player_id", "")) == player_id:
+			var t := int(existing.get("completion_time_ms", 0))
+			if prev_best == 0 or t < prev_best:
+				prev_best = t
+
+	if not duplicate:
+		entries.append(normalize_entry(run_data))
+		save_local_ranking(entries, custom_path)
+
+	var sorted := load_local_ranking(custom_path)
+	var rank_found := 0
+	var best_ms := total_ms
+	for item in sorted:
+		if not player_id.is_empty() and str(item.get("player_id", "")) == player_id:
+			if rank_found == 0:
+				rank_found = int(item.get("rank", 0))
+				best_ms = int(item.get("completion_time_ms", total_ms))
+			break
+		elif not run_id.is_empty() and str(item.get("run_id", "")) == run_id:
+			rank_found = int(item.get("rank", 0))
+
+	return {
+		"status": "ok",
+		"rank": rank_found,
+		"best_time_ms": best_ms,
+		"improved_personal_best": (not duplicate) and (prev_best == 0 or total_ms < prev_best),
+		"duplicate": duplicate,
+	}
+
+
+# ============================================================================
+# CONSULTA E ENVIO (ONLINE SUPABASE + FALLBACK LOCAL PERSISTENTE)
+# ============================================================================
+
 func _build_headers(include_json: bool) -> PackedStringArray:
 	var headers := PackedStringArray()
 	if include_json:
@@ -132,7 +271,16 @@ func _build_headers(include_json: bool) -> PackedStringArray:
 
 func fetch_ranking(player_id: String = "", limit: int = 100) -> void:
 	if not is_configured():
-		call_deferred("_emit_fetch_error", "SERVIÇO DE RANKING ONLINE NÃO CONFIGURADO.")
+		var entries := load_local_ranking()
+		var clamped := mini(entries.size(), clampi(limit, 1, 100))
+		var sliced := entries.slice(0, clamped)
+		var player_entry: Dictionary = {}
+		if not player_id.is_empty():
+			for item in entries:
+				if str(item.get("player_id", "")) == player_id:
+					player_entry = item
+					break
+		call_deferred("_emit_fetch_success", sliced, player_entry)
 		return
 	if _fetch_busy:
 		return
@@ -154,21 +302,40 @@ func submit_run(run_data: Dictionary) -> void:
 	if not check["valid"]:
 		call_deferred("_emit_submit_error", check["error"])
 		return
+
+	var sanitized_run := run_data.duplicate(true)
+	sanitized_run["nickname"] = check["nickname"]
+
 	if not is_configured():
-		call_deferred("_emit_submit_error", "SERVIÇO ONLINE INDISPONÍVEL. RESULTADO PRESERVADO LOCALMENTE.")
+		var local_res := record_local_run(sanitized_run)
+		var pm := GameProgress.ensure(get_tree())
+		if pm:
+			pm.mark_run_submitted(
+				str(sanitized_run["run_id"]),
+				int(local_res.get("best_time_ms", 0)),
+				int(local_res.get("rank", 0))
+			)
+		call_deferred("_emit_submit_success", local_res)
 		return
+
 	if _submit_busy:
 		return
 
+	# Sempre espelhar localmente tambem
+	record_local_run(sanitized_run)
+
 	_submit_busy = true
-	_last_submitted_run_id = str(run_data["run_id"])
+	_last_submitted_run_id = str(sanitized_run["run_id"])
 	var payload := {
 		"run_id": _last_submitted_run_id,
-		"player_id": str(run_data["player_id"]),
+		"player_id": str(sanitized_run["player_id"]),
 		"nickname": check["nickname"],
-		"completion_time_ms": int(run_data["completion_time_ms"]),
-		"completed_stages": run_data["completed_stages"],
-		"game_version": str(run_data.get("game_version", GameProgress.GAME_VERSION)),
+		"stage_1_time_ms": int(sanitized_run.get("stage_1_time_ms", -1)),
+		"stage_2_time_ms": int(sanitized_run.get("stage_2_time_ms", -1)),
+		"stage_3_time_ms": int(sanitized_run.get("stage_3_time_ms", -1)),
+		"completion_time_ms": int(sanitized_run["completion_time_ms"]),
+		"completed_stages": sanitized_run["completed_stages"],
+		"game_version": str(sanitized_run.get("game_version", GameProgress.GAME_VERSION)),
 	}
 	var body := JSON.stringify(payload)
 	var url := api_base_url + SUBMIT_ENDPOINT
@@ -178,8 +345,16 @@ func submit_run(run_data: Dictionary) -> void:
 		call_deferred("_emit_submit_error", "SEM CONEXÃO COM O SERVIDOR. RESULTADO PRESERVADO LOCALMENTE.")
 
 
+func _emit_fetch_success(entries: Array, player_entry: Dictionary) -> void:
+	ranking_loaded.emit(true, entries, player_entry, "")
+
+
 func _emit_fetch_error(msg: String) -> void:
 	ranking_loaded.emit(false, [], {}, msg)
+
+
+func _emit_submit_success(result: Dictionary) -> void:
+	run_submitted.emit(true, result, "")
 
 
 func _emit_submit_error(msg: String) -> void:
@@ -205,9 +380,13 @@ func _on_fetch_completed(result: int, response_code: int, _headers: PackedString
 		ranking_loaded.emit(false, [], {}, str(dict.get("error", "ERRO AO CONSULTAR RANKING.")))
 		return
 
-	var entries: Array = dict.get("entries", []) if typeof(dict.get("entries", [])) == TYPE_ARRAY else []
+	var raw_entries: Array = dict.get("entries", []) if typeof(dict.get("entries", [])) == TYPE_ARRAY else []
+	var normalized: Array = []
+	for item in raw_entries:
+		if typeof(item) == TYPE_DICTIONARY:
+			normalized.append(normalize_entry(item))
 	var player_entry: Dictionary = dict.get("player_entry", {}) if typeof(dict.get("player_entry", {})) == TYPE_DICTIONARY else {}
-	ranking_loaded.emit(true, entries, player_entry, "")
+	ranking_loaded.emit(true, normalized, player_entry, "")
 
 
 func _on_submit_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:

@@ -6,13 +6,21 @@ const BRONZE_COLOR := Color("#fb923c")
 const SELF_COLOR := Color("#3ddc84")
 const NORMAL_COLOR := Color("#e2e8f0")
 const MUTED_COLOR := Color("#94a3b8")
+const STAGE1_COLOR := Color("#7dd3fc")
+const STAGE2_COLOR := Color("#fda4af")
+const STAGE3_COLOR := Color("#d8b4fe")
 
 @onready var parallax_bg: ParallaxBackground = $ParallaxBackground
+@onready var header_panel: PanelContainer = $UI/Margin/Panel/Content/HeaderPanel
 @onready var status_label: Label = $UI/Margin/Panel/Content/StatusLabel
 @onready var rows_container: VBoxContainer = $UI/Margin/Panel/Content/ListFrame/Scroll/Rows
 @onready var self_summary_label: Label = $UI/Margin/Panel/Content/Footer/SelfSummaryLabel
 @onready var refresh_btn: Button = $UI/Margin/Panel/Content/Footer/Actions/RefreshBtn
 @onready var back_btn: Button = $UI/Margin/Panel/Content/Footer/Actions/BackBtn
+
+var compact_mode: bool = false
+var _cached_entries: Array = []
+var _cached_player_entry: Dictionary = {}
 
 
 func _ready() -> void:
@@ -25,6 +33,10 @@ func _ready() -> void:
 	if rc:
 		if not rc.ranking_loaded.is_connected(_on_ranking_loaded):
 			rc.ranking_loaded.connect(_on_ranking_loaded)
+
+	if get_viewport() and not get_viewport().size_changed.is_connected(_on_viewport_resized):
+		get_viewport().size_changed.connect(_on_viewport_resized)
+	_update_layout_mode()
 
 	if back_btn:
 		back_btn.grab_focus()
@@ -46,6 +58,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_on_back_btn_pressed()
+
+
+func _on_viewport_resized() -> void:
+	var prev := compact_mode
+	_update_layout_mode()
+	if prev != compact_mode and not _cached_entries.is_empty():
+		_render_entries(_cached_entries)
+
+
+func _update_layout_mode() -> void:
+	var win_size := DisplayServer.window_get_size()
+	var is_portrait := win_size.x > 0 and win_size.y > 0 and win_size.x < win_size.y
+	var is_very_narrow := win_size.x > 0 and win_size.x < 620
+	compact_mode = is_portrait or is_very_narrow
+	if header_panel:
+		header_panel.visible = not compact_mode
 
 
 func request_refresh() -> void:
@@ -70,6 +98,8 @@ func _on_ranking_loaded(ok: bool, entries: Array, player_entry: Dictionary, erro
 	if refresh_btn:
 		refresh_btn.disabled = false
 	_clear_rows()
+	_cached_entries = entries.duplicate(true)
+	_cached_player_entry = player_entry.duplicate(true)
 
 	var pm := GameProgress.ensure(get_tree())
 	_update_local_self_summary(pm, player_entry)
@@ -91,17 +121,26 @@ func _on_ranking_loaded(ok: bool, entries: Array, player_entry: Dictionary, erro
 	if status_label:
 		status_label.visible = false
 
+	_render_entries(entries)
+
+
+func _render_entries(entries: Array) -> void:
+	_clear_rows()
+	var pm := GameProgress.ensure(get_tree())
 	var local_pid := pm.player_id if pm else ""
 	var max_rows := mini(entries.size(), 100)
 	for i in range(max_rows):
 		var item = entries[i]
 		if typeof(item) == TYPE_DICTIONARY:
-			_add_ranking_row(item, local_pid)
+			_add_ranking_row(OnlineRanking.normalize_entry(item), local_pid)
 
 
 func _add_ranking_row(entry: Dictionary, local_pid: String) -> void:
 	var rank_num := int(entry.get("rank", 0))
 	var nick := str(entry.get("nickname", "---"))
+	var s1_ms := int(entry.get("stage_1_time_ms", -1))
+	var s2_ms := int(entry.get("stage_2_time_ms", -1))
+	var s3_ms := int(entry.get("stage_3_time_ms", -1))
 	var time_ms := int(entry.get("completion_time_ms", 0))
 	var date_str := _format_date(str(entry.get("completed_at", "")))
 	var is_self := not local_pid.is_empty() and str(entry.get("player_id", "")) == local_pid
@@ -140,35 +179,94 @@ func _add_ranking_row(entry: Dictionary, local_pid: String) -> void:
 
 	panel.add_theme_stylebox_override("panel", style)
 
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 6)
-	panel.add_child(hbox)
+	var s1_txt := GameProgress.format_time_short_ms(s1_ms)
+	var s2_txt := GameProgress.format_time_short_ms(s2_ms)
+	var s3_txt := GameProgress.format_time_short_ms(s3_ms)
+	var total_txt := GameProgress.format_time_short_ms(time_ms)
+	var display_nick := ("%s *" % nick) if is_self else nick
 
-	var pos_lbl := Label.new()
-	pos_lbl.custom_minimum_size = Vector2(46, 0)
-	pos_lbl.text = "#%d" % rank_num
-	pos_lbl.add_theme_color_override("font_color", text_col)
-	hbox.add_child(pos_lbl)
+	if compact_mode:
+		# Apresentacao adaptavel em 2 linhas para telas estreitas/retrato
+		var vbox := VBoxContainer.new()
+		vbox.add_theme_constant_override("separation", 2)
+		panel.add_child(vbox)
 
-	var name_lbl := Label.new()
-	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_lbl.text = ("%s (VOCÊ)" % nick) if is_self else nick
-	name_lbl.add_theme_color_override("font_color", SELF_COLOR if is_self else text_col)
-	hbox.add_child(name_lbl)
+		var top_row := HBoxContainer.new()
+		top_row.add_theme_constant_override("separation", 6)
+		vbox.add_child(top_row)
 
-	var time_lbl := Label.new()
-	time_lbl.custom_minimum_size = Vector2(88, 0)
-	time_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	time_lbl.text = GameProgress.format_time_ms(time_ms)
-	time_lbl.add_theme_color_override("font_color", text_col)
-	hbox.add_child(time_lbl)
+		var pos_lbl := Label.new()
+		pos_lbl.text = "#%d" % rank_num
+		pos_lbl.add_theme_color_override("font_color", text_col)
+		top_row.add_child(pos_lbl)
 
-	var date_lbl := Label.new()
-	date_lbl.custom_minimum_size = Vector2(78, 0)
-	date_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	date_lbl.text = date_str
-	date_lbl.add_theme_color_override("font_color", MUTED_COLOR)
-	hbox.add_child(date_lbl)
+		var name_lbl := Label.new()
+		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_lbl.text = display_nick
+		name_lbl.add_theme_color_override("font_color", SELF_COLOR if is_self else text_col)
+		top_row.add_child(name_lbl)
+
+		var tot_lbl := Label.new()
+		tot_lbl.text = "TOT %s" % total_txt
+		tot_lbl.add_theme_color_override("font_color", GOLD_COLOR if rank_num == 1 else text_col)
+		top_row.add_child(tot_lbl)
+
+		var sub_lbl := Label.new()
+		sub_lbl.text = "F1: %s  |  F2: %s  |  F3: %s  |  %s" % [s1_txt, s2_txt, s3_txt, date_str]
+		sub_lbl.add_theme_color_override("font_color", MUTED_COLOR)
+		vbox.add_child(sub_lbl)
+	else:
+		var hbox := HBoxContainer.new()
+		hbox.add_theme_constant_override("separation", 5)
+		panel.add_child(hbox)
+
+		var pos_lbl := Label.new()
+		pos_lbl.custom_minimum_size = Vector2(32, 0)
+		pos_lbl.text = "#%d" % rank_num
+		pos_lbl.add_theme_color_override("font_color", text_col)
+		hbox.add_child(pos_lbl)
+
+		var name_lbl := Label.new()
+		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_lbl.text = display_nick
+		name_lbl.clip_text = true
+		name_lbl.add_theme_color_override("font_color", SELF_COLOR if is_self else text_col)
+		hbox.add_child(name_lbl)
+
+		var s1_lbl := Label.new()
+		s1_lbl.custom_minimum_size = Vector2(54, 0)
+		s1_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		s1_lbl.text = s1_txt
+		s1_lbl.add_theme_color_override("font_color", STAGE1_COLOR if s1_ms >= 0 else MUTED_COLOR)
+		hbox.add_child(s1_lbl)
+
+		var s2_lbl := Label.new()
+		s2_lbl.custom_minimum_size = Vector2(54, 0)
+		s2_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		s2_lbl.text = s2_txt
+		s2_lbl.add_theme_color_override("font_color", STAGE2_COLOR if s2_ms >= 0 else MUTED_COLOR)
+		hbox.add_child(s2_lbl)
+
+		var s3_lbl := Label.new()
+		s3_lbl.custom_minimum_size = Vector2(54, 0)
+		s3_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		s3_lbl.text = s3_txt
+		s3_lbl.add_theme_color_override("font_color", STAGE3_COLOR if s3_ms >= 0 else MUTED_COLOR)
+		hbox.add_child(s3_lbl)
+
+		var time_lbl := Label.new()
+		time_lbl.custom_minimum_size = Vector2(64, 0)
+		time_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		time_lbl.text = total_txt
+		time_lbl.add_theme_color_override("font_color", GOLD_COLOR if rank_num == 1 else text_col)
+		hbox.add_child(time_lbl)
+
+		var date_lbl := Label.new()
+		date_lbl.custom_minimum_size = Vector2(58, 0)
+		date_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		date_lbl.text = date_str
+		date_lbl.add_theme_color_override("font_color", MUTED_COLOR)
+		hbox.add_child(date_lbl)
 
 	rows_container.add_child(panel)
 

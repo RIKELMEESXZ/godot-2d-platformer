@@ -69,9 +69,14 @@ var completed_stages: Array[String] = []
 var collected_crystals: Array[String] = []
 var has_saved_progress: bool = false
 
-# Cronometro geral de speedrun (referencia temporal monotonica em milissegundos)
+# Cronometro geral e por fase de speedrun (referencia temporal monotonica em milissegundos)
 var current_run_id: String = ""
 var journey_elapsed_ms: int = 0
+var stage_times_ms: Dictionary = {
+	"stage_1": 0,
+	"stage_2": 0,
+	"stage_3": 0,
+}
 var last_completed_run: Dictionary = {}
 
 # Perfil persistente do jogador (sobrevive a Game Over e Nova Jornada)
@@ -86,6 +91,7 @@ var _timer_running: bool = false
 var _timer_anchor_msec: int = 0
 var _timer_finished: bool = false
 var _timer_paused_by_tree: bool = false
+var _active_stage_timer_id: String = DEFAULT_STAGE_ID
 var _pending_stage_entry_id: String = ""
 var _restored_stage_ids: Array[String] = []
 
@@ -167,11 +173,24 @@ static func format_time_ms(total_ms: int) -> String:
 	return "%02d:%02d.%03d" % [mins, secs, ms]
 
 
-func get_journey_time_ms() -> int:
-	if _timer_running and not _timer_finished:
+static func format_time_short_ms(total_ms: int) -> String:
+	if total_ms < 0:
+		return "--:--"
+	var mins := total_ms / 60000
+	var secs := (total_ms % 60000) / 1000
+	return "%02d:%02d" % [mins, secs]
+
+
+func get_stage_time_ms(stage_id: String) -> int:
+	var base := maxi(0, int(stage_times_ms.get(stage_id, 0)))
+	if _timer_running and not _timer_finished and _active_stage_timer_id == stage_id:
 		var now := Time.get_ticks_msec()
-		return journey_elapsed_ms + maxi(0, now - _timer_anchor_msec)
-	return journey_elapsed_ms
+		return base + maxi(0, now - _timer_anchor_msec)
+	return base
+
+
+func get_journey_time_ms() -> int:
+	return get_stage_time_ms("stage_1") + get_stage_time_ms("stage_2") + get_stage_time_ms("stage_3")
 
 
 func is_journey_timer_running() -> bool:
@@ -181,6 +200,8 @@ func is_journey_timer_running() -> bool:
 func resume_journey_timer() -> void:
 	if _timer_finished or lives <= 0:
 		return
+	if _active_stage_timer_id.is_empty() or not STAGES.has(_active_stage_timer_id):
+		_active_stage_timer_id = current_stage_id if STAGES.has(current_stage_id) else DEFAULT_STAGE_ID
 	if not _timer_running:
 		_timer_anchor_msec = Time.get_ticks_msec()
 		_timer_running = true
@@ -189,21 +210,27 @@ func resume_journey_timer() -> void:
 func begin_stage_timer(stage_id: String) -> void:
 	if not STAGES.has(stage_id) or _timer_finished or lives <= 0:
 		return
+	if _timer_running:
+		_commit_timer_snapshot()
+	_active_stage_timer_id = stage_id
 	resume_journey_timer()
 
 
 func pause_journey_timer() -> void:
 	if _timer_running:
-		var now := Time.get_ticks_msec()
-		journey_elapsed_ms += maxi(0, now - _timer_anchor_msec)
+		_commit_timer_snapshot()
 		_timer_running = false
 
 
 func _commit_timer_snapshot() -> void:
 	if _timer_running:
 		var now := Time.get_ticks_msec()
-		journey_elapsed_ms += maxi(0, now - _timer_anchor_msec)
+		var delta_ms := maxi(0, now - _timer_anchor_msec)
 		_timer_anchor_msec = now
+		var sid := _active_stage_timer_id if STAGES.has(_active_stage_timer_id) else current_stage_id
+		if STAGES.has(sid):
+			stage_times_ms[sid] = maxi(0, int(stage_times_ms.get(sid, 0))) + delta_ms
+		journey_elapsed_ms = maxi(0, int(stage_times_ms.get("stage_1", 0))) + maxi(0, int(stage_times_ms.get("stage_2", 0))) + maxi(0, int(stage_times_ms.get("stage_3", 0)))
 
 
 func _finish_journey_timer() -> int:
@@ -269,6 +296,12 @@ func reset_in_memory() -> void:
 	collected_crystals = []
 	current_run_id = generate_uuid_v4()
 	journey_elapsed_ms = 0
+	stage_times_ms = {
+		"stage_1": 0,
+		"stage_2": 0,
+		"stage_3": 0,
+	}
+	_active_stage_timer_id = DEFAULT_STAGE_ID
 	last_completed_run = {}
 	_death_locked = false
 	_timer_running = false
@@ -294,6 +327,7 @@ func continue_journey() -> String:
 		return start_new_journey()
 	if current_run_id.is_empty():
 		current_run_id = generate_uuid_v4()
+	_active_stage_timer_id = current_stage_id
 	_timer_finished = is_journey_completed()
 	if not _timer_finished:
 		resume_journey_timer()
@@ -463,6 +497,11 @@ func complete_stage(stage_id: String) -> String:
 	elif is_journey_completed():
 		# Jornada completa (Fase 3 concluida): finalizar cronometro e preparar registro no ranking
 		var final_ms := _finish_journey_timer()
+		var s1_ms := maxi(0, int(stage_times_ms.get("stage_1", 0)))
+		var s2_ms := maxi(0, int(stage_times_ms.get("stage_2", 0)))
+		var s3_ms := maxi(0, int(stage_times_ms.get("stage_3", 0)))
+		final_ms = s1_ms + s2_ms + s3_ms
+		journey_elapsed_ms = final_ms
 		if current_run_id.is_empty():
 			current_run_id = generate_uuid_v4()
 		if player_id.is_empty():
@@ -473,6 +512,9 @@ func complete_stage(stage_id: String) -> String:
 			"run_id": current_run_id,
 			"player_id": player_id,
 			"nickname": player_nickname,
+			"stage_1_time_ms": s1_ms,
+			"stage_2_time_ms": s2_ms,
+			"stage_3_time_ms": s3_ms,
 			"completion_time_ms": final_ms,
 			"completed_stages": completed_stages.duplicate(),
 			"collected_crystals": collected_crystals.size(),
@@ -603,6 +645,11 @@ func build_save_data() -> Dictionary:
 		"collected_crystals": collected_crystals.duplicate(),
 		"lives": clampi(lives, 0, MAX_LIVES),
 		"journey_elapsed_ms": maxi(0, journey_elapsed_ms),
+		"stage_times_ms": {
+			"stage_1": maxi(0, int(stage_times_ms.get("stage_1", 0))),
+			"stage_2": maxi(0, int(stage_times_ms.get("stage_2", 0))),
+			"stage_3": maxi(0, int(stage_times_ms.get("stage_3", 0))),
+		},
 	}
 
 
@@ -648,7 +695,24 @@ func load_progress(custom_path: String = SAVE_PATH) -> bool:
 	var rp: Dictionary = dict["respawn_position"]
 	respawn_position = Vector2(float(rp["x"]), float(rp["y"]))
 	lives = clampi(int(dict["lives"]), 1, MAX_LIVES)
-	journey_elapsed_ms = maxi(0, int(dict.get("journey_elapsed_ms", 0)))
+	var raw_st = dict.get("stage_times_ms", null)
+	if typeof(raw_st) == TYPE_DICTIONARY:
+		stage_times_ms = {
+			"stage_1": maxi(0, int(raw_st.get("stage_1", 0))),
+			"stage_2": maxi(0, int(raw_st.get("stage_2", 0))),
+			"stage_3": maxi(0, int(raw_st.get("stage_3", 0))),
+		}
+		journey_elapsed_ms = int(stage_times_ms["stage_1"]) + int(stage_times_ms["stage_2"]) + int(stage_times_ms["stage_3"])
+	else:
+		journey_elapsed_ms = maxi(0, int(dict.get("journey_elapsed_ms", 0)))
+		stage_times_ms = {
+			"stage_1": 0,
+			"stage_2": 0,
+			"stage_3": 0,
+		}
+		if STAGES.has(current_stage_id):
+			stage_times_ms[current_stage_id] = journey_elapsed_ms
+	_active_stage_timer_id = current_stage_id
 	current_run_id = str(dict.get("run_id", "")).strip_edges()
 	if current_run_id.length() < 8:
 		current_run_id = generate_uuid_v4()
