@@ -16,6 +16,7 @@ extends Control
 
 var _active_run: Dictionary = {}
 var _is_submitting: bool = false
+var _web_modal_open: bool = false
 
 
 func _ready() -> void:
@@ -64,25 +65,102 @@ func _ready() -> void:
 
 		if nick_input:
 			nick_input.text = pm.player_nickname
+			if _is_web_touch():
+				nick_input.placeholder_text = "TOQUE PARA DIGITAR"
+			if not nick_input.gui_input.is_connected(_on_nick_input_gui_input):
+				nick_input.gui_input.connect(_on_nick_input_gui_input)
 			_update_nickname_preview(nick_input.text)
 
 		var already_sent := _active_run.is_empty() or bool(_active_run.get("submitted", false))
 		if submit_btn:
 			submit_btn.visible = not already_sent
+		if nick_input:
+			nick_input.editable = not already_sent
 		if already_sent and feedback_label:
 			feedback_label.text = "RESULTADO JÁ REGISTRADO NO RANKING GLOBAL."
 			feedback_label.add_theme_color_override("font_color", Color("#3ddc84"))
 
-	if nick_input and nick_input.visible and submit_btn and submit_btn.visible:
+	if nick_input and nick_input.visible and submit_btn and submit_btn.visible and not _is_web_touch():
 		nick_input.grab_focus()
 	elif ranking_btn:
 		ranking_btn.grab_focus()
 
 
 func _exit_tree() -> void:
+	if _web_modal_open and OS.has_feature("web"):
+		JavaScriptBridge.eval("if (window.__acNickBridge) window.__acNickBridge.close();")
+		_web_modal_open = false
 	var rc := OnlineRanking.current
 	if rc and rc.run_submitted.is_connected(_on_run_submitted):
 		rc.run_submitted.disconnect(_on_run_submitted)
+
+
+func _process(_delta: float) -> void:
+	if not _web_modal_open or not OS.has_feature("web"):
+		return
+	var raw_res = JavaScriptBridge.eval("window.__acNickBridge ? window.__acNickBridge.pollResult() : ''")
+	if raw_res == null:
+		return
+	var txt := str(raw_res)
+	if txt.is_empty():
+		return
+	var json := JSON.new()
+	if json.parse(txt) != OK or typeof(json.data) != TYPE_DICTIONARY:
+		return
+	var data: Dictionary = json.data
+	var status := str(data.get("status", "idle"))
+	if status == "confirmed":
+		_web_modal_open = false
+		var typed := str(data.get("value", ""))
+		_apply_nickname_from_external(typed, true)
+	elif status == "cancelled":
+		_web_modal_open = false
+		if nick_input:
+			nick_input.release_focus()
+
+
+func _is_web_touch() -> bool:
+	if not OS.has_feature("web"):
+		return false
+	if DisplayServer.is_touchscreen_available():
+		return true
+	var res = JavaScriptBridge.eval("Boolean(window.__acTouchState && window.__acTouchState.check())")
+	return bool(res)
+
+
+func _open_web_nickname_modal() -> void:
+	if not OS.has_feature("web") or _is_submitting or _active_run.is_empty() or bool(_active_run.get("submitted", false)):
+		return
+	var cur := nick_input.text if nick_input else ""
+	var safe_cur := JSON.stringify(cur)
+	var opened = JavaScriptBridge.eval("Boolean(window.__acNickBridge && window.__acNickBridge.open(%s))" % safe_cur)
+	if bool(opened):
+		_web_modal_open = true
+
+
+func _apply_nickname_from_external(raw_text: String, auto_submit: bool = false) -> void:
+	if nick_input:
+		nick_input.text = raw_text
+	_update_nickname_preview(raw_text)
+	if auto_submit:
+		var check := OnlineRanking.validate_nickname(raw_text)
+		if check["valid"]:
+			_on_submit_btn_pressed()
+
+
+func _on_nick_input_gui_input(event: InputEvent) -> void:
+	if not _is_web_touch():
+		return
+	if _is_submitting or _active_run.is_empty() or bool(_active_run.get("submitted", false)):
+		return
+	var is_tap := false
+	if event is InputEventScreenTouch and event.pressed:
+		is_tap = true
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		is_tap = true
+	if is_tap:
+		get_viewport().set_input_as_handled()
+		_open_web_nickname_modal()
 
 
 func _on_nick_input_text_changed(new_text: String) -> void:
@@ -113,6 +191,8 @@ func _on_submit_btn_pressed() -> void:
 	var check := OnlineRanking.validate_nickname(raw)
 	if not check["valid"]:
 		_set_feedback(check["error"], Color("#fb7185"))
+		if _is_web_touch():
+			_open_web_nickname_modal()
 		return
 
 	var pm := GameProgress.ensure(get_tree())

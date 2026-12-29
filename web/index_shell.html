@@ -182,6 +182,94 @@ html, body {
 	color: var(--text-muted);
 	letter-spacing: 0.04em;
 }
+
+#ac-nick-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 60;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background: rgba(5, 9, 18, 0.82);
+	touch-action: manipulation;
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+#ac-nick-modal.open {
+	display: flex;
+}
+
+.ac-nick-card {
+	width: min(400px, 94vw);
+	padding: 18px 20px;
+	border: 2px solid var(--accent-green);
+	background: rgba(9, 17, 33, 0.97);
+	box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72);
+	text-align: center;
+}
+
+.ac-nick-title {
+	margin: 0 0 6px 0;
+	font-size: 16px;
+	letter-spacing: 0.08em;
+	color: var(--accent-green);
+}
+
+.ac-nick-sub {
+	margin: 0 0 12px 0;
+	font-size: 12px;
+	color: var(--accent-cyan);
+}
+
+#ac-nick-field {
+	width: 100%;
+	padding: 12px 14px;
+	border: 2px solid var(--border-blue);
+	background: #060b16;
+	color: #f8fafc;
+	font: 600 18px/1.2 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	outline: none;
+	touch-action: manipulation;
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+#ac-nick-field:focus {
+	border-color: var(--accent-green);
+}
+
+#ac-nick-error {
+	min-height: 18px;
+	margin: 8px 0 12px 0;
+	font-size: 12px;
+	color: #fb7185;
+}
+
+.ac-nick-actions {
+	display: flex;
+	gap: 10px;
+	justify-content: center;
+}
+
+.ac-nick-btn {
+	flex: 1;
+	padding: 11px 12px;
+	border: 2px solid var(--border-blue);
+	background: #0e1d3a;
+	color: var(--text-main);
+	font: 700 13px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	letter-spacing: 0.05em;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.ac-nick-btn.primary {
+	border-color: var(--accent-green);
+	background: #0d2b22;
+	color: var(--accent-green);
+}
 	</style>
 	$GODOT_HEAD_INCLUDE
 </head>
@@ -193,6 +281,19 @@ html, body {
 	</div>
 
 	<button id="fullscreen-btn" type="button" title="Alternar tela cheia" hidden>TELA CHEIA</button>
+
+	<div id="ac-nick-modal" role="dialog" aria-modal="true" aria-labelledby="ac-nick-title">
+		<form id="ac-nick-form" class="ac-nick-card" autocomplete="off">
+			<h2 id="ac-nick-title" class="ac-nick-title">NOME PARA O RANKING</h2>
+			<p class="ac-nick-sub">3 a 16 caracteres (letras, acentos, números e espaços)</p>
+			<input id="ac-nick-field" type="text" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Digite seu nome..." />
+			<div id="ac-nick-error"></div>
+			<div class="ac-nick-actions">
+				<button id="ac-nick-cancel" type="button" class="ac-nick-btn">CANCELAR</button>
+				<button id="ac-nick-confirm" type="submit" class="ac-nick-btn primary">CONFIRMAR</button>
+			</div>
+		</form>
+	</div>
 
 	<noscript>
 		<div style="padding:24px;text-align:center;color:#ffe4e6;">
@@ -277,6 +378,117 @@ window.addEventListener('pointerdown', function (ev) {
 		window.__acTouchState.reason = 'pointerdown-' + ev.pointerType;
 	}
 }, { passive: true, capture: true });
+
+// Ponte nativa HTML para insercao de apelido confiavel no teclado virtual Android/iOS
+window.__acNickBridge = (function () {
+	var state = { status: 'idle', value: '' };
+	var modal = null;
+	var form = null;
+	var field = null;
+	var errBox = null;
+	var cancelBtn = null;
+	var initialized = false;
+
+	function sanitize(raw) {
+		return String(raw || '').trim().replace(/\s+/g, ' ');
+	}
+
+	function validate(raw) {
+		var clean = sanitize(raw);
+		if (!clean) return { valid: false, value: '', error: 'Digite um nome (3 a 16 caracteres).' };
+		if (clean.length < 3) return { valid: false, value: clean, error: 'Nome muito curto (mínimo 3 caracteres).' };
+		if (clean.length > 16) return { valid: false, value: clean.slice(0, 16), error: 'Nome muito longo (máximo 16 caracteres).' };
+		if (!/^[A-Za-z0-9_ \-ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç]+$/.test(clean)) {
+			return { valid: false, value: clean, error: 'Use apenas letras, acentos, números, espaços, _ ou -.' };
+		}
+		if (!/[A-Za-z0-9ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç]/.test(clean)) {
+			return { valid: false, value: clean, error: 'O nome precisa conter ao menos uma letra ou número.' };
+		}
+		return { valid: true, value: clean, error: '' };
+	}
+
+	function init() {
+		if (initialized) return;
+		modal = document.getElementById('ac-nick-modal');
+		form = document.getElementById('ac-nick-form');
+		field = document.getElementById('ac-nick-field');
+		errBox = document.getElementById('ac-nick-error');
+		cancelBtn = document.getElementById('ac-nick-cancel');
+		if (!modal || !form || !field) return;
+		initialized = true;
+
+		field.addEventListener('input', function () {
+			var res = validate(field.value);
+			if (errBox) errBox.textContent = res.valid ? '' : res.error;
+		});
+
+		form.addEventListener('submit', function (ev) {
+			ev.preventDefault();
+			var res = validate(field.value);
+			if (!res.valid) {
+				if (errBox) errBox.textContent = res.error;
+				field.focus();
+				return;
+			}
+			state.value = res.value;
+			state.status = 'confirmed';
+			closeModal(false);
+		});
+
+		if (cancelBtn) {
+			cancelBtn.addEventListener('click', function () {
+				state.status = 'cancelled';
+				closeModal(false);
+			});
+		}
+	}
+
+	function closeModal(resetState) {
+		init();
+		if (modal) modal.classList.remove('open');
+		if (field) field.blur();
+		if (resetState) {
+			state.status = 'idle';
+		}
+		var cv = document.getElementById('canvas');
+		if (cv) {
+			setTimeout(function () { cv.focus(); }, 30);
+		}
+	}
+
+	return {
+		open: function (initialVal) {
+			init();
+			if (!modal || !field) return false;
+			state.status = 'open';
+			state.value = String(initialVal || '');
+			field.value = state.value;
+			if (errBox) errBox.textContent = '';
+			modal.classList.add('open');
+			try {
+				field.focus({ preventScroll: true });
+				field.setSelectionRange(field.value.length, field.value.length);
+			} catch (e) {
+				try { field.focus(); } catch (_e2) {}
+			}
+			return true;
+		},
+		close: function () {
+			closeModal(true);
+		},
+		isOpen: function () {
+			init();
+			return Boolean(modal && modal.classList.contains('open'));
+		},
+		pollResult: function () {
+			var out = JSON.stringify(state);
+			if (state.status === 'confirmed' || state.status === 'cancelled') {
+				state.status = 'idle';
+			}
+			return out;
+		}
+	};
+})();
 	</script>
 	<script src="$GODOT_URL"></script>
 	<script>
@@ -363,6 +575,9 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 
 	canvas.addEventListener('pointerdown', () => {
+		if (window.__acNickBridge && window.__acNickBridge.isOpen()) {
+			return;
+		}
 		canvas.focus();
 	});
 
@@ -375,6 +590,10 @@ const engine = new Engine(GODOT_CONFIG);
 	}, { passive: false });
 
 	window.addEventListener('keydown', (ev) => {
+		const activeTag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
+		if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || (document.activeElement && document.activeElement.isContentEditable)) {
+			return;
+		}
 		if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(ev.code)) {
 			ev.preventDefault();
 		}

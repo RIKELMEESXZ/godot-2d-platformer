@@ -83,20 +83,29 @@ func is_configured() -> bool:
 
 
 static func validate_nickname(raw: String) -> Dictionary:
-	var sanitized := raw.strip_edges()
-	if sanitized.is_empty():
-		return {"valid": false, "sanitized": "", "error": "DIGITE UM APELIDO (3 A 16 CARACTERES)."}
-	if sanitized.length() < NICKNAME_MIN_LEN:
-		return {"valid": false, "sanitized": sanitized, "error": "APELIDO MUITO CURTO (MÍNIMO 3 CARACTERES)."}
-	if sanitized.length() > NICKNAME_MAX_LEN:
-		return {"valid": false, "sanitized": sanitized.substr(0, NICKNAME_MAX_LEN), "error": "APELIDO MUITO LONGO (MÁXIMO 16 CARACTERES)."}
+	var collapsed := raw.strip_edges()
+	var space_rx := RegEx.new()
+	space_rx.compile("\\s+")
+	collapsed = space_rx.sub(collapsed, " ", true)
 
-	var rx := RegEx.new()
-	rx.compile("^[A-Za-z0-9_]+$")
-	if rx.search(sanitized) == null:
-		return {"valid": false, "sanitized": sanitized, "error": "USE APENAS LETRAS, NÚMEROS E SUBLINHADO (_)."}
+	if collapsed.is_empty():
+		return {"valid": false, "sanitized": "", "error": "DIGITE UM NOME (3 A 16 CARACTERES)."}
+	if collapsed.length() < NICKNAME_MIN_LEN:
+		return {"valid": false, "sanitized": collapsed, "error": "NOME MUITO CURTO (MÍNIMO 3 CARACTERES)."}
+	if collapsed.length() > NICKNAME_MAX_LEN:
+		return {"valid": false, "sanitized": collapsed.substr(0, NICKNAME_MAX_LEN), "error": "NOME MUITO LONGO (MÁXIMO 16 CARACTERES)."}
 
-	return {"valid": true, "sanitized": sanitized, "error": ""}
+	var allowed_rx := RegEx.new()
+	allowed_rx.compile("^[A-Za-z0-9_ \\-ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç]+$")
+	if allowed_rx.search(collapsed) == null:
+		return {"valid": false, "sanitized": collapsed, "error": "USE LETRAS, ACENTOS, NÚMEROS, ESPAÇO, _ OU -."}
+
+	var alnum_rx := RegEx.new()
+	alnum_rx.compile("[A-Za-z0-9ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç]")
+	if alnum_rx.search(collapsed) == null:
+		return {"valid": false, "sanitized": collapsed, "error": "O NOME PRECISA TER AO MENOS UMA LETRA OU NÚMERO."}
+
+	return {"valid": true, "sanitized": collapsed, "error": ""}
 
 
 static func validate_run_payload(run_data: Dictionary) -> Dictionary:

@@ -257,7 +257,7 @@ theme_override_constants/separation = 3
 [node name="NickPrompt" type="Label" parent="UI/Center/Panel/Content/NickSection"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
-text = "DIGITE SEU NOME PARA O RANKING (3-16: A-Z, 0-9, _)"
+text = "DIGITE SEU NOME PARA O RANKING (3-16 CARACTERES)"
 horizontal_alignment = 1
 
 [node name="NickRow" type="HBoxContainer" parent="UI/Center/Panel/Content/NickSection"]
@@ -271,8 +271,9 @@ theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
 theme_override_colors/font_placeholder_color = Color(0.5, 0.6, 0.72, 0.85)
 theme_override_styles/normal = SubResource("StyleBoxFlat_input_normal")
 theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
-placeholder_text = "SEU_APELIDO"
+placeholder_text = "SEU NOME"
 max_length = 16
+virtual_keyboard_enabled = true
 
 [node name="SubmitBtn" type="Button" parent="UI/Center/Panel/Content/NickSection/NickRow"]
 custom_minimum_size = Vector2(130, 0)
