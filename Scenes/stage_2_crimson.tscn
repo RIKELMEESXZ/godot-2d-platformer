@@ -126,13 +126,13 @@ scale = Vector2(2, 2)
 [node name="CharacterBody2D_bullet_enemy" parent="." unique_id=1202295211 instance=ExtResource("10_xjg26")]
 position = Vector2(1504, 194)
 scale = Vector2(2, 2)
-shoot_cooldown = 2.0
+shoot_cooldown = 3.0
 strict_fire_interval = true
 
 [node name="CharacterBody2D_bullet_enemy2" parent="." unique_id=1308393672 instance=ExtResource("10_xjg26")]
 position = Vector2(2064, 194)
 scale = Vector2(2, 2)
-shoot_cooldown = 2.0
+shoot_cooldown = 3.0
 strict_fire_interval = true
 
 [node name="FlyingEnemy1" parent="." instance=ExtResource("22_fe")]

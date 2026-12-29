@@ -9,8 +9,8 @@ const HEALTH_BAR_SCENE: PackedScene = preload("res://Scenes/enemy_health_bar.tsc
 
 @export var target: CharacterBody2D
 @export var max_health: int = 2
-@export var shoot_cooldown: float = 1.2
-@export var strict_fire_interval: bool = false
+@export var shoot_cooldown: float = 3.0
+@export var strict_fire_interval: bool = true
 
 var health: int:
 	get:
