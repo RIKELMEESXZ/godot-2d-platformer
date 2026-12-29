@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" path="res://Scenes/checkpoint.tscn" id="18_2ays8"]
 [ext_resource type="Script" path="res://Scripts/finish_area.gd" id="19_f01k0"]
 [ext_resource type="PackedScene" uid="uid://c7t0uchctrls8" path="res://Scenes/touch_controls.tscn" id="20_touch"]
+[ext_resource type="PackedScene" path="res://Scenes/ground_patroller.tscn" id="21_gp"]
+[ext_resource type="PackedScene" path="res://Scenes/flying_enemy.tscn" id="22_fe"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlqxo"]
 size = Vector2(28, 11)
@@ -131,6 +133,28 @@ position = Vector2(2064, 194)
 scale = Vector2(2, 2)
 shoot_cooldown = 2.0
 strict_fire_interval = true
+
+[node name="FlyingEnemy1" parent="." instance=ExtResource("22_fe")]
+position = Vector2(992, 184)
+scale = Vector2(2, 2)
+patrol_radius_x = 64.0
+detect_radius = 120.0
+max_chase_distance = 148.0
+
+[node name="FlyingEnemy2" parent="." instance=ExtResource("22_fe")]
+position = Vector2(1840, 176)
+scale = Vector2(2, 2)
+patrol_radius_x = 56.0
+detect_radius = 124.0
+max_chase_distance = 152.0
+start_dir = -1
+
+[node name="GroundPatroller1" parent="." instance=ExtResource("21_gp")]
+position = Vector2(2320, 304)
+scale = Vector2(2, 2)
+patrol_speed = 46.0
+alert_speed = 68.0
+dir = -1
 
 [node name="BG" type="ParallaxBackground" parent="." unique_id=2039521135]
 

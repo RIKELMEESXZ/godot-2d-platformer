@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=4 uid="uid://bdv4lpvdggv3r"]
+[gd_scene load_steps=32 format=4 uid="uid://bdv4lpvdggv3r"]
 
 [ext_resource type="PackedScene" uid="uid://b7l4h8suro47" path="res://Scenes/character_body_2d.tscn" id="2_rgh2o"]
 [ext_resource type="PackedScene" uid="uid://csxsf5msxgv25" path="res://Scenes/spike.tscn" id="3_bmxlf"]
@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" uid="uid://c5c4p7k9b2ecn" path="res://Scenes/checkpoint.tscn" id="19_cp"]
 [ext_resource type="PackedScene" uid="uid://b4p0rtal7c4vn" path="res://Scenes/stage_portal.tscn" id="20_portal"]
 [ext_resource type="PackedScene" uid="uid://c7t0uchctrls8" path="res://Scenes/touch_controls.tscn" id="21_touch"]
+[ext_resource type="PackedScene" path="res://Scenes/ground_patroller.tscn" id="22_gp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pbw6q"]
 size = Vector2(128, 27)
@@ -194,6 +195,15 @@ scale = Vector2(2, 2)
 [node name="CharacterBody2D_bullet_enemy2" parent="." instance=ExtResource("12_grg3l")]
 position = Vector2(3285, 794)
 scale = Vector2(2, 2)
+
+[node name="GroundPatroller1" parent="." instance=ExtResource("22_gp")]
+position = Vector2(360, 224)
+scale = Vector2(2, 2)
+
+[node name="GroundPatroller2" parent="." instance=ExtResource("22_gp")]
+position = Vector2(3420, 944)
+scale = Vector2(2, 2)
+dir = -1
 
 [node name="ConveyorArea2D_-1" parent="." instance=ExtResource("11_4kpch")]
 position = Vector2(3100, 807)
