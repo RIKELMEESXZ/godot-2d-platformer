@@ -59,18 +59,25 @@ Região mais profunda e desafiadora da expedição, com estética mineral violet
 ## Principais Funcionalidades
 
 ### Personagem Principal (`Scenes/character_body_2d.tscn`)
-- Adaptação própria em pixel art do **mascote verde do Android** com animações (`idle`, `walk`, `jump`, `fall`, além de `hurt` e `death` preparadas).
-- Movimentação responsiva com aceleração, fricção, **Coyote Time**, **Jump Buffer** e **altura variável de pulo**.
-- **Ataque direcional** acionado pela ação `attack` (tecla `X` ou botão virtual `⚔`), com recarga de `0,26s` e proteção contra dano duplicado no mesmo golpe.
+- Adaptação própria em pixel art do **mascote verde do Android** com animações (`idle`, `walk`, `jump`, `fall`, `attack`, além de `hurt` e `death` preparadas).
+- Movimentação responsiva com aceleração, fricção, **Coyote Time**, **Jump Buffer** e **altura variável de pulo**, agora com efeito sonoro de salto e leve tremor de câmera em impactos.
+- **Sistema de Combate Corpo a Corpo (`Scripts/character_body_2d.gd` e `Scripts/combat_vfx.gd`):** golpe direcional acionado por `X` ou pelo botão virtual `⚔` (no chão ou durante o salto), com recarga de `0,30s`, proteção contra dano duplicado no mesmo ataque, faíscas de impacto e efeitos sonoros retrô.
 - Breve **invulnerabilidade visual pós-respawn** ao retornar a um checkpoint.
 
-### Inimigos e Obstáculos
-- **Inimigo Patrulheiro (`Scenes/character_body_2d_enemy.tscn`):** patrulha plataformas detectando bordas e paredes via `RayCast2D`; pode ser derrotado pelo ataque do jogador.
-- **Inimigo Atirador (`Scenes/character_body_2d_bullet_enemy.tscn` e `Scenes/bullet.tscn`):** detecta o jogador, vira em sua direção, dispara projéteis periodicamente e pode ser derrotado pelo ataque.
+### Inimigos, Sistema de Vida e Obstáculos
+- **Sistema Unificado de Vida e Barra Visual (`Scripts/enemy_health.gd` e `Scenes/enemy_health_bar.tscn`):** todos os inimigos possuem vida configurável (`2` pontos de vida), barra visual compacta acima do sprite exibida ao receber dano, animações de impacto/derrota e partículas ao serem derrotados.
+- **Patrulheiro Terrestre (`Scenes/ground_patroller.tscn`):** patrulha plataformas detectando bordas e obstáculos, com detecção de proximidade do jogador.
+- **Inimigo Voador (`Scenes/flying_enemy.tscn`):** movimentação aérea suave em patrulha com aproximação controlada quando o jogador entra no alcance.
+- **Inimigo Patrulheiro Clássico (`Scenes/character_body_2d_enemy.tscn`):** patrulha plataformas detectando bordas e paredes via `RayCast2D`.
+- **Inimigo Atirador (`Scenes/character_body_2d_bullet_enemy.tscn` e `Scenes/bullet.tscn`):** detecta o jogador e dispara projéteis com controle centralizado de cadência (intervalo mínimo de `2,0s` na Fase 2).
 - **Espinhos (`Scenes/spike.tscn`):** consomem uma vida ao contato.
 - **Jump Pads (`Scenes/jump_pad.tscn`):** plataformas elásticas que impulsionam o personagem para cima.
 - **Esteiras Rolantes (`Scenes/conveyor_area_2d.tscn` e `Scenes/conveyor_area_2d__1.tscn`):** aplicam velocidade horizontal contínua.
 - **Correntes de Vento (`Scenes/wind.tscn` e `Scenes/wind_area_2d.tscn`):** geram empuxo vertical para atravessar trechos elevados.
+
+### Cristais Energéticos Colecionáveis (`Scenes/energy_crystal.tscn` e `Scripts/energy_crystal.gd`)
+- **24 Cristais Energéticos** em pixel art (8 por fase) distribuídos em rotas principais e trechos de desafio pelas três regiões subterrâneas, com animação de brilho, flutuação suave, iluminação discreta, partículas e som de coleta.
+- **Persistência Integrada:** cristais coletados são salvos automaticamente junto ao progresso (Desktop e Web), não reaparecem após respawn ou recarregamento e são exibidos ao vivo na HUD (`X/8` por fase) e no resumo da tela de conclusão da jornada (`CRISTAIS: X/24`).
 
 ### Sistema de Vidas, Checkpoints e Salvamento Automático (`Scripts/progress_manager.gd`)
 - **Três Vidas:** toda nova jornada começa com exatamente **3 vidas** exibidas em corações na HUD. Cada morte válida desconta exatamente 1 vida (com trava contra colisões simultâneas) e reposiciona o personagem no último checkpoint ativado.
@@ -91,9 +98,9 @@ Região mais profunda e desafiadora da expedição, com estética mineral violet
 | ![Tela de Pausa](docs/images/tela_pausa.png) | ![Controles touchscreen no celular](docs/images/controles_touchscreen_mobile.png) |
 
 - **Menu Principal (`Scenes/MainMenu.tscn`):** cenário subterrâneo com paralaxe, cristais e protagonista animado; exibe `CONTINUAR` + `NOVO JOGO` (com confirmação) quando há progresso salvo, além de `RANKING`, `OPÇÕES`, `CRÉDITOS` e `SAIR` *(oculto na Web)*.
-- **HUD Dinâmica (`Scenes/hud.tscn`):** independente da câmera (`CanvasLayer`), adapta sua paleta à região atual (`Caverna Azul`, `Gruta Carmesim` ou `Profundezas Subterrâneas`) exibindo vidas, nome da fase, inimigos derrotados e cronômetro.
+- **HUD Dinâmica (`Scenes/hud.tscn`):** independente da câmera (`CanvasLayer`), adapta sua paleta à região atual (`Caverna Azul`, `Gruta Carmesim` ou `Profundezas Subterrâneas`) exibindo vidas, nome da fase, cristais energéticos coletados (`X/8`), inimigos derrotados e cronômetro.
 - **Tela de Pausa (`Scenes/pause_menu.tscn`):** ativada por `Esc` ou pelo botão `||`, interrompe jogabilidade, dano e cronômetro mantendo a HUD visível, com `CONTINUAR`, `REINICIAR FASE` (preservando vidas e checkpoint atual) e `MENU PRINCIPAL`.
-- **Tela de Opções (`Scenes/options_menu.tscn`):** ajustes reais de modo de tela (Janela / Tela Cheia), tamanho de janela (`1x`, HD, Full HD), escala pixel art (Inteira / Proporcional) e V-Sync.
+- **Tela de Opções (`Scenes/options_menu.tscn`):** ajustes reais e persistentes de **Áudio (Efeitos)** (`ALTO`, `MÉDIO` e `MUDO`, salvos no Desktop e na Web), modo de tela (Janela / Tela Cheia), tamanho de janela (`1x`, HD, Full HD), escala pixel art (Inteira / Proporcional) e V-Sync.
 
 ### Sistema de Ranking (Speedrun)
 
