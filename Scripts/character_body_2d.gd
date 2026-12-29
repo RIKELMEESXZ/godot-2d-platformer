@@ -17,12 +17,14 @@ const COYOTE_TIME: float = 0.10
 const JUMP_BUFFER_TIME: float = 0.10
 const JUMP_CUT_MULTIPLIER: float = 0.60
 const INVULNERABILITY_DURATION: float = 0.80
+const ATTACK_COOLDOWN: float = 0.30
 
 var look_dir: Vector2 = Vector2.RIGHT
 
-var TotalAttackDuration: float = 0.26
+var TotalAttackDuration: float = 0.24
 var Attack_duration_timer: float = 0.0
-var attack_distance: float = 10.0
+var attack_distance: float = 12.0
+var attack_damage: int = 1
 var conveyor_velocity: float = 0.0
 var wind_velocity: Vector2 = Vector2.ZERO
 var is_player_var: bool = true
@@ -31,6 +33,9 @@ var hit_enemies: Array = []
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 var _invuln_timer: float = 0.0
+var _attack_cooldown_timer: float = 0.0
+var _attack_sequence_id: int = 0
+var _attack_hit_any: bool = false
 
 
 func _ready() -> void:
@@ -90,12 +95,16 @@ func _physics_process(delta: float) -> void:
 	velocity += wind_velocity * 60.0 * delta
 
 	move_and_slide()
-	_animation(x_input)
 	_attack_logic(delta)
+	_animation(x_input)
 
 
 func is_invulnerable() -> bool:
 	return _invuln_timer > 0.0
+
+
+func is_attacking() -> bool:
+	return Attack_duration_timer > 0.0
 
 
 func respawn_at(target_position: Vector2) -> void:
@@ -106,6 +115,10 @@ func respawn_at(target_position: Vector2) -> void:
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
 	_invuln_timer = INVULNERABILITY_DURATION
+	Attack_duration_timer = 0.0
+	_attack_cooldown_timer = 0.0
+	AttackSprite.modulate.a = 0.0
+	AttackArea2D.get_node("CollisionShape2D").disabled = true
 	if sprite_2d:
 		sprite_2d.modulate.a = 0.5
 
@@ -121,31 +134,51 @@ func _update_invulnerability(delta: float) -> void:
 
 
 func _attack_logic(delta: float) -> void:
+	if _attack_cooldown_timer > 0.0:
+		_attack_cooldown_timer = maxf(0.0, _attack_cooldown_timer - delta)
+
 	if Attack_duration_timer == 0.0:
-		if Input.is_action_just_pressed("attack"):
-			if look_dir.y != 0 and (look_dir.y < 0 or !is_on_floor()):
-				AttackParent.rotation_degrees = 90 if look_dir.y > 0 else -90
-			else:
-				AttackParent.rotation_degrees = 0 if look_dir.x > 0 else 180
-
-			hit_enemies.clear()
-			AttackArea2D.get_node("CollisionShape2D").disabled = false
-			Attack_duration_timer = TotalAttackDuration
-			AttackSprite.position.x = 0.0
-
-			var attack_pos_tween: Tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			attack_pos_tween.tween_property(AttackSprite, "position:x", attack_distance, TotalAttackDuration)
-			var attack_modulate_tween: Tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-			attack_modulate_tween.tween_property(AttackSprite, "modulate:a", 1.0, TotalAttackDuration * 0.1)
-			attack_modulate_tween.chain().tween_property(AttackSprite, "modulate:a", 0.0, TotalAttackDuration * 0.9)
+		if _attack_cooldown_timer <= 0.0 and Input.is_action_just_pressed("attack"):
+			_start_attack()
 	else:
-		Attack_duration_timer = max(0.0, Attack_duration_timer - delta)
+		Attack_duration_timer = maxf(0.0, Attack_duration_timer - delta)
 		if Attack_duration_timer == 0.0:
 			AttackArea2D.get_node("CollisionShape2D").disabled = true
+			if not _attack_hit_any:
+				var whiff_dir := 1.0 if look_dir.x >= 0.0 else -1.0
+				CombatVFX.spawn_miss_whiff(self, AttackSprite.global_position, whiff_dir)
+
+
+func _start_attack() -> void:
+	if look_dir.y != 0 and (look_dir.y < 0 or !is_on_floor()):
+		AttackParent.rotation_degrees = 90 if look_dir.y > 0 else -90
+	else:
+		AttackParent.rotation_degrees = 0 if look_dir.x > 0 else 180
+
+	_attack_sequence_id += 1
+	_attack_hit_any = false
+	hit_enemies.clear()
+	AttackArea2D.get_node("CollisionShape2D").disabled = false
+	Attack_duration_timer = TotalAttackDuration
+	_attack_cooldown_timer = ATTACK_COOLDOWN
+	AttackSprite.position.x = 0.0
+
+	CombatVFX.play_attack_sfx(self)
+
+	var attack_pos_tween: Tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	attack_pos_tween.tween_property(AttackSprite, "position:x", attack_distance, TotalAttackDuration)
+	var attack_modulate_tween: Tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	attack_modulate_tween.tween_property(AttackSprite, "modulate:a", 1.0, TotalAttackDuration * 0.12)
+	attack_modulate_tween.chain().tween_property(AttackSprite, "modulate:a", 0.0, TotalAttackDuration * 0.88)
 
 
 func _animation(x_input: float) -> void:
 	$Sprite2D.flip_h = false if look_dir.x > 0 else true
+
+	if Attack_duration_timer > 0.0 and frame_anim.has_animation("attack"):
+		if frame_anim.current_animation != "attack":
+			frame_anim.play("attack")
+		return
 
 	if is_on_floor():
 		frame_anim.play("walk" if x_input else "idle")
@@ -153,16 +186,33 @@ func _animation(x_input: float) -> void:
 		frame_anim.play("fall" if velocity.y > 0 else "jump")
 
 
+func _apply_hit_to_enemy(enemy: Node2D) -> void:
+	if enemy == null or enemy == self or not is_instance_valid(enemy):
+		return
+	if enemy in hit_enemies:
+		return
+	if not enemy.has_method("take_damage"):
+		return
+
+	hit_enemies.append(enemy)
+	_attack_hit_any = true
+	if enemy.has_method("take_attack_damage"):
+		enemy.take_attack_damage(attack_damage, _attack_sequence_id)
+	else:
+		enemy.take_damage(attack_damage)
+
+	var hit_dir := 1.0 if look_dir.x >= 0.0 else -1.0
+	CombatVFX.spawn_hit_spark(self, enemy.global_position + Vector2(0.0, -8.0), hit_dir)
+	CombatVFX.play_hit_sfx(self)
+
+
 func _on_attack_area_entered(area: Area2D) -> void:
 	if area.is_in_group("enemy_hurtbox"):
 		var enemy = area.get_parent()
-		if enemy and enemy not in hit_enemies and enemy.has_method("take_damage"):
-			hit_enemies.append(enemy)
-			enemy.take_damage(1)
+		if enemy is Node2D:
+			_apply_hit_to_enemy(enemy)
 
 
 func _on_attack_body_entered(body: Node2D) -> void:
 	if body.is_in_group("enemy"):
-		if body not in hit_enemies and body.has_method("take_damage"):
-			hit_enemies.append(body)
-			body.take_damage(1)
+		_apply_hit_to_enemy(body)
