@@ -1,8 +1,10 @@
 extends CharacterBody2D
 
+const HEALTH_BAR_SCENE: PackedScene = preload("res://Scenes/enemy_health_bar.tscn")
+
 enum State { PATROL, CHASE, RETURN }
 
-@export var health: int = 1
+@export var max_health: int = 2
 @export var patrol_speed: float = 48.0
 @export var chase_speed: float = 68.0
 @export var return_speed: float = 56.0
@@ -14,11 +16,21 @@ enum State { PATROL, CHASE, RETURN }
 @export var max_chase_distance: float = 160.0
 @export_range(-1, 1) var start_dir: int = 1
 
+var health: int:
+	get:
+		return health_component.current_health if health_component else max_health
+	set(value):
+		max_health = maxi(max_health, value)
+		if health_component:
+			health_component.set_health_direct(value)
+
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var anim: AnimationPlayer = $AnimationPlayer
 @onready var damage_area: Area2D = $DamageArea
 @onready var hurtbox: Area2D = $Hurtbox
 
+var health_component: EnemyHealth = null
+var health_bar: Node2D = null
 var home_position: Vector2 = Vector2.ZERO
 var current_state: State = State.PATROL
 
@@ -37,8 +49,24 @@ func _ready() -> void:
 		hurtbox.add_to_group("enemy_hurtbox")
 	if damage_area and not damage_area.body_entered.is_connected(_on_damage_area_body_entered):
 		damage_area.body_entered.connect(_on_damage_area_body_entered)
+
+	_init_health_system()
 	if anim and anim.has_animation("fly"):
 		anim.play("fly")
+
+
+func _init_health_system() -> void:
+	health_component = EnemyHealth.new()
+	health_component.name = "HealthComponent"
+	add_child(health_component)
+	health_component.setup(max_health)
+	health_component.damaged.connect(_on_health_damaged)
+	health_component.died.connect(_on_health_died)
+
+	health_bar = HEALTH_BAR_SCENE.instantiate()
+	health_bar.position = Vector2(0.0, -13.0)
+	add_child(health_bar)
+	health_bar.bind_health(health_component)
 
 
 func _physics_process(delta: float) -> void:
@@ -81,7 +109,6 @@ func _physics_process(delta: float) -> void:
 				desired_velocity = _compute_patrol_velocity()
 			else:
 				desired_velocity = _compute_return_velocity()
-				# So volta a perseguir se ja retornou perto da regiao de origem
 				if player != null and to_home.length() <= patrol_radius_x * 0.65 and _should_start_chase(player):
 					current_state = State.CHASE
 
@@ -145,17 +172,27 @@ func _should_stop_chase(player: CharacterBody2D) -> bool:
 	)
 
 
+func take_attack_damage(damage: int, attack_id: int) -> void:
+	if health_component:
+		health_component.apply_damage(damage, attack_id)
+
+
 func take_damage(damage: int) -> void:
-	if _is_dead:
+	if health_component:
+		health_component.apply_damage(damage, -1)
+
+
+func _on_health_damaged(_amount: int, current: int, _maximum: int) -> void:
+	if current <= 0 or _is_dead:
 		return
-	health -= damage
-	if health <= 0:
-		die()
-		return
-	_hurt_timer = 0.20
+	_hurt_timer = 0.22
 	if anim and anim.has_animation("hurt"):
 		anim.speed_scale = 1.0
 		anim.play("hurt")
+
+
+func _on_health_died() -> void:
+	die()
 
 
 func die() -> void:
@@ -170,6 +207,8 @@ func die() -> void:
 	if hurtbox:
 		hurtbox.set_deferred("monitoring", false)
 		hurtbox.set_deferred("monitorable", false)
+	CombatVFX.spawn_defeat_burst(self, global_position, Color("#d946ef"))
+	CombatVFX.play_defeat_sfx(self)
 	if anim and anim.has_animation("death"):
 		anim.speed_scale = 1.0
 		anim.play("death")

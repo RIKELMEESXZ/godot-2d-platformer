@@ -1,12 +1,22 @@
 extends CharacterBody2D
 
+const HEALTH_BAR_SCENE: PackedScene = preload("res://Scenes/enemy_health_bar.tscn")
+
 @export_range(-1, 1) var dir: int = 1
-@export var health: int = 2
+@export var max_health: int = 2
 @export var patrol_speed: float = 42.0
 @export var alert_speed: float = 64.0
 @export var detect_range: float = 112.0
 @export var detect_vertical_tolerance: float = 44.0
 @export var gravity: float = 900.0
+
+var health: int:
+	get:
+		return health_component.current_health if health_component else max_health
+	set(value):
+		max_health = maxi(max_health, value)
+		if health_component:
+			health_component.set_health_direct(value)
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var anim: AnimationPlayer = $AnimationPlayer
@@ -17,6 +27,8 @@ extends CharacterBody2D
 @onready var left_wall_ray: RayCast2D = $LeftWallRay
 @onready var right_wall_ray: RayCast2D = $RightWallRay
 
+var health_component: EnemyHealth = null
+var health_bar: Node2D = null
 var is_player_detected: bool = false
 var _is_dead: bool = false
 var _hurt_timer: float = 0.0
@@ -31,9 +43,25 @@ func _ready() -> void:
 		hurtbox.add_to_group("enemy_hurtbox")
 	if damage_area and not damage_area.body_entered.is_connected(_on_damage_area_body_entered):
 		damage_area.body_entered.connect(_on_damage_area_body_entered)
+
+	_init_health_system()
 	_sync_facing()
 	if anim and anim.has_animation("walk"):
 		anim.play("walk")
+
+
+func _init_health_system() -> void:
+	health_component = EnemyHealth.new()
+	health_component.name = "HealthComponent"
+	add_child(health_component)
+	health_component.setup(max_health)
+	health_component.damaged.connect(_on_health_damaged)
+	health_component.died.connect(_on_health_died)
+
+	health_bar = HEALTH_BAR_SCENE.instantiate()
+	health_bar.position = Vector2(0.0, -18.0)
+	add_child(health_bar)
+	health_bar.bind_health(health_component)
 
 
 func _physics_process(delta: float) -> void:
@@ -130,17 +158,27 @@ func _find_nearby_player() -> CharacterBody2D:
 	return null
 
 
+func take_attack_damage(damage: int, attack_id: int) -> void:
+	if health_component:
+		health_component.apply_damage(damage, attack_id)
+
+
 func take_damage(damage: int) -> void:
-	if _is_dead:
+	if health_component:
+		health_component.apply_damage(damage, -1)
+
+
+func _on_health_damaged(_amount: int, current: int, _maximum: int) -> void:
+	if current <= 0 or _is_dead:
 		return
-	health -= damage
-	if health <= 0:
-		die()
-		return
-	_hurt_timer = 0.20
+	_hurt_timer = 0.22
 	if anim and anim.has_animation("hurt"):
 		anim.speed_scale = 1.0
 		anim.play("hurt")
+
+
+func _on_health_died() -> void:
+	die()
 
 
 func die() -> void:
@@ -155,6 +193,8 @@ func die() -> void:
 	if hurtbox:
 		hurtbox.set_deferred("monitoring", false)
 		hurtbox.set_deferred("monitorable", false)
+	CombatVFX.spawn_defeat_burst(self, global_position + Vector2(0.0, -8.0), Color("#f59e0b"))
+	CombatVFX.play_defeat_sfx(self)
 	if anim and anim.has_animation("death"):
 		anim.speed_scale = 1.0
 		anim.play("death")
