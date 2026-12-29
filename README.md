@@ -69,7 +69,7 @@ Região mais profunda e desafiadora da expedição, com estética mineral violet
 - **Patrulheiro Terrestre (`Scenes/ground_patroller.tscn`):** patrulha plataformas detectando bordas e obstáculos, com detecção de proximidade do jogador.
 - **Inimigo Voador (`Scenes/flying_enemy.tscn`):** movimentação aérea suave em patrulha com aproximação controlada quando o jogador entra no alcance.
 - **Inimigo Patrulheiro Clássico (`Scenes/character_body_2d_enemy.tscn`):** patrulha plataformas detectando bordas e paredes via `RayCast2D`.
-- **Inimigo Atirador (`Scenes/character_body_2d_bullet_enemy.tscn` e `Scenes/bullet.tscn`):** detecta o jogador e dispara projéteis com controle centralizado de cadência (intervalo mínimo de `2,0s` na Fase 2).
+- **Inimigo Atirador (`Scenes/character_body_2d_bullet_enemy.tscn` e `Scenes/bullet.tscn`):** detecta o jogador e dispara projéteis com controle centralizado e estrito de cadência (intervalo de `3,0s` entre disparos consecutivos nas três fases).
 - **Espinhos (`Scenes/spike.tscn`):** consomem uma vida ao contato.
 - **Jump Pads (`Scenes/jump_pad.tscn`):** plataformas elásticas que impulsionam o personagem para cima.
 - **Esteiras Rolantes (`Scenes/conveyor_area_2d.tscn` e `Scenes/conveyor_area_2d__1.tscn`):** aplicam velocidade horizontal contínua.
