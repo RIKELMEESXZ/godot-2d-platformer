@@ -186,6 +186,12 @@ func resume_journey_timer() -> void:
 		_timer_running = true
 
 
+func begin_stage_timer(stage_id: String) -> void:
+	if not STAGES.has(stage_id) or _timer_finished or lives <= 0:
+		return
+	resume_journey_timer()
+
+
 func pause_journey_timer() -> void:
 	if _timer_running:
 		var now := Time.get_ticks_msec()

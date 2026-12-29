@@ -8,6 +8,7 @@ const SFX_CRYSTAL: AudioStream = preload("res://pastas/audio/sfx_crystal.wav")
 const SFX_JUMP: AudioStream = preload("res://pastas/audio/sfx_jump.wav")
 const SFX_CHECKPOINT: AudioStream = preload("res://pastas/audio/sfx_checkpoint.wav")
 const SFX_HURT: AudioStream = preload("res://pastas/audio/sfx_hurt.wav")
+const SFX_PORTAL: AudioStream = preload("res://pastas/audio/sfx_portal.wav")
 
 
 static func play_attack_sfx(host: Node) -> void:
@@ -36,6 +37,10 @@ static func play_checkpoint_sfx(host: Node) -> void:
 
 static func play_hurt_sfx(host: Node) -> void:
 	_play_one_shot(host, SFX_HURT, -5.0, 0.95, 1.04)
+
+
+static func play_portal_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_PORTAL, -4.5, 0.98, 1.04)
 
 
 static func _play_one_shot(host: Node, stream: AudioStream, vol_db: float, min_pitch: float, max_pitch: float) -> void:
@@ -69,6 +74,11 @@ static func spawn_defeat_burst(host: Node, world_pos: Vector2, tint: Color = Col
 static func spawn_crystal_burst(host: Node, world_pos: Vector2) -> void:
 	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 10, 0.32, 34.0, 86.0, 180.0, Color("#3ddc84"), 2.5)
 	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 6, 0.26, 26.0, 68.0, 160.0, Color("#7dd3fc"), 2.0)
+
+
+static func spawn_portal_burst(host: Node, world_pos: Vector2, tint: Color = Color("#7dd3fc")) -> void:
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 16, 0.38, 36.0, 96.0, 180.0, tint, 2.8)
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 8, 0.30, 24.0, 72.0, 180.0, Color("#e0f2fe"), 2.0)
 
 
 static func _spawn_particles(

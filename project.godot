@@ -22,6 +22,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 
 ProgressManager="*res://Scripts/progress_manager.gd"
 RankingClient="*res://Scripts/ranking_client.gd"
+StageTransition="*res://Scripts/stage_transition.gd"
 
 [display]
 

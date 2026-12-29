@@ -80,7 +80,9 @@ func _ready() -> void:
 		pm.lives_changed.connect(_on_lives_changed)
 		pm.crystals_changed.connect(_on_crystals_changed)
 		_update_lives_display(pm.lives)
-		if not pm.is_journey_completed():
+		var st := PortalTransition.current
+		var in_transition := st != null and st.is_transitioning
+		if not in_transition and not pm.is_journey_completed():
 			pm.resume_journey_timer()
 	else:
 		_update_lives_display(GameProgress.MAX_LIVES)
