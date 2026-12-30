@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://c7t0uchctrls8"]
+[gd_scene load_steps=9 format=3 uid="uid://c7t0uchctrls8"]
 
 [ext_resource type="Script" uid="uid://dvwvxs5jmbnjf" path="res://Scripts/touch_controls.gd" id="1_tcgd"]
 [ext_resource type="Texture2D" uid="uid://gmqk8y0dghh2" path="res://pastas/ui/touch_buttons.png" id="2_tctex"]
@@ -22,6 +22,10 @@ region = Rect2(96, 0, 32, 32)
 [sub_resource type="AtlasTexture" id="AtlasTexture_attack"]
 atlas = ExtResource("2_tctex")
 region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dash"]
+atlas = ExtResource("2_tctex")
+region = Rect2(160, 0, 32, 32)
 
 [node name="TouchControls" type="CanvasLayer"]
 process_mode = 3
@@ -111,6 +115,24 @@ grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_jump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DashBtn" type="TextureRect" parent="Root/GameplayControls"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -52.0
+offset_top = -106.0
+offset_right = -14.0
+offset_bottom = -68.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_dash")
 expand_mode = 1
 stretch_mode = 5
 

@@ -284,7 +284,7 @@ size_flags_vertical = 3
 [node name="HintLabel" type="Label" parent="UI/Margin/Layout/BrandArea"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 0.9)
-text = "SETAS/AD: MOVER  |  Z: PULAR  |  X: ATACAR"
+text = "SETAS/AD: MOVER  |  Z: PULAR  |  X: ATACAR  |  SHIFT/C: DASH"
 
 [node name="MenuPanel" type="PanelContainer" parent="UI/Margin/Layout"]
 custom_minimum_size = Vector2(176, 0)

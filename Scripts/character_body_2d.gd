@@ -18,6 +18,12 @@ const JUMP_BUFFER_TIME: float = 0.10
 const JUMP_CUT_MULTIPLIER: float = 0.60
 const INVULNERABILITY_DURATION: float = 0.80
 const ATTACK_COOLDOWN: float = 0.30
+const DASH_SPEED: float = 340.0
+const DASH_DURATION: float = 0.16
+const DASH_COOLDOWN_BASE: float = 0.85
+const DASH_COOLDOWN_MIN: float = 0.55
+const OVERCHARGE_CRYSTAL_THRESHOLD: int = 4
+const OVERCHARGE_WINDOW: float = 1.25
 
 var look_dir: Vector2 = Vector2.RIGHT
 
@@ -38,6 +44,12 @@ var _hurt_anim_timer: float = 0.0
 var _attack_cooldown_timer: float = 0.0
 var _attack_sequence_id: int = 0
 var _attack_hit_any: bool = false
+var _attack_is_overcharged: bool = false
+var _dash_timer: float = 0.0
+var _dash_cooldown_timer: float = 0.0
+var _dash_dir: float = 1.0
+var _dash_ghost_timer: float = 0.0
+var _overcharge_strike_timer: float = 0.0
 var _shake_timer: float = 0.0
 var _shake_duration: float = 0.0
 var _shake_strength: float = 0.0
@@ -75,6 +87,8 @@ func set_input_locked(locked: bool) -> void:
 		wind_velocity = Vector2.ZERO
 		_jump_buffer_timer = 0.0
 		Attack_duration_timer = 0.0
+		_dash_timer = 0.0
+		_overcharge_strike_timer = 0.0
 		if AttackSprite:
 			AttackSprite.modulate.a = 0.0
 		if AttackArea2D and AttackArea2D.has_node("CollisionShape2D"):
@@ -99,6 +113,27 @@ func _physics_process(delta: float) -> void:
 		look_dir.x = x_input
 	var y_input: float = Input.get_axis("ui_up", "ui_down")
 	look_dir.y = y_input
+
+	# Dash Energetico + Sobrecarga de Cristais
+	if _dash_cooldown_timer > 0.0:
+		_dash_cooldown_timer = maxf(0.0, _dash_cooldown_timer - delta)
+	if _overcharge_strike_timer > 0.0:
+		_overcharge_strike_timer = maxf(0.0, _overcharge_strike_timer - delta)
+
+	if _dash_timer <= 0.0 and _dash_cooldown_timer <= 0.0 and Input.is_action_just_pressed("dash"):
+		_start_dash(x_input)
+
+	if _dash_timer > 0.0:
+		_dash_timer = maxf(0.0, _dash_timer - delta)
+		velocity = Vector2(_dash_dir * DASH_SPEED, 0.0)
+		_dash_ghost_timer -= delta
+		if _dash_ghost_timer <= 0.0:
+			_dash_ghost_timer = 0.04
+			_spawn_dash_afterimage()
+		move_and_slide()
+		_attack_logic(delta)
+		_animation(_dash_dir)
+		return
 
 	# Coyote Time e Jump Buffer (preservando forca/altura maxima original do pulo)
 	if is_on_floor():
@@ -131,7 +166,68 @@ func _physics_process(delta: float) -> void:
 
 
 func is_invulnerable() -> bool:
-	return _invuln_timer > 0.0
+	return _invuln_timer > 0.0 or _dash_timer > 0.0
+
+
+func is_dashing() -> bool:
+	return _dash_timer > 0.0
+
+
+func get_effective_dash_cooldown() -> float:
+	var pm := GameProgress.current
+	var crystals := pm.get_total_collected_crystals() if pm != null else 0
+	var tiers := mini(6, crystals / 4)
+	return maxf(DASH_COOLDOWN_MIN, DASH_COOLDOWN_BASE - float(tiers) * 0.05)
+
+
+func get_dash_cooldown_ratio() -> float:
+	if _dash_cooldown_timer <= 0.0:
+		return 1.0
+	var max_cd := get_effective_dash_cooldown()
+	return clampf(1.0 - (_dash_cooldown_timer / maxf(0.01, max_cd)), 0.0, 1.0)
+
+
+func has_crystal_overcharge() -> bool:
+	var pm := GameProgress.current
+	return pm != null and pm.get_total_collected_crystals() >= OVERCHARGE_CRYSTAL_THRESHOLD
+
+
+func is_overcharge_strike_ready() -> bool:
+	return _overcharge_strike_timer > 0.0 and has_crystal_overcharge()
+
+
+func _start_dash(x_input: float) -> void:
+	_dash_dir = signf(x_input) if absf(x_input) > 0.1 else (1.0 if look_dir.x >= 0.0 else -1.0)
+	look_dir.x = _dash_dir
+	_dash_timer = DASH_DURATION
+	_dash_cooldown_timer = get_effective_dash_cooldown()
+	_dash_ghost_timer = 0.0
+	var overcharged := has_crystal_overcharge()
+	if overcharged:
+		_overcharge_strike_timer = OVERCHARGE_WINDOW
+	CombatVFX.play_dash_sfx(self, overcharged)
+	CombatVFX.spawn_dash_burst(self, global_position + Vector2(0.0, -4.0), _dash_dir, overcharged)
+	_spawn_dash_afterimage()
+
+
+func _spawn_dash_afterimage() -> void:
+	if sprite_2d == null or sprite_2d.texture == null or get_parent() == null:
+		return
+	var ghost := Sprite2D.new()
+	ghost.texture = sprite_2d.texture
+	ghost.hframes = sprite_2d.hframes
+	ghost.vframes = sprite_2d.vframes
+	ghost.frame = sprite_2d.frame
+	ghost.flip_h = _dash_dir < 0.0
+	ghost.offset = sprite_2d.offset
+	ghost.global_position = sprite_2d.global_position
+	ghost.global_scale = sprite_2d.global_scale
+	ghost.z_index = z_index - 1
+	ghost.modulate = Color(0.95, 0.85, 0.30, 0.60) if has_crystal_overcharge() else Color(0.30, 0.85, 1.0, 0.55)
+	get_parent().add_child(ghost)
+	var tw := ghost.create_tween()
+	tw.tween_property(ghost, "modulate:a", 0.0, 0.18)
+	tw.tween_callback(ghost.queue_free)
 
 
 func is_attacking() -> bool:
@@ -147,6 +243,9 @@ func respawn_at(target_position: Vector2) -> void:
 	_jump_buffer_timer = 0.0
 	_invuln_timer = INVULNERABILITY_DURATION
 	_hurt_anim_timer = 0.24
+	_dash_timer = 0.0
+	_dash_cooldown_timer = 0.0
+	_overcharge_strike_timer = 0.0
 	Attack_duration_timer = 0.0
 	_attack_cooldown_timer = 0.0
 	AttackSprite.modulate.a = 0.0
@@ -222,11 +321,16 @@ func _start_attack() -> void:
 
 	_attack_sequence_id += 1
 	_attack_hit_any = false
+	_attack_is_overcharged = is_overcharge_strike_ready()
+	if _attack_is_overcharged:
+		_overcharge_strike_timer = 0.0
 	hit_enemies.clear()
 	AttackArea2D.get_node("CollisionShape2D").disabled = false
 	Attack_duration_timer = TotalAttackDuration
 	_attack_cooldown_timer = ATTACK_COOLDOWN
 	AttackSprite.position.x = 0.0
+	AttackSprite.modulate = Color(1.0, 0.92, 0.35, 0.0) if _attack_is_overcharged else Color(1.0, 1.0, 1.0, 0.0)
+	AttackSprite.scale = Vector2(0.66, 0.66) if _attack_is_overcharged else Vector2(0.5, 0.5)
 
 	CombatVFX.play_attack_sfx(self)
 
@@ -266,15 +370,27 @@ func _apply_hit_to_enemy(enemy: Node2D) -> void:
 
 	hit_enemies.append(enemy)
 	_attack_hit_any = true
-	if enemy.has_method("take_attack_damage"):
-		enemy.take_attack_damage(attack_damage, _attack_sequence_id)
+	var dmg := attack_damage
+	var applied_overcharge := false
+	if _attack_is_overcharged and not enemy.is_in_group("boss"):
+		dmg = attack_damage + 1
+		applied_overcharge = true
+
+	if enemy.has_method("take_attack_damage_from"):
+		enemy.take_attack_damage_from(dmg, _attack_sequence_id, global_position)
+	elif enemy.has_method("take_attack_damage"):
+		enemy.take_attack_damage(dmg, _attack_sequence_id)
 	else:
-		enemy.take_damage(attack_damage)
+		enemy.take_damage(dmg)
 
 	var hit_dir := 1.0 if look_dir.x >= 0.0 else -1.0
-	CombatVFX.spawn_hit_spark(self, enemy.global_position + Vector2(0.0, -8.0), hit_dir)
+	if applied_overcharge:
+		CombatVFX.spawn_overcharge_hit_spark(self, enemy.global_position + Vector2(0.0, -8.0), hit_dir)
+		add_camera_shake(2.2, 0.11)
+	else:
+		CombatVFX.spawn_hit_spark(self, enemy.global_position + Vector2(0.0, -8.0), hit_dir)
+		add_camera_shake(1.4, 0.08)
 	CombatVFX.play_hit_sfx(self)
-	add_camera_shake(1.4, 0.08)
 
 
 func _on_attack_area_entered(area: Area2D) -> void:

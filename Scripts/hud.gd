@@ -51,6 +51,8 @@ var _last_enemy_text: String = ""
 var _last_crystal_text: String = ""
 var _last_crystal_color_state: int = -1
 var _last_time_text: String = ""
+var _dash_bar_bg: ColorRect = null
+var _dash_bar_fill: ColorRect = null
 
 var _player: Node2D = null
 var _heart_full_atlas: AtlasTexture
@@ -79,6 +81,7 @@ func _ready() -> void:
 
 	left_panel.add_theme_stylebox_override("panel", _panel_style)
 	right_panel.add_theme_stylebox_override("panel", _panel_style)
+	_create_dash_indicator()
 
 	var pm := GameProgress.ensure(get_tree())
 	if pm:
@@ -214,6 +217,46 @@ func _update_indicators(refresh_groups: bool = true) -> void:
 	if next_time_text != _last_time_text:
 		_last_time_text = next_time_text
 		time_label.text = next_time_text
+
+	_update_dash_indicator()
+
+
+func _create_dash_indicator() -> void:
+	var root_ctrl := get_node_or_null("Root") as Control
+	if root_ctrl == null:
+		return
+	_dash_bar_bg = ColorRect.new()
+	_dash_bar_bg.name = "DashEnergyBar"
+	_dash_bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dash_bar_bg.position = Vector2(8.0, 27.0)
+	_dash_bar_bg.size = Vector2(68.0, 3.0)
+	_dash_bar_bg.color = Color(0.06, 0.10, 0.18, 0.85)
+	root_ctrl.add_child(_dash_bar_bg)
+
+	_dash_bar_fill = ColorRect.new()
+	_dash_bar_fill.name = "Fill"
+	_dash_bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dash_bar_fill.position = Vector2(1.0, 1.0)
+	_dash_bar_fill.size = Vector2(66.0, 1.0)
+	_dash_bar_fill.color = Color("#38bdf8")
+	_dash_bar_bg.add_child(_dash_bar_fill)
+
+
+func _update_dash_indicator() -> void:
+	if not is_instance_valid(_dash_bar_fill) or not is_instance_valid(_player):
+		return
+	if not _player.has_method("get_dash_cooldown_ratio"):
+		return
+	var ratio: float = float(_player.call("get_dash_cooldown_ratio"))
+	var overcharged: bool = bool(_player.call("has_crystal_overcharge"))
+	var strike_ready: bool = bool(_player.call("is_overcharge_strike_ready"))
+	_dash_bar_fill.size.x = roundf(66.0 * ratio)
+	if strike_ready:
+		_dash_bar_fill.color = Color("#fbbf24")
+	elif ratio >= 1.0:
+		_dash_bar_fill.color = Color("#3ddc84") if overcharged else Color("#38bdf8")
+	else:
+		_dash_bar_fill.color = Color(0.35, 0.55, 0.78, 0.85)
 
 
 func _apply_theme(tkey: String) -> void:

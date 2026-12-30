@@ -9,6 +9,7 @@ const HIT_PADDING: float = 5.0
 @onready var right_btn: TextureRect = $Root/GameplayControls/RightBtn
 @onready var attack_btn: TextureRect = $Root/GameplayControls/AttackBtn
 @onready var jump_btn: TextureRect = $Root/GameplayControls/JumpBtn
+@onready var dash_btn: TextureRect = $Root/GameplayControls/DashBtn
 @onready var pause_btn: TextureRect = $Root/PauseBtn
 
 var controls_enabled: bool = false
@@ -21,6 +22,7 @@ var _touch_holding: Dictionary = {
 	"ui_right": false,
 	"jump": false,
 	"attack": false,
+	"dash": false,
 }
 var _pause_finger: int = -1
 var _was_paused: bool = false
@@ -112,7 +114,7 @@ func _check_web_touch_bridge() -> bool:
 
 
 func _build_button_textures() -> void:
-	var keys := ["left", "right", "jump", "pause", "attack"]
+	var keys := ["left", "right", "jump", "pause", "attack", "dash"]
 	for i in range(keys.size()):
 		var k: String = keys[i]
 		var n := AtlasTexture.new()
@@ -184,6 +186,12 @@ func _update_safe_layout() -> void:
 		attack_btn.offset_bottom = -pad_bottom
 		attack_btn.offset_top = -(pad_bottom + 46.0)
 
+	if dash_btn:
+		dash_btn.offset_right = -pad_right
+		dash_btn.offset_left = -(pad_right + 38.0)
+		dash_btn.offset_bottom = -(pad_bottom + 54.0)
+		dash_btn.offset_top = -(pad_bottom + 92.0)
+
 	if pause_btn:
 		pause_btn.offset_right = -maxf(8.0, pad_right - 4.0)
 		pause_btn.offset_left = pause_btn.offset_right - 28.0
@@ -221,6 +229,8 @@ func _hit_test_button(pos: Vector2, allow_pause: bool) -> String:
 		return "jump"
 	if attack_btn and attack_btn.visible and attack_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
 		return "attack"
+	if dash_btn and dash_btn.visible and dash_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "dash"
 	if left_btn and left_btn.visible and left_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
 		return "left"
 	if right_btn and right_btn.visible and right_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
@@ -265,7 +275,7 @@ func _handle_touch_drag(finger_idx: int, pos: Vector2) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	if hit in ["left", "right", "jump", "attack"]:
+	if hit in ["left", "right", "jump", "attack", "dash"]:
 		_active_touches[finger_idx] = hit
 		_touch_order.erase(finger_idx)
 		_touch_order.append(finger_idx)
@@ -300,6 +310,7 @@ func _sync_input_actions() -> void:
 	var want_right := false
 	var want_jump := false
 	var want_attack := false
+	var want_dash := false
 
 	if not get_tree().paused and is_visible_active():
 		# Se esquerda e direita estiverem pressionadas juntas, priorizar o toque mais recente
@@ -312,6 +323,8 @@ func _sync_input_actions() -> void:
 				want_jump = true
 			elif k == "attack":
 				want_attack = true
+			elif k == "dash":
+				want_dash = true
 		want_left = (latest_dir == "left")
 		want_right = (latest_dir == "right")
 
@@ -319,6 +332,7 @@ func _sync_input_actions() -> void:
 	_set_touch_action("ui_right", want_right)
 	_set_touch_action("jump", want_jump)
 	_set_touch_action("attack", want_attack)
+	_set_touch_action("dash", want_dash)
 
 
 func _set_touch_action(action_name: String, pressed: bool) -> void:
@@ -339,6 +353,7 @@ func _release_all_gameplay_touches() -> void:
 	_set_touch_action("ui_right", false)
 	_set_touch_action("jump", false)
 	_set_touch_action("attack", false)
+	_set_touch_action("dash", false)
 
 
 func _trigger_pause_toggle() -> void:
@@ -366,6 +381,8 @@ func _apply_button_visuals() -> void:
 		jump_btn.texture = _tex_pressed["jump"] if _touch_holding["jump"] else _tex_normal["jump"]
 	if attack_btn:
 		attack_btn.texture = _tex_pressed["attack"] if _touch_holding["attack"] else _tex_normal["attack"]
+	if dash_btn:
+		dash_btn.texture = _tex_pressed["dash"] if _touch_holding["dash"] else _tex_normal["dash"]
 	if pause_btn:
 		var pause_active := (_pause_finger != -1) or get_tree().paused
 		pause_btn.texture = _tex_pressed["pause"] if pause_active else _tex_normal["pause"]
