@@ -2,13 +2,13 @@
 
 # Android Cavern
 
-**Jogo de plataforma 2D em pixel art ambientado em cavernas subterrâneas, desenvolvido na Godot Engine 4.8.**
+**Jogo de plataforma 2D subterrâneo com personagens 3D→2D e cenários modernos, desenvolvido na Godot Engine 4.8.**
 
 [![Jogar no Navegador](https://img.shields.io/badge/▶_JOGAR_NO_NAVEGADOR-GitHub_Pages-3DDC84?style=for-the-badge)](https://rikelmeesxz.github.io/godot-2d-platformer/)
 
 ![Godot 4.8](https://img.shields.io/badge/Godot%20Engine-4.8-478CBF?logo=godotengine&logoColor=white)
 ![GDScript](https://img.shields.io/badge/Language-GDScript-355570)
-![Art Style](https://img.shields.io/badge/Art%20Style-Pixel%20Art-153460)
+![Art Style](https://img.shields.io/badge/Art%20Style-2D%20Moderno%20%7C%203D%E2%86%922D-153460)
 ![Platform](https://img.shields.io/badge/Platform-Desktop%20%7C%20Web%20%7C%20Mobile%20Touch-2ea44f)
 
 <br>
@@ -24,6 +24,14 @@
 Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte a **teclado no computador** e **controles virtuais touchscreen em celulares e tablets**:
 
 - **Link oficial:** https://rikelmeesxz.github.io/godot-2d-platformer/
+
+---
+
+## Novidades — Etapa 14 (Modernização Visual)
+
+Atualizamos o protagonista, todos os inimigos e o chefe final para o novo visual em sprites 2D renderizados a partir de modelos 3D, trazendo uma aparência mais moderna ao jogo sem abandonar a jogabilidade clássica 2D.
+
+Também rebalanceamos o **Senhor do Santuário** (`9` HP distribuídos nas 3 fases, proporção visual `1:3` na arena e travessia por salto nos dois sentidos) e lançamos a **Fase Especial de Natal**, acessível diretamente pelo menu principal com neve, presentes, cristais e trilha natalina em chiptune — sem alterar o progresso ou o ranking da campanha.
 
 ---
 
@@ -195,7 +203,7 @@ Os controles virtuais em pixel art aparecem automaticamente em dispositivos com 
 ├── Scenes/          # Cenas (.tscn): menus, 3 fases, arena do chefe, jogador, inimigos, HUD, pausa, ranking e touch
 ├── Scripts/         # Scripts GDScript (.gd): física, combate, ambientação, ProgressManager, RankingClient e interfaces
 ├── Shaders/         # Shaders leves WebGL 2.0 (atmosfera/névoa, brilho rúnico e reflexo no piso da arena)
-├── pastas/          # Sprites, tilesets, cenários modernos 2D, fontes bitmap, tema UI e áudio retrô
+├── pastas/          # Sprites 3D→2D (modern_chars/), Fase de Natal (christmas/), cenários modernos 2D, fontes, tema UI e áudio retrô
 ├── web/             # Shell HTML responsivo para exportação Web (detecção cross-browser de toque e tela cheia)
 ├── supabase/        # Migração SQL, Edge Functions (submit-run / get-ranking) e instruções de deploy do ranking
 ├── docs/images/     # Capturas reais do jogo usadas nesta documentação (ignoradas pela Godot via docs/.gdignore)
