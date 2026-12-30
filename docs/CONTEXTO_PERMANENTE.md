@@ -1,0 +1,134 @@
+# ANDROID CAVERN — CONTEXTO PERMANENTE DO PROJETO
+
+**Este documento deve ser considerado e atualizado em toda nova etapa de desenvolvimento.**
+
+- **Projeto:** Android Cavern
+- **Engine:** Godot 4.8 (`GDScript`)
+- **Repositório:** https://github.com/RIKELMEESXZ/godot-2d-platformer/
+- **Jogo publicado:** https://rikelmeesxz.github.io/godot-2d-platformer/
+- **Branch principal de desenvolvimento:** `develop`
+- **Última versão concluída:** `v1.18.0` (Release: https://github.com/RIKELMEESXZ/godot-2d-platformer/releases/tag/v1.18.0)
+
+---
+
+## 1. VISÃO GERAL
+
+Android Cavern é um jogo original de plataforma 2D com exploração, combate, progressão, chefes, segredos, personagens evolutivos e sistemas de habilidades.
+
+Proposta central:
+- Plataforma clássica com movimentação responsiva.
+- Exploração de mundos diferentes.
+- Coleta de moedas, cristais e recompensas.
+- Combate com espada, escudo e habilidades especiais.
+- Inimigos e chefes exclusivos.
+- Mascotes companheiros e montarias.
+- Evolução de personagens.
+- Portais secretos.
+- Progressão persistente.
+- Experiência adaptada para computador e celular.
+
+A inspiração em jogos clássicos permanece restrita às mecânicas gerais. Personagens, músicas, artes, nomes e demais elementos devem ser originais.
+
+---
+
+## 2. MUNDOS E FASES (12 Fases Normais + 4 Arenas + Natal + Procedural)
+
+| Mundo | Fases (3) | Arena & Chefe (9 HP, 3 fases, ≥3,0s) | Status em `v1.18.0` |
+| :--- | :--- | :--- | :--- |
+| **Mundo 1 — Cavernas Subterrâneas** | `1-1`, `1-2`, `1-3` | Senhor do Santuário (`sanctuary_boss_arena.tscn`) | **Implementado e validado** |
+| **Mundo 2 — Superfície Lunar** | `2-1`, `2-2`, `2-3` | Guardião Orbital (`world2_boss_arena.tscn`) | **Implementado e validado** |
+| **Mundo 3 — Núcleo da Terra** | `3-1`, `3-2`, `3-3` | Titã Magmático (`world3_boss_arena.tscn`) | **Implementado e validado** |
+| **Mundo 4 — Reino Aquático** | `4-1`, `4-2`, `4-3` | Leviatã Abissal (`world4_boss_arena.tscn`) | **Implementado e validado** |
+
+Modos extras implementados e validados:
+- **Fase Especial de Natal** (`Scenes/stage_christmas.tscn`) — independente da campanha, com pulo exclusivo (`~2x` clique rápido / `~4x` segurando).
+- **Geração Procedural** (`Scenes/procedural_stage.tscn`) — seeds reproduzíveis, 6 módulos de dificuldade progressiva, alcova secreta bônus e suporte aos 4 biomas (`cavern`, `lunar`, `core`, `aquatic`).
+
+---
+
+## 3. MECÂNICAS DO PERSONAGEM PRINCIPAL
+
+Preservar e aprimorar:
+- Movimentação horizontal responsiva, Coyote Time, Jump Buffer, pulo curto e carregado.
+- Dash Energético e Crystal Overload (24 Cristais Energéticos).
+- Espada (`X`) e Escudo frontal com energia finita e guard-break (`V`/`K`).
+- Checkpoints, sistema de 5 vidas e salvamento persistente.
+- Moedas (`100 moedas = +1 vida extra` na campanha, nunca em Treino/Revanche).
+- Pulo sobre inimigos pisáveis (*stomp*), bloqueado em inimigos blindados e chefes.
+- Intervalo mínimo global obrigatório de `3,0s` entre projéteis por emissor (`ProjectileCooldown`).
+- **Fase de Natal (exclusivo):** clique rápido `~2×` altura padrão e segurar `~4×` altura padrão, sem afetar demais fases.
+
+---
+
+## 4. CONTROLES VERIFICADOS (`project.godot`)
+
+**Computador (Teclado):**
+- `A`/`D` ou `←`/`→`: movimentação horizontal.
+- `W`/`S` ou `↑`/`↓`: movimentação vertical (quando permitida), mira de ataque, nado/mergulho na água e entrada em portais secretos.
+- `Espaço` / `Z`: pulo (e nado no Reino Aquático).
+- `X`: espada.
+- `V` / `K`: escudo frontal.
+- `Shift` / `C`: Dash Energético.
+- `Q`: Kyra — Bomba Bijuu.
+- `E`: Kyra — Bomba Bijuu Sobrecarregada (AoE).
+- `R`: Kyra — Ondas de Choque Espirituais.
+- `F`: Kyra — Modo Baryon *(Mascote)* / Manto de Chakra *(Evoluída)*.
+- `G`: Kyra — Montar / Desmontar *(após evolução)*.
+- `Esc`: Pausa.
+
+**Celular (Touchscreen — 12 botões sem sobreposição):**
+- D-Pad de 4 direções (`↑`, `↓`, `←`, `→`), Espada, Escudo, Pulo, Dash, `BIJ`, `MOD`, `MNT` e Pausa (`||`).
+
+---
+
+## 5. MOEDAS, RANKING E PROGRESSÃO
+
+- 100 moedas = +1 vida extra (preservando excedentes; bloqueado em Treino/Revanche).
+- 15 moedas evoluem **Kyra** para a forma de Montaria (o protagonista permanece em seu tamanho normal).
+- Ranking local persistente (`user://local_ranking.json` + Web `localStorage`).
+- Primeiro colocado inicial de demonstração idempotente: **`Rikelme Moreira [DEMO 10X]`** (`00:28.230`, média aritmética real de 10 execuções automatizadas em `tests/run_10_campaign_benchmark.gd`).
+- **Ranking global multi-dispositivo (pendente de credenciais externas):** arquitetura pronta em `supabase/` e documentada em `docs/RANKING_GLOBAL_ANALISE.md`; não simular sincronização global apenas com `localStorage`.
+
+---
+
+## 6. SISTEMA DE KYRA — RAPOSA DO NÚCLEO ESPIRITUAL (`v1.18.0`)
+
+Arquitetura modular em `Scripts/kyra/`:
+- `PetController` + `KyraSystem` + `KyraHUD`: acompanhamento natural nos 4 mundos, salto/plataforma, recuperação por teletransporte, 9 caudas independentes e HUD própria.
+- `NaturalEnergy`: fontes nos 4 biomas (`0..100`, sem acumulação infinita, persistente).
+- `PetAbilities`: Bomba Bijuu, Bomba Bijuu Sobrecarregada (`AoE`), Ondas de Choque, Contra-ataque Defensivo com Bomba Bijuu (somente com escudo ativo) e **Modo Baryon** (exclusivo da forma mascote).
+- `PetEvolution`: evolução por moedas crescendo apenas Kyra e bloqueando Modo Baryon após evoluir.
+- `MountController`: montaria integrada com desmontagem automática segura em morte/checkpoint/transição.
+- `ChakraMantle`: substitui Modo Baryon após evolução, envolvendo Kyra e protagonista simultaneamente com bônus de velocidade, dano e absorção de 1 impacto.
+
+---
+
+## 7. MODOS, ÁUDIO, ARTE E CRÉDITOS
+
+- `AudioManager` com trilhas exclusivas por bioma e arena (11 faixas + 10 SFX de Kyra), mixers independentes (Efeitos e Música) e Qualidade Visual (`AUTO` / `ALTO` / `LEVE`).
+- Menu inicial com painel visual de comandos na parte inferior.
+- Seleção de Fases (`DESAFIOS`), Boss Rematch isolado da campanha oficial, 8 conquistas persistentes, Seleção de Mundos (`MUNDOS`).
+- Tela de Créditos com Desenvolvedor **`RK7 TTS`** e versão oficial a partir da fonte única `GameProgress.GAME_VERSION`.
+
+---
+
+## 8. REGRAS PERMANENTES DE DESENVOLVIMENTO
+
+1. Auditar o projeto e consultar este documento antes de alterar arquivos.
+2. Nunca remover sistemas antigos nem duplicar mecânicas existentes.
+3. Priorizar expansões completas, integradas e jogáveis; trabalhar com autonomia.
+4. Commits convencionais organizados exclusivamente na branch `develop`.
+5. Proibido `git push --force`; nunca alterar `original`; nunca fazer merge para `main` sem autorização explícita.
+6. Validar funcionalidades novas e regressões em Godot 4.8 (teclado, touchscreen, desktop e mobile).
+7. Atualizar README e capturas reais, exportar Web, publicar em `gh-pages`, conferir HTTP 200, SHA-256 do `index.pck` e testar no navegador.
+8. Nunca declarar como concluído um recurso fictício, incompleto ou não testado.
+
+---
+
+## 9. ESTADO ATUAL & PENDÊNCIAS (`v1.18.0`)
+
+- **Concluído e publicado (`develop` `e107afa`, `gh-pages` `032c19b`, Release `v1.18.0`):** 4 mundos jogáveis (12 fases + 4 arenas), Fase de Natal (pulo 2×/4×), Procedural 4-biomas, Painel de Comandos, Benchmark `Rikelme Moreira [DEMO 10X]`, sistema completo de Kyra (mascotes, energia natural, habilidades, Modo Baryon, evolução, montaria, Manto de Chakra, HUD e controles mobile).
+- **Pendente / Limitações reais:**
+  - Ativação do servidor externo Supabase para ranking global multi-dispositivo (aguardando URL pública e chave `anon` do projeto Supabase).
+  - Validação em aparelho Android físico (todos os testes mobile foram feitos em Godot 4.8 e viewports emulados no navegador).
+  - Integração (`merge`) de `develop` → `main` (aguardando autorização explícita).
