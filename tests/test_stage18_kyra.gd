@@ -33,10 +33,10 @@ func _run() -> void:
 	var pm := GameProgress.ensure(self)
 	var capture := (root.size == Vector2i(1280, 720))
 
-	# 0. Versao v1.18.0 sincronizada
+	# 0. Versao sincronizada
 	var cfg_ver := str(ProjectSettings.get_setting("application/config/version", ""))
-	_check(GameProgress.GAME_VERSION == "1.18.0" and cfg_ver == "1.18.0",
-		"Versao oficial v1.18.0 sincronizada (%s)" % cfg_ver)
+	_check(GameProgress.GAME_VERSION == cfg_ver and not cfg_ver.is_empty(),
+		"Versao oficial sincronizada (%s)" % cfg_ver)
 
 	# Reset limpo de jornada
 	pm.clear_save_file()

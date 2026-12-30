@@ -27,6 +27,30 @@ Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte 
 
 ---
 
+## Novidades — Etapa 19 (`v1.19.0` — Grande Expansão: Exploração, Segredos, Missões, Relíquias, Baús, Encontros e Desafios Especiais)
+
+- **Áreas Secretas e Barreiras Espirituais (`Scripts/exploration/`):** **8 áreas secretas** distribuídas pelos **4 mundos** (2 por mundo) em passagens opcionais com pistas visuais rúnicas, incluindo **Barreiras Espirituais** quebráveis exclusivamente pelas habilidades da **Kyra** (*Bomba Bijuu*, *Super Bomba* e *Onda de Choque*) e **sentido espiritual `(!)`** da Kyra ao se aproximar de segredos ou selos intactos.
+- **Sistema de Missões (`10` missões integradas):** acompanha em tempo real exploração, segredos, moedas, combate, habilidades e montaria da Kyra, relíquias, baús, encontros e desafios, com **resgate explícito de recompensas** no Diário de Exploração e persistência completa.
+- **Relíquias dos 4 Mundos (`8` itens colecionáveis exclusivos):** *Prisma Ancestral*, *Selo das Profundezas*, *Fragmento Lunar*, *Astrolábio Estelar*, *Coração de Brasa*, *Runa da Forja*, *Pérola Abissal* e *Coroa das Marés* (`pastas/exploration/relics_sheet.png`) — separadas de Moedas e dos **24 Cristais Energéticos**, com ressonância espiritual com Kyra.
+- **Baús de Tesouro em 4 Categorias (`8` baús persistentes sem farming duplicado):** **Comum**, **Raro**, **Espiritual** (bônus de energia natural com a proximidade da Kyra) e **Lendário** (`+1` vida extra respeitando o limite de 5 vidas), com sprites fechado/aberto (`pastas/exploration/chests_sheet.png`) e VFX/SFX exclusivos.
+- **Encontros Especiais & Caixa de Diálogo Retrô (`ExplorerNPC` + `DialogBox`):** **4 personagens exploradores originais** — **Ancião Lúmen** (Cavernas), **Astrônoma Lyra** (Lua), **Ferreiro Ignis** (Núcleo) e **Oráculo Maris** (Reino Aquático) — oferecendo lore, pistas de segredos, missões e acesso a desafios com suporte a teclado e toque.
+- **4 Desafios Especiais Jogáveis (`Scenes/special_challenge.tscn` + `ChallengePortal`):** *Precisão Subterrânea* (6 orbes em plataformas), *Combate Orbital* (4 inimigos em baixa gravidade), *Corrida Magmática* (contra o tempo) e *Mergulho Espiritual* (nado subaquático + barreira da Kyra + 5 pérolas), com cronômetro, HUD própria e recompensas únicas.
+- **Diário e Mapa de Exploração (`Scenes/exploration_journal.tscn`):** acessível diretamente pelo Menu Principal (`EXPLORAÇÃO`) e por `MUNDOS`, organizado em 3 abas (**Missões**, **Relíquias** e **Mapa e Desafios** com conclusão percentual por mundo) e persistência independente (`exploration_v1.json` / `localStorage`) retrocompatível com saves anteriores.
+
+| Encontro com Ancião Lúmen & Caixa de Diálogo | Kyra Sentido Secreto `(!)`, Barreira & Baú Espiritual |
+| :---: | :---: |
+| ![Encontro com Ancião Lúmen](docs/images/stage19_npc_dialog.png) | ![Barreira Espiritual e Baú da Kyra](docs/images/stage19_secret_barrier_chest.png) |
+
+| Diário de Exploração — Missões & Resgate | Coleção de Relíquias dos 4 Mundos |
+| :---: | :---: |
+| ![Diário de Missões](docs/images/stage19_journal_quests.png) | ![Coleção de Relíquias](docs/images/stage19_journal_relics.png) |
+
+| Mapa de Exploração & Portais de Desafio | Desafio Especial Jogável (Precisão Subterrânea) |
+| :---: | :---: |
+| ![Mapa de Exploração](docs/images/stage19_journal_map.png) | ![Desafio Especial Precisão](docs/images/stage19_special_challenge.png) |
+
+---
+
 ## Novidades — Etapa 18 (`v1.18.0` — Kyra: Raposa do Núcleo Espiritual, Evolução, Montaria e Manto de Chakra)
 
 - **Nova Companheira Espiritual Original — Kyra (`Scripts/kyra/` + `Scenes/kyra_pet.tscn`):** raposa espiritual de **nove caudas animadas** com sprites 3D→2D originais em 4 formas distintas (`pastas/kyra/`: Mascote Companheira, Modo Baryon, Forma Evoluída/Montaria e Manto de Chakra) + 10 efeitos sonoros originais (`pastas/audio/sfx_kyra_*.wav`).

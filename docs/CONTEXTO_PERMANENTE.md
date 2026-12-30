@@ -132,3 +132,30 @@ Arquitetura modular em `Scripts/kyra/`:
   - Ativação do servidor externo Supabase para ranking global multi-dispositivo (aguardando URL pública e chave `anon` do projeto Supabase).
   - Validação em aparelho Android físico (todos os testes mobile foram feitos em Godot 4.8 e viewports emulados no navegador).
   - Integração (`merge`) de `develop` → `main` (aguardando autorização explícita).
+
+---
+
+## 10. ETAPA 19 — GRANDE EXPANSÃO: EXPLORAÇÃO, SEGREDOS, MISSÕES E RECOMPENSAS (`v1.19.0`)
+
+- **Versão atualizada:** `v1.19.0` (fonte única `GameProgress.GAME_VERSION` + `project.godot`).
+- **Novo Autoload & Persistência Independente (`Scripts/exploration/exploration_manager.gd` + `exploration_catalog.gd`):**
+  - Salva integralmente em `user://exploration_v1.json` (Desktop) e `localStorage["android_cavern_exploration_v1"]` (Web), 100% retrocompatível e isolado de `save_progress.json` / `player_profile.json` / ranking.
+  - Controle anti-farming garantido: cada segredo, relíquia, baú, desafio especial e resgate de missão concede recompensas no máximo uma vez.
+- **Áreas Secretas e Barreiras Espirituais (`SecretZone` + `SpiritBarrier` + `ExplorationSpawner`):**
+  - **8 áreas secretas** (2 por mundo nos 4 mundos) com plataformas rúnicas opcionais (`one_way_collision = true`) que não obstruem rotas de campanha ou speedrun.
+  - **Barreiras Espirituais (`SpiritBarrier`):** só podem ser rompidas pelas habilidades espirituais da **Kyra** (*Bomba Bijuu*, *Super Bomba Bijuu* ou *Onda de Choque*), e seu estado rompido persiste no save.
+  - **Sentido Espiritual da Kyra (`PetController`):** sinalizador pulsante `(!)` acima da Kyra ao se aproximar (`<= 165px`) de segredos não descobertos ou barreiras intactas.
+- **Sistema de Missões (`10` missões integradas):**
+  - Cobre progressão principal, descoberta de segredos, coleta de moedas, combate, habilidades da Kyra, evolução/montaria da Kyra, coleção de relíquias, abertura de baús, encontros com NPCs e desafios especiais.
+  - Progresso em tempo real + resgate explícito de recompensas (`RESGATAR +XXM`) no Diário de Exploração, preservando 100% a aritmética exata de moedas (`100 = +1 vida`).
+- **Relíquias dos 4 Mundos (`RelicPickup` — 8 itens exclusivos):**
+  - *Prisma Ancestral*, *Selo das Profundezas*, *Fragmento Lunar*, *Astrolábio Estelar*, *Coração de Brasa*, *Runa da Forja*, *Pérola Abissal* e *Coroa das Marés* — independentes de Moedas e dos **24 Cristais Energéticos**, com sprites originais (`pastas/exploration/relics_sheet.png`) e ressonância espiritual com Kyra.
+- **Baús de Tesouro em 4 Categorias (`TreasureChest` — 8 baús persistentes):**
+  - **Comum**, **Raro**, **Espiritual** (reage à proximidade da Kyra com bônus de `+20` energia natural) e **Lendário** (recompensa máxima incluindo `+1` vida extra respeitando o teto de 5 vidas), com sprites animado fechado/aberto (`pastas/exploration/chests_sheet.png`).
+- **Personagens Originais & Caixa de Diálogo Reutilizável (`ExplorerNPC` + `DialogBox`):**
+  - **4 NPCs exploradores** (1 por mundo — `pastas/exploration/npcs_sheet.png`): **Ancião Lúmen** (Cavernas), **Astrônoma Lyra** (Lua), **Ferreiro Ignis** (Núcleo) e **Oráculo Maris** (Reino Aquático), com retratos, efeito typewriter, suporte a teclado e toque/clique, dicas de segredos e registro de missões.
+- **4 Salas Jogáveis de Desafios Especiais (`ChallengePortal` + `Scenes/special_challenge.tscn`):**
+  - *Desafio 1 — Precisão Subterrânea* (6 orbes em plataformas suspensas), *Desafio 2 — Combate Orbital* (4 inimigos em baixa gravidade), *Desafio 3 — Corrida Magmática* (contra o tempo na forja) e *Desafio 4 — Mergulho Espiritual* (nado submerso + barreira da Kyra + 5 pérolas), com cronômetro, HUD própria e recompensas únicas.
+- **Diário e Mapa de Exploração (`Scenes/exploration_journal.tscn`):**
+  - Acessível pelo Menu Principal (`EXPLORAÇÃO (X PCT)`) e por `MUNDOS`, com 3 abas (**Missões**, **Relíquias** e **Mapa e Desafios** com percentual por mundo e acesso direto aos 4 Desafios Especiais).
+  - 6 efeitos sonoros originais (`pastas/audio/sfx_exp_*.wav`).
