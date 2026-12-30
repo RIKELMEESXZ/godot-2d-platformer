@@ -27,6 +27,36 @@ Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte 
 
 ---
 
+## Novidades — Etapa 17 (`v1.17.0` — Expansão Multimundos, Superfície Lunar, Moedas, Crescimento, Escudo, Stomp, D-Pad e Procedural)
+
+- **Sistema Multimundos e Seleção de Mundos (`Scenes/world_select.tscn` + `Scripts/world_registry.gd`):** novo botão **`MUNDOS`** no Menu Principal reunindo os mundos da aventura:
+  - **Mundo 1 — Cavernas Subterrâneas *(Completo: 3 fases + Arena do Senhor do Santuário)*:** preservado e enriquecido com moedas douradas, crescimento, escudo, pulo sobre inimigos e Portal Secreto.
+  - **Mundo 2 — Superfície Lunar *(Completo e 100% jogável: 3 fases + Arena Lunar)*:** baixa gravidade (`0,56x`), 3 fases exclusivas (**2-1 Crateras da Lua**, **2-2 Plataformas Orbitais** e **2-3 Cidadela Estelar**), 3 novos inimigos 3D originais (**Drone Lunar**, **Saltador Alienígena** e **Sentinela Cósmica**), 2 trilhas chiptune lunares exclusivas (`bgm_world2_lunar.wav` e `bgm_world2_boss.wav`) e o chefe exclusivo **Guardião Orbital (`9 HP`, 3 fases, intervalo global `>= 3,0s`)**, concedendo o selo **CONQUISTADOR LUNAR**.
+  - **Mundo 3 — Núcleo da Terra** e **Mundo 4 — Abismo Aquático:** planejados na arquitetura (`WorldRegistry`) e marcados de forma transparente como **`EM BREVE`** para as próximas subetapas (`17B` e `17C`), sem fases vazias ou incompletas.
+- **Economia de Moedas (`100 moedas = +1 vida extra`):** moedas douradas animadas (`Scenes/coin.tscn`), separadas dos **24 Cristais Energéticos**, com contador próprio na HUD, preservação de moedas excedentes ao ganhar vida extra e bloqueio de vidas extras em modo Treino/Revanche.
+- **Forma Ampliada (`NORMAL` → `AMPLIADO`):** ao acumular moedas na fase (`15` moedas) ou atingir o marco de 100 moedas já com 5 vidas, o protagonista cresce (`1,25×`) com verificação de segurança contra tetos baixos (`test_move`) e absorve **1 impacto** de inimigo/projétil (encolhendo com `1,0s` de invulnerabilidade sem perder vida).
+- **Sistema de Espada & Escudo + Pulo sobre Inimigos (*Stomp*):**
+  - **Escudo Frontal (`V` / `K` no teclado ou botão virtual no touchscreen):** bloqueia ataques e projéteis vindos da frente com barra de energia finita (`1,6s`), recarga gradual e *guard-break* (`1,2s`), sem invulnerabilidade permanente.
+  - **Stomp (Pulo sobre Inimigos):** cair sobre inimigos pisáveis (*Patrulheiro Clássico*, *Patrulheiro Terrestre*, *Voador*, *Drone Lunar*, *Saltador Alienígena*) aplica `1` de dano com quique (`-215 px/s`) sem ferir o jogador; inimigos blindados (*Sentinela Escudada*, *Atirador*, *Sentinela Cósmica*) e chefes bloqueiam o *stomp*.
+- **Controles Clássicos Reformulados (`Scenes/touch_controls.tscn`):** **D-Pad completo em 4 direções** (`↑`, `↓`, `←`, `→`) à esquerda e **Espada**, **Escudo**, **Pulo**, **Dash** e **Pausa** à direita, com multitoque real e zero sobreposição.
+- **Portais Secretos Animados (`Scenes/secret_portal.tscn`):** vórtice animado na Fase 1 conectando diretamente à Superfície Lunar (e portal de retorno em `2-1`), preservando moedas e cristais sem alterar o ranking oficial da campanha.
+- **Protótipo de Fase Aleatória com Seed (`Scenes/procedural_stage.tscn`):** gerador determinístico por seed numérica com módulos garantidamente completáveis nos biomas **Caverna** e **Lunar**, permitindo jogar a mesma seed ou sortear novas.
+- **Diagnóstico Técnico do Ranking Global ([docs/RANKING_GLOBAL_ANALISE.md](docs/RANKING_GLOBAL_ANALISE.md)):** análise completa explicando por que o GitHub Pages (estático) mantém o ranking local hoje e comparando Supabase (já estruturado em `supabase/`), Cloudflare Workers + D1, Firebase e API própria.
+
+| Menu Principal (`v1.17.0` + `MUNDOS`) | Seleção de Mundos (Mundo 1 & 2 Jogáveis) |
+| :---: | :---: |
+| ![Menu Principal v1.17.0](docs/images/stage17_main_menu.png) | ![Seleção de Mundos](docs/images/stage17_world_select.png) |
+
+| Mundo 2 — Superfície Lunar (Baixa Gravidade) | Arena Lunar — Chefe Guardião Orbital |
+| :---: | :---: |
+| ![Mundo 2 Superfície Lunar](docs/images/stage17_world2_lunar.png) | ![Chefe Guardião Orbital](docs/images/stage17_world2_boss.png) |
+
+| Controles D-Pad 4-Direções + Escudo + Moedas | Protótipo de Fase Aleatória com Seed |
+| :---: | :---: |
+| ![Controles D-Pad e Escudo](docs/images/stage17_controls_dpad_shield.png) | ![Fase Procedural com Seed](docs/images/stage17_procedural.png) |
+
+---
+
 ## Novidades — Etapa 16 (`v1.16.0` — Créditos, Versão Oficial e Polimento Mobile)
 
 - **Tela de Créditos Reformulada ([Scenes/titlescream.tscn](Scenes/titlescream.tscn)):** identidade retrô preservada exibindo **Desenvolvedor: `RK7 TTS`**, campos de nomes de equipe/colaboradores organizados em branco para preenchimento futuro, atribuição CC BY 3.0 do mascote Android e a **versão oficial `v1.16.0`** alimentada diretamente pela constante única `GameProgress.GAME_VERSION` (`project.godot` + `Scripts/progress_manager.gd`).
@@ -177,9 +207,10 @@ O jogo conta com a arquitetura completa de **cronômetro individual por fase e r
 | Mover para a esquerda | `←` (Seta Esquerda) ou `A` |
 | Mover para a direita | `→` (Seta Direita) ou `D` |
 | Pular *(altura variável)* | `Z` ou `↑` (Seta para Cima) |
-| Atacar | `X` |
+| Atacar (Espada) | `X` |
+| Defender (Escudo Frontal) | `V` ou `K` |
 | Dash Energético *(esquiva + sobrecarga)* | `Shift` ou `C` |
-| Mirar ataque (cima / baixo no ar) | `↑` / `↓` |
+| Mirar ataque / Entrar em Portais Secretos | `↑` / `W` e `↓` |
 | Pausar / Continuar | `Esc` |
 
 ### Celulares e Tablets (Touchscreen)
@@ -188,11 +219,12 @@ Os controles virtuais em pixel art aparecem automaticamente em dispositivos com 
 
 | Botão | Posição na Tela | Ação |
 | :---: | --- | --- |
-| `←` / `→` | Canto inferior esquerdo | Movimentação contínua para esquerda e direita |
-| `⚔` | Canto inferior direito (interno) | Atacar *(mesma ação `attack` do teclado)* |
-| `⚡` | Acima do botão de pulo | Dash Energético *(mesma ação `dash` do teclado)* |
-| `↑` | Canto inferior direito (externo) | Pular *(suporta altura variável, Jump Buffer e Coyote Time)* |
-| `\|\|` | Canto superior direito (abaixo da HUD) | Pausar e retomar a partida |
+| `↑` `↓` `←` `→` (D-Pad) | Canto inferior esquerdo | Movimentação, mira vertical e interação com Portais Secretos |
+| `⚔` (Espada) | Canto inferior direito (interno) | Atacar *(mesma ação `attack` do teclado)* |
+| `🛡` (Escudo) | Acima da Espada | Defesa frontal com energia finita *(mesma ação `shield`)* |
+| `⚡` (Dash) | Acima do Pulo | Dash Energético *(mesma ação `dash` do teclado)* |
+| `↑` (Pulo) | Canto inferior direito (externo) | Pular *(suporta altura variável, Jump Buffer e Coyote Time)* |
+| `\|\|` (Pausa) | Canto superior direito (abaixo da HUD) | Pausar e retomar a partida |
 
 ---
 
@@ -241,7 +273,7 @@ Os controles virtuais em pixel art aparecem automaticamente em dispositivos com 
 ## Créditos e Licenças
 
 - **Desenvolvedor:** **RK7 TTS**
-- **Versão atual:** `v1.16.0` *(exibida diretamente na tela **CRÉDITOS** dentro do jogo via `GameProgress.GAME_VERSION`)*
+- **Versão atual:** `v1.17.0` *(exibida diretamente na tela **CRÉDITOS** dentro do jogo via `GameProgress.GAME_VERSION`)*
 - A tela de créditos interna (`Scenes/titlescream.tscn`) está organizada para futuras atribuições de equipe/colaboradores, preservando o recurso original `pastas/letras.png` no repositório.
 
 ### Atribuição do Mascote Android (CC BY 3.0)
