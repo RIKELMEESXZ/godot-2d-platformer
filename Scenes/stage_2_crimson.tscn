@@ -268,7 +268,7 @@ crystal_id = "stage_2_c8"
 stage_id = "stage_2"
 
 [node name="ShieldedSentinel1" parent="." instance=ExtResource("26_ss")]
-position = Vector2(1440, 206)
+position = Vector2(1780, 272)
 
 [node name="CrumblingPlatform1" parent="." instance=ExtResource("24_crumb")]
 position = Vector2(790, 232)
