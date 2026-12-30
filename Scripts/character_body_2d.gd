@@ -275,8 +275,9 @@ func _physics_process(delta: float) -> void:
 	velocity.x += conveyor_velocity
 	velocity += wind_velocity * 60.0 * delta
 
+	var pre_move_vy: float = velocity.y
 	move_and_slide()
-	_update_movement_juice(delta, x_input)
+	_update_movement_juice(delta, x_input, pre_move_vy)
 	_attack_logic(delta)
 	_animation(x_input)
 
@@ -595,9 +596,9 @@ func _configure_smooth_camera() -> void:
 	cam.position_smoothing_speed = 7.5
 
 
-func _update_movement_juice(delta: float, x_input: float) -> void:
+func _update_movement_juice(delta: float, x_input: float, pre_move_vy: float = 0.0) -> void:
 	var now_floor := is_on_floor()
-	if now_floor and not _was_on_floor and not water_mode:
+	if now_floor and not _was_on_floor and not water_mode and pre_move_vy > 110.0:
 		_squash_vec = Vector2(1.16, 0.86)
 		CombatVFX.play_land_sfx(self)
 		CombatVFX.spawn_landing_dust(self, global_position + Vector2(0.0, 8.0))
@@ -635,12 +636,14 @@ func _update_camera_shake(delta: float) -> void:
 		_shake_timer = 0.0
 		return
 
-	# Look-ahead suave 2.5D na direcao do olhar + zoom sutil em montaria (sem afetar arenas de chefe fixas)
+	# Look-ahead suave 2.5D ao correr + zoom sutil em montaria (retorna limpo para Vector2.ZERO quando parado)
 	var parent_path: String = get_parent().scene_file_path if get_parent() else ""
 	var in_boss_arena: bool = parent_path.contains("boss_arena")
 	if not in_boss_arena:
-		var target_look := Vector2((1.0 if look_dir.x >= 0.0 else -1.0) * 14.0, 0.0)
-		_cam_look_offset = _cam_look_offset.lerp(target_look, minf(1.0, delta * 4.2))
+		var target_look := Vector2((1.0 if look_dir.x >= 0.0 else -1.0) * 14.0, 0.0) if absf(velocity.x) > 25.0 else Vector2.ZERO
+		_cam_look_offset = _cam_look_offset.lerp(target_look, minf(1.0, delta * 5.0))
+		if target_look == Vector2.ZERO and _cam_look_offset.length() < 0.25:
+			_cam_look_offset = Vector2.ZERO
 		var target_zoom := Vector2(0.94, 0.94) if bool(get_meta("kyra_mounted", false)) else Vector2.ONE
 		cam.zoom = cam.zoom.lerp(target_zoom, minf(1.0, delta * 3.5))
 	else:

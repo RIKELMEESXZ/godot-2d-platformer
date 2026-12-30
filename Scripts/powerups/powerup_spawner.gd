@@ -25,7 +25,7 @@ static func attach_to_stage(stage: Node, _player: CharacterBody2D) -> void:
 		"res://Scenes/Main.tscn":
 			# Fase 1: Essencia de Velocidade + Bloco Destrutivel + Orbe de Salto + Portao de Evolucao bem espacados fora da entrada
 			_add_pickup(container, "SPEED_ESSENCE", Vector2(212.0, 256.0))
-			_add_block(container, "blk_w1_1", "ENERGY_CORE", Vector2(364.0, 240.0), false)
+			_add_block(container, "blk_w1_1", "ENERGY_CORE", Vector2(212.0, 214.0), false)
 			_add_pickup(container, "JUMP_ORB", Vector2(468.0, 260.0))
 			_add_evo_alcove(container, "gate_w1_amp", PowerupCatalog.HERO_FORM_AMPLIFIED, "KYRA_ESSENCE", Vector2(612.0, 198.0))
 
