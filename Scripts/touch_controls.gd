@@ -30,12 +30,18 @@ var _touch_holding: Dictionary = {
 	"attack": false,
 	"shield": false,
 	"dash": false,
+	"kyra_bijuu": false,
+	"kyra_mode": false,
+	"kyra_mount": false,
 }
 var _pause_finger: int = -1
 var _was_paused: bool = false
 var _web_poll_accum: float = 0.0
 var _context_btn: Button = null
 var _context_target: Node = null
+var kyra_bijuu_btn: PanelContainer = null
+var kyra_mode_btn: PanelContainer = null
+var kyra_mount_btn: PanelContainer = null
 
 var _tex_normal: Dictionary = {}
 var _tex_pressed: Dictionary = {}
@@ -44,6 +50,7 @@ var _tex_pressed: Dictionary = {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_button_textures()
+	_create_mascot_touch_buttons()
 	_create_context_interact_button()
 	_apply_button_visuals()
 
@@ -85,6 +92,10 @@ func _process(delta: float) -> void:
 			_release_all_gameplay_touches()
 		_apply_visibility()
 		_apply_button_visuals()
+	elif root_control and root_control.visible:
+		var want_mascot := _has_active_mascot()
+		if kyra_bijuu_btn and kyra_bijuu_btn.visible != want_mascot:
+			_apply_visibility()
 	_refresh_contextual_interact()
 
 
@@ -139,12 +150,24 @@ func _build_button_textures() -> void:
 		_tex_pressed[k] = p
 
 
+func _has_active_mascot() -> bool:
+	var pm := GameProgress.current
+	return pm != null and pm.has_active_mascot()
+
+
 func _apply_visibility() -> void:
 	var active := is_visible_active()
 	if root_control:
 		root_control.visible = active
 	if gameplay_controls:
 		gameplay_controls.visible = active and not get_tree().paused
+	var show_mascot := active and not get_tree().paused and _has_active_mascot()
+	if kyra_bijuu_btn:
+		kyra_bijuu_btn.visible = show_mascot
+	if kyra_mode_btn:
+		kyra_mode_btn.visible = show_mascot
+	if kyra_mount_btn:
+		kyra_mount_btn.visible = show_mascot
 
 
 func _update_safe_layout() -> void:
@@ -232,6 +255,64 @@ func _update_safe_layout() -> void:
 		_context_btn.offset_right = 52.0
 		_context_btn.offset_bottom = -(pad_bottom + 14.0)
 		_context_btn.offset_top = -(pad_bottom + 42.0)
+
+	if kyra_bijuu_btn:
+		kyra_bijuu_btn.offset_right = -(pad_right + 108.0)
+		kyra_bijuu_btn.offset_left = -(pad_right + 142.0)
+		kyra_bijuu_btn.offset_bottom = -pad_bottom
+		kyra_bijuu_btn.offset_top = -(pad_bottom + 30.0)
+
+	if kyra_mode_btn:
+		kyra_mode_btn.offset_right = -(pad_right + 108.0)
+		kyra_mode_btn.offset_left = -(pad_right + 142.0)
+		kyra_mode_btn.offset_bottom = -(pad_bottom + 44.0)
+		kyra_mode_btn.offset_top = -(pad_bottom + 74.0)
+
+	if kyra_mount_btn:
+		kyra_mount_btn.offset_right = -(pad_right + 150.0)
+		kyra_mount_btn.offset_left = -(pad_right + 184.0)
+		kyra_mount_btn.offset_bottom = -pad_bottom
+		kyra_mount_btn.offset_top = -(pad_bottom + 30.0)
+
+
+func _create_mascot_touch_buttons() -> void:
+	if gameplay_controls == null or kyra_bijuu_btn != null:
+		return
+	kyra_bijuu_btn = _make_mascot_pill("KyraBijuuBtn", "HAB", Color("#c084fc"))
+	kyra_mode_btn = _make_mascot_pill("KyraModeBtn", "MOD", Color("#fbbf24"))
+	kyra_mount_btn = _make_mascot_pill("KyraMountBtn", "MNT", Color("#fb923c"))
+
+
+func _make_mascot_pill(btn_name: String, caption: String, border_col: Color) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.name = btn_name
+	p.visible = false
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.anchor_left = 1.0
+	p.anchor_top = 1.0
+	p.anchor_right = 1.0
+	p.anchor_bottom = 1.0
+	p.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.05, 0.06, 0.14, 0.72)
+	st.border_color = border_col
+	st.set_border_width_all(2)
+	st.content_margin_left = 2.0
+	st.content_margin_right = 2.0
+	st.content_margin_top = 2.0
+	st.content_margin_bottom = 2.0
+	p.add_theme_stylebox_override("panel", st)
+	var lbl := Label.new()
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.text = caption
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_color_override("font_color", border_col)
+	lbl.add_theme_font_size_override("font_size", 8)
+	p.add_child(lbl)
+	gameplay_controls.add_child(p)
+	return p
 
 
 func _create_context_interact_button() -> void:
@@ -331,6 +412,12 @@ func _hit_test_button(pos: Vector2, allow_pause: bool) -> String:
 		return "shield"
 	if dash_btn and dash_btn.visible and dash_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
 		return "dash"
+	if kyra_bijuu_btn and kyra_bijuu_btn.visible and kyra_bijuu_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "kyra_bijuu"
+	if kyra_mode_btn and kyra_mode_btn.visible and kyra_mode_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "kyra_mode"
+	if kyra_mount_btn and kyra_mount_btn.visible and kyra_mount_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "kyra_mount"
 	if left_btn and left_btn.visible and left_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
 		return "left"
 	if right_btn and right_btn.visible and right_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
@@ -385,7 +472,7 @@ func _handle_touch_drag(finger_idx: int, pos: Vector2) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	if hit in ["left", "right", "up", "down", "jump", "attack", "shield", "dash"]:
+	if hit in ["left", "right", "up", "down", "jump", "attack", "shield", "dash", "kyra_bijuu", "kyra_mode", "kyra_mount"]:
 		_active_touches[finger_idx] = hit
 		_touch_order.erase(finger_idx)
 		_touch_order.append(finger_idx)
@@ -424,6 +511,9 @@ func _sync_input_actions() -> void:
 	var want_attack := false
 	var want_shield := false
 	var want_dash := false
+	var want_kb := false
+	var want_km := false
+	var want_kt := false
 
 	if not get_tree().paused and is_visible_active():
 		# Se esquerda e direita estiverem pressionadas juntas, priorizar o toque mais recente
@@ -444,6 +534,12 @@ func _sync_input_actions() -> void:
 				want_shield = true
 			elif k == "dash":
 				want_dash = true
+			elif k == "kyra_bijuu":
+				want_kb = true
+			elif k == "kyra_mode":
+				want_km = true
+			elif k == "kyra_mount":
+				want_kt = true
 		want_left = (latest_dir == "left")
 		want_right = (latest_dir == "right")
 
@@ -456,6 +552,9 @@ func _sync_input_actions() -> void:
 	_set_touch_action("attack", want_attack)
 	_set_touch_action("shield", want_shield)
 	_set_touch_action("dash", want_dash)
+	_set_touch_action("kyra_bijuu", want_kb)
+	_set_touch_action("kyra_mode", want_km)
+	_set_touch_action("kyra_mount", want_kt)
 
 
 func _set_touch_action(action_name: String, pressed: bool) -> void:
@@ -481,6 +580,9 @@ func _release_all_gameplay_touches() -> void:
 	_set_touch_action("attack", false)
 	_set_touch_action("shield", false)
 	_set_touch_action("dash", false)
+	_set_touch_action("kyra_bijuu", false)
+	_set_touch_action("kyra_mode", false)
+	_set_touch_action("kyra_mount", false)
 
 
 func _trigger_pause_toggle() -> void:

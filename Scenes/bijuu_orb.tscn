@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scripts/kyra/bijuu_orb.gd" id="1_orb"]
+[ext_resource type="Texture2D" path="res://pastas/kyra/bijuu_orb.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_orb"]
+radius = 8.0
+
+[node name="BijuuOrb" type="Area2D"]
+z_index = 6
+collision_layer = 8
+collision_mask = 37
+script = ExtResource("1_orb")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_tex")
+hframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_orb")
