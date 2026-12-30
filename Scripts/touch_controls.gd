@@ -20,6 +20,16 @@ var _force_visible: bool = false
 
 var _active_touches: Dictionary = {} # finger_index (int) -> button_key (String)
 var _touch_order: Array[int] = []
+var _dpad_finger: int = -1
+var _dpad_dir_state: Dictionary = {
+	"dir": "neutral",
+	"vec": Vector2i.ZERO,
+	"left": false,
+	"right": false,
+	"up": false,
+	"down": false,
+}
+var dpad_8way: DPad8Way = null
 var _touch_holding: Dictionary = {
 	"ui_left": false,
 	"ui_right": false,
@@ -50,6 +60,7 @@ var _tex_pressed: Dictionary = {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_button_textures()
+	_create_dpad_8way()
 	_create_mascot_touch_buttons()
 	_create_context_interact_button()
 	_apply_button_visuals()
@@ -62,6 +73,38 @@ func _ready() -> void:
 		vp.size_changed.connect(_update_safe_layout)
 	_update_safe_layout()
 	call_deferred("_deferred_init_check")
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_release_all_gameplay_touches()
+		_pause_finger = -1
+		_apply_button_visuals()
+
+
+func _create_dpad_8way() -> void:
+	if gameplay_controls == null or dpad_8way != null:
+		return
+	dpad_8way = DPad8Way.new()
+	dpad_8way.name = "DPad8Way"
+	dpad_8way.anchor_left = 0.0
+	dpad_8way.anchor_top = 1.0
+	dpad_8way.anchor_right = 0.0
+	dpad_8way.anchor_bottom = 1.0
+	dpad_8way.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	gameplay_controls.add_child(dpad_8way)
+	# Manter nos legados invisiveis apenas como ancoras nao sobrepostas para compatibilidade
+	for legacy_dir: TextureRect in [left_btn, right_btn, up_btn, down_btn]:
+		if legacy_dir != null:
+			legacy_dir.modulate.a = 0.0
+
+
+func get_dpad_control() -> DPad8Way:
+	return dpad_8way
+
+
+func get_dpad_direction() -> String:
+	return str(_dpad_dir_state.get("dir", "neutral"))
 
 
 func _deferred_init_check() -> void:
@@ -219,6 +262,13 @@ func _update_safe_layout() -> void:
 		down_btn.offset_right = pad_left + 68.0
 		down_btn.offset_bottom = -(pad_bottom - 2.0)
 		down_btn.offset_top = -(pad_bottom + 32.0)
+
+	if dpad_8way:
+		dpad_8way.offset_left = pad_left - 2.0
+		dpad_8way.offset_right = pad_left + 104.0
+		dpad_8way.offset_bottom = -(pad_bottom - 2.0)
+		dpad_8way.offset_top = -(pad_bottom + 104.0)
+		dpad_8way.queue_redraw()
 
 	if jump_btn:
 		jump_btn.offset_right = -pad_right
@@ -418,14 +468,8 @@ func _hit_test_button(pos: Vector2, allow_pause: bool) -> String:
 		return "kyra_mode"
 	if kyra_mount_btn and kyra_mount_btn.visible and kyra_mount_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
 		return "kyra_mount"
-	if left_btn and left_btn.visible and left_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
-		return "left"
-	if right_btn and right_btn.visible and right_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
-		return "right"
-	if up_btn and up_btn.visible and up_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
-		return "up"
-	if down_btn and down_btn.visible and down_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
-		return "down"
+	if dpad_8way and dpad_8way.visible and dpad_8way.contains_touch_point(pos):
+		return "dpad"
 	return ""
 
 
@@ -449,11 +493,30 @@ func _handle_touch_down(finger_idx: int, pos: Vector2) -> void:
 		_fire_active_interactable()
 		return
 
+	if hit == "dpad" and dpad_8way != null:
+		_dpad_finger = finger_idx
+		_update_dpad_from_point(pos, true)
+		return
+
 	_active_touches[finger_idx] = hit
 	_touch_order.erase(finger_idx)
 	_touch_order.append(finger_idx)
-	if hit == "up":
-		_fire_active_interactable()
+	_sync_input_actions()
+	_apply_button_visuals()
+
+
+func _update_dpad_from_point(pos: Vector2, is_initial_press: bool) -> void:
+	if dpad_8way == null:
+		return
+	var prev_dir := str(_dpad_dir_state.get("dir", "neutral"))
+	var next_state := dpad_8way.update_from_global_point(pos)
+	var next_dir := str(next_state.get("dir", "neutral"))
+	_dpad_dir_state = next_state
+	if next_dir != prev_dir:
+		if next_dir != "neutral" and (is_initial_press or prev_dir != "neutral"):
+			GameSettings.trigger_haptic_event("menu")
+		if next_dir == "up" and is_initial_press:
+			_fire_active_interactable()
 	_sync_input_actions()
 	_apply_button_visuals()
 
@@ -461,18 +524,22 @@ func _handle_touch_down(finger_idx: int, pos: Vector2) -> void:
 func _handle_touch_drag(finger_idx: int, pos: Vector2) -> void:
 	if finger_idx == _pause_finger:
 		return
+	if finger_idx == _dpad_finger:
+		get_viewport().set_input_as_handled()
+		_update_dpad_from_point(pos, false)
+		return
 	if not _active_touches.has(finger_idx):
 		return
 
 	var hit := _hit_test_button(pos, false)
 	var prev: String = _active_touches[finger_idx]
 
-	# Permitir deslizar suavemente o polegar entre esquerda e direita ou soltar ao sair do botao
+	# Permitir deslizar suavemente o polegar entre botoes de acao ou soltar ao sair
 	if hit == prev:
 		get_viewport().set_input_as_handled()
 		return
 
-	if hit in ["left", "right", "up", "down", "jump", "attack", "shield", "dash", "kyra_bijuu", "kyra_mode", "kyra_mount"]:
+	if hit in ["jump", "attack", "shield", "dash", "kyra_bijuu", "kyra_mode", "kyra_mount"]:
 		_active_touches[finger_idx] = hit
 		_touch_order.erase(finger_idx)
 		_touch_order.append(finger_idx)
@@ -489,6 +556,14 @@ func _handle_touch_up(finger_idx: int) -> void:
 	var handled := false
 	if finger_idx == _pause_finger:
 		_pause_finger = -1
+		handled = true
+
+	if finger_idx == _dpad_finger:
+		_dpad_finger = -1
+		_dpad_dir_state = {"dir": "neutral", "vec": Vector2i.ZERO, "left": false, "right": false, "up": false, "down": false}
+		if dpad_8way != null:
+			dpad_8way.reset_state()
+		_sync_input_actions()
 		handled = true
 
 	if _active_touches.has(finger_idx):
@@ -516,17 +591,14 @@ func _sync_input_actions() -> void:
 	var want_kt := false
 
 	if not get_tree().paused and is_visible_active():
-		# Se esquerda e direita estiverem pressionadas juntas, priorizar o toque mais recente
-		var latest_dir := ""
+		if _dpad_finger != -1:
+			want_left = bool(_dpad_dir_state.get("left", false))
+			want_right = bool(_dpad_dir_state.get("right", false))
+			want_up = bool(_dpad_dir_state.get("up", false))
+			want_down = bool(_dpad_dir_state.get("down", false))
 		for idx in _touch_order:
 			var k: String = _active_touches.get(idx, "")
-			if k == "left" or k == "right":
-				latest_dir = k
-			elif k == "up":
-				want_up = true
-			elif k == "down":
-				want_down = true
-			elif k == "jump":
+			if k == "jump":
 				want_jump = true
 			elif k == "attack":
 				want_attack = true
@@ -540,12 +612,11 @@ func _sync_input_actions() -> void:
 				want_km = true
 			elif k == "kyra_mount":
 				want_kt = true
-		want_left = (latest_dir == "left")
-		want_right = (latest_dir == "right")
 
+	var want_pure_up := (not get_tree().paused and is_visible_active() and _dpad_finger != -1 and str(_dpad_dir_state.get("dir", "")) == "up")
 	_set_touch_action("ui_left", want_left)
 	_set_touch_action("ui_right", want_right)
-	_set_touch_action("interact", want_up)
+	_set_touch_action("interact", want_pure_up)
 	_set_touch_action("ui_up", want_up)
 	_set_touch_action("ui_down", want_down)
 	_set_touch_action("jump", want_jump)
@@ -571,6 +642,10 @@ func _set_touch_action(action_name: String, pressed: bool) -> void:
 func _release_all_gameplay_touches() -> void:
 	_active_touches.clear()
 	_touch_order.clear()
+	_dpad_finger = -1
+	_dpad_dir_state = {"dir": "neutral", "vec": Vector2i.ZERO, "left": false, "right": false, "up": false, "down": false}
+	if dpad_8way != null:
+		dpad_8way.reset_state()
 	_set_touch_action("ui_left", false)
 	_set_touch_action("ui_right", false)
 	_set_touch_action("interact", false)

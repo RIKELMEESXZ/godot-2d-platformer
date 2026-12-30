@@ -308,7 +308,8 @@ func _physics_process(delta: float) -> void:
 	elif _wall_coyote_timer > 0.0:
 		_wall_coyote_timer = maxf(0.0, _wall_coyote_timer - delta)
 
-	if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_up"):
+	# Pulo exclusivamente via acao dedicada "jump" (Cima no D-Pad/teclado NAO dispara pulo automatico em terra)
+	if Input.is_action_just_pressed("jump"):
 		_jump_buffer_timer = JUMP_BUFFER_TIME
 	else:
 		_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
@@ -343,9 +344,9 @@ func _physics_process(delta: float) -> void:
 			GameSettings.trigger_haptic_event("jump")
 			CombatVFX.spawn_portal_burst(self, global_position + Vector2(0.0, 6.0), Color("#38bdf8"))
 
-	# Controle variavel da altura do pulo ao soltar o botao durante a subida
+	# Controle variavel da altura do pulo ao soltar o botao dedicado durante a subida
 	var cut_mult := jump_cut_override if jump_cut_override > 0.0 else JUMP_CUT_MULTIPLIER
-	if (Input.is_action_just_released("jump") or Input.is_action_just_released("ui_up")) and velocity.y < -100.0:
+	if Input.is_action_just_released("jump") and velocity.y < -100.0:
 		velocity.y *= cut_mult
 
 	# Correcao suave de quina no teto: impede travar em quinas por 2-3 px durante salto ascendente
