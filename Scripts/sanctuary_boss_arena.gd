@@ -88,6 +88,9 @@ func _on_boss_defeated() -> void:
 
 	var boss_pos := boss.global_position if is_instance_valid(boss) else Vector2(320.0, 220.0)
 	CombatVFX.play_boss_victory_sfx(self)
+	GameSettings.trigger_haptic_event("boss_defeat", true)
+	if ExplorationManager.current != null:
+		ExplorationManager.current.on_boss_defeated("world_1_boss")
 
 	var pm := GameProgress.ensure(get_tree())
 	if pm:

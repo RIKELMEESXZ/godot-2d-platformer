@@ -24,6 +24,7 @@ var _touch_holding: Dictionary = {
 	"ui_left": false,
 	"ui_right": false,
 	"interact": false,
+	"ui_up": false,
 	"ui_down": false,
 	"jump": false,
 	"attack": false,
@@ -33,6 +34,8 @@ var _touch_holding: Dictionary = {
 var _pause_finger: int = -1
 var _was_paused: bool = false
 var _web_poll_accum: float = 0.0
+var _context_btn: Button = null
+var _context_target: Node = null
 
 var _tex_normal: Dictionary = {}
 var _tex_pressed: Dictionary = {}
@@ -41,6 +44,7 @@ var _tex_pressed: Dictionary = {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_button_textures()
+	_create_context_interact_button()
 	_apply_button_visuals()
 
 	controls_enabled = _detect_touch_device()
@@ -81,6 +85,7 @@ func _process(delta: float) -> void:
 			_release_all_gameplay_touches()
 		_apply_visibility()
 		_apply_button_visuals()
+	_refresh_contextual_interact()
 
 
 func set_touch_enabled(enabled: bool) -> void:
@@ -222,6 +227,73 @@ func _update_safe_layout() -> void:
 		pause_btn.offset_top = pad_top_pause
 		pause_btn.offset_bottom = pad_top_pause + 28.0
 
+	if _context_btn:
+		_context_btn.offset_left = -52.0
+		_context_btn.offset_right = 52.0
+		_context_btn.offset_bottom = -(pad_bottom + 14.0)
+		_context_btn.offset_top = -(pad_bottom + 42.0)
+
+
+func _create_context_interact_button() -> void:
+	if gameplay_controls == null or is_instance_valid(_context_btn):
+		return
+	var btn := Button.new()
+	btn.name = "ContextInteractBtn"
+	btn.text = "PORTAL"
+	btn.visible = false
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_filter = Control.MOUSE_FILTER_STOP
+	btn.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.14, 0.24, 0.88)
+	style.border_color = Color("#3ddc84")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(4)
+	btn.add_theme_stylebox_override("normal", style)
+	btn.add_theme_stylebox_override("hover", style)
+	btn.add_theme_stylebox_override("pressed", style)
+	btn.add_theme_color_override("font_color", Color("#fef08a"))
+	btn.add_theme_font_size_override("font_size", 9)
+	btn.pressed.connect(func() -> void:
+		GameSettings.trigger_haptic_event("menu")
+		_fire_active_interactable()
+	)
+	gameplay_controls.add_child(btn)
+	_context_btn = btn
+
+
+func _find_active_interactable() -> Node:
+	var nodes := get_tree().get_nodes_in_group("active_interactable")
+	for n: Node in nodes:
+		if is_instance_valid(n) and n.has_method("trigger_interaction"):
+			return n
+	return null
+
+
+func _refresh_contextual_interact() -> void:
+	if not is_instance_valid(_context_btn):
+		return
+	if not is_visible_active() or get_tree().paused:
+		_context_target = null
+		_context_btn.visible = false
+		return
+	var target := _find_active_interactable()
+	_context_target = target
+	if is_instance_valid(target):
+		var lbl := str(target.get_meta("interact_label", "ENTRAR"))
+		_context_btn.text = lbl
+		_context_btn.visible = true
+	else:
+		_context_btn.visible = false
+
+
+func _fire_active_interactable() -> bool:
+	var target := _find_active_interactable()
+	if not is_instance_valid(target):
+		return false
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	return bool(target.call("trigger_interaction", player))
+
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -249,6 +321,8 @@ func _hit_test_button(pos: Vector2, allow_pause: bool) -> String:
 		return "pause"
 	if get_tree().paused:
 		return ""
+	if is_instance_valid(_context_btn) and _context_btn.visible and _context_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "context_interact"
 	if jump_btn and jump_btn.visible and jump_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
 		return "jump"
 	if attack_btn and attack_btn.visible and attack_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
@@ -278,15 +352,21 @@ func _handle_touch_down(finger_idx: int, pos: Vector2) -> void:
 	if hit == "pause":
 		if _pause_finger == -1:
 			_pause_finger = finger_idx
-			GameSettings.trigger_haptic(10)
+			GameSettings.trigger_haptic_event("menu")
 			_apply_button_visuals()
 			_trigger_pause_toggle()
+		return
+
+	if hit == "context_interact":
+		GameSettings.trigger_haptic_event("menu")
+		_fire_active_interactable()
 		return
 
 	_active_touches[finger_idx] = hit
 	_touch_order.erase(finger_idx)
 	_touch_order.append(finger_idx)
-	GameSettings.trigger_haptic(12)
+	if hit == "up":
+		_fire_active_interactable()
 	_sync_input_actions()
 	_apply_button_visuals()
 
@@ -370,6 +450,7 @@ func _sync_input_actions() -> void:
 	_set_touch_action("ui_left", want_left)
 	_set_touch_action("ui_right", want_right)
 	_set_touch_action("interact", want_up)
+	_set_touch_action("ui_up", want_up)
 	_set_touch_action("ui_down", want_down)
 	_set_touch_action("jump", want_jump)
 	_set_touch_action("attack", want_attack)
@@ -394,6 +475,7 @@ func _release_all_gameplay_touches() -> void:
 	_set_touch_action("ui_left", false)
 	_set_touch_action("ui_right", false)
 	_set_touch_action("interact", false)
+	_set_touch_action("ui_up", false)
 	_set_touch_action("ui_down", false)
 	_set_touch_action("jump", false)
 	_set_touch_action("attack", false)

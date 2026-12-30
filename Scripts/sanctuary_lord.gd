@@ -479,6 +479,7 @@ func _on_health_damaged(_amount: int, current_hp: int, _maximum_hp: int) -> void
 		return
 	_hit_invuln_timer = HIT_INVULN_DURATION
 	CombatVFX.play_boss_hurt_sfx(self)
+	GameSettings.trigger_haptic_event("boss_hit")
 	if anim and anim.has_animation("hurt"):
 		anim.play("hurt")
 	sprite.modulate = Color(2.0, 0.75, 1.4, 1.0)

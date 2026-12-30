@@ -441,6 +441,8 @@ func record_secret_found(secret_id: String) -> void:
 func record_enemy_defeat(enemy_kind: String) -> void:
 	if enemy_kind == "shielded_sentinel":
 		unlock_achievement("sentinel_slayer")
+	if ExplorationManager.current != null:
+		ExplorationManager.current.on_enemy_defeated()
 
 
 func _show_achievement_toast(title: String) -> void:
@@ -624,6 +626,9 @@ func collect_coin(coin_id: String = "", value: int = 1, collector: Node = null) 
 	coins += amount
 	stage_coins_earned += amount
 	total_coins_lifetime += amount
+	GameSettings.trigger_haptic_event("coin")
+	if ExplorationManager.current != null:
+		ExplorationManager.current.on_coins_gained(amount)
 
 	var gained_lives := 0
 	var grew := false
@@ -699,11 +704,17 @@ func complete_world_stage(stage_key: String, elapsed_ms: int = 0) -> void:
 	if stage_key == "world_2_boss":
 		award_world_badge("lunar_conqueror")
 		unlock_world("world_3")
+		if ExplorationManager.current != null:
+			ExplorationManager.current.on_boss_defeated("world_2_boss")
 	elif stage_key == "world_3_boss":
 		award_world_badge("core_master")
 		unlock_world("world_4")
+		if ExplorationManager.current != null:
+			ExplorationManager.current.on_boss_defeated("world_3_boss")
 	elif stage_key == "world_4_boss":
 		award_world_badge("abyss_master")
+		if ExplorationManager.current != null:
+			ExplorationManager.current.on_boss_defeated("world_4_boss")
 	save_profile()
 
 
@@ -783,6 +794,7 @@ func handle_player_death(player: Node, source_pos: Vector2 = Vector2.INF, allow_
 		return true
 
 	_death_locked = true
+	GameSettings.trigger_haptic_event("damage")
 	lives = clampi(lives - 1, 0, MAX_LIVES)
 	lives_changed.emit(lives)
 

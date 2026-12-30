@@ -35,6 +35,25 @@ static var window_preset_index: int = 1 # Padrao 1280x720 (HD) conforme project.
 static var quality_preset_index: int = 0 # 0=AUTO, 1=ALTO, 2=LEVE
 static var haptic_enabled: bool = true
 
+# Feedback tatil calibrado (duracoes curtas e discretas com agrupamento anti-excesso)
+const HAPTIC_MIN_INTERVAL_MS: int = 45
+const HAPTIC_EVENTS: Dictionary = {
+	"menu": 10,
+	"jump": 15,
+	"coin": 10,
+	"attack": 20,
+	"shield": 25,
+	"dash": 20,
+	"damage": 50,
+	"boss_hit": 30,
+	"boss_defeat": [40, 50, 60, 50, 90],
+}
+
+static var _last_haptic_msec: int = -1000
+static var _last_haptic_priority: int = 0
+static var _last_haptic_event: String = ""
+static var _haptic_trigger_count: int = 0
+
 
 static func is_web() -> bool:
 	return OS.has_feature("web")
@@ -215,11 +234,81 @@ static func cycle_quality_preset(custom_path: String = SETTINGS_PATH) -> String:
 	return get_quality_preset_label()
 
 
+static func is_haptic_enabled() -> bool:
+	return haptic_enabled
+
+
+static func get_haptic_label() -> String:
+	return "ATIVADA" if haptic_enabled else "DESATIVADA"
+
+
+static func set_haptic_enabled(enabled: bool, persist: bool = true, custom_path: String = SETTINGS_PATH) -> void:
+	haptic_enabled = enabled
+	if persist:
+		save_audio_settings(custom_path)
+
+
+static func toggle_haptic(custom_path: String = SETTINGS_PATH) -> bool:
+	set_haptic_enabled(not haptic_enabled, true, custom_path)
+	if haptic_enabled:
+		trigger_haptic_event("menu", true)
+	return haptic_enabled
+
+
+static func trigger_haptic_event(event_name: String, bypass_coalesce: bool = false) -> bool:
+	if not haptic_enabled:
+		return false
+	if not HAPTIC_EVENTS.has(event_name):
+		return false
+
+	var spec: Variant = HAPTIC_EVENTS[event_name]
+	var prio: int = 100 if event_name == "boss_defeat" else (int(spec) if typeof(spec) == TYPE_INT else 25)
+	var now_ms: int = Time.get_ticks_msec()
+	if not bypass_coalesce and (now_ms - _last_haptic_msec) < HAPTIC_MIN_INTERVAL_MS and prio <= _last_haptic_priority:
+		# Agrupa eventos simultaneos evitando excesso de vibracao ou pulsos a cada frame
+		return false
+
+	_last_haptic_msec = now_ms
+	_last_haptic_priority = prio
+	_last_haptic_event = event_name
+	_haptic_trigger_count += 1
+
+	if typeof(spec) == TYPE_ARRAY:
+		_dispatch_haptic_pattern(spec as Array)
+	else:
+		_dispatch_haptic_ms(clampi(int(spec), 5, 80))
+	return true
+
+
 static func trigger_haptic(duration_ms: int = 12) -> void:
 	if not haptic_enabled or duration_ms <= 0:
 		return
-	if OS.has_feature("web") and is_mobile_web_touch():
-		JavaScriptBridge.eval("try { if (navigator && navigator.vibrate) navigator.vibrate(%d); } catch (e) {}" % clampi(duration_ms, 5, 45))
+	var now_ms: int = Time.get_ticks_msec()
+	if (now_ms - _last_haptic_msec) < HAPTIC_MIN_INTERVAL_MS:
+		return
+	_last_haptic_msec = now_ms
+	_last_haptic_priority = duration_ms
+	_last_haptic_event = "custom"
+	_haptic_trigger_count += 1
+	_dispatch_haptic_ms(clampi(duration_ms, 5, 80))
+
+
+static func _dispatch_haptic_ms(duration_ms: int) -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(%d); } catch (e) {}" % duration_ms)
+	elif OS.has_feature("android") or OS.has_feature("ios"):
+		Input.vibrate_handheld(duration_ms)
+
+
+static func _dispatch_haptic_pattern(pattern: Array) -> void:
+	if OS.has_feature("web"):
+		var parts: PackedStringArray = []
+		for v: Variant in pattern:
+			parts.append(str(clampi(int(v), 10, 120)))
+		var js_arr := "[" + ",".join(parts) + "]"
+		JavaScriptBridge.eval("try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(%s); } catch (e) {}" % js_arr)
+	elif OS.has_feature("android") or OS.has_feature("ios"):
+		Input.vibrate_handheld(120)
 
 
 static func save_audio_settings(custom_path: String = SETTINGS_PATH) -> bool:

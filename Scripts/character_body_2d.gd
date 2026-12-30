@@ -99,6 +99,7 @@ func _ready() -> void:
 					global_position = pm.get_respawn_for_stage(scene_stage_id)
 			if pm.is_player_grown:
 				call_deferred("try_grow", true)
+	ExplorationSpawner.attach_to_stage(get_parent(), self)
 
 
 func set_input_locked(locked: bool) -> void:
@@ -174,6 +175,7 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_up"):
 			velocity.y = -156.0
 			CombatVFX.play_jump_sfx(self)
+			GameSettings.trigger_haptic_event("jump")
 		elif Input.is_action_pressed("ui_up") and velocity.y > -96.0:
 			velocity.y = move_toward(velocity.y, -96.0, 260.0 * delta)
 		elif Input.is_action_pressed("ui_down"):
@@ -204,6 +206,7 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
 		CombatVFX.play_jump_sfx(self)
+		GameSettings.trigger_haptic_event("jump")
 
 	# Controle variavel da altura do pulo ao soltar o botao durante a subida
 	var cut_mult := jump_cut_override if jump_cut_override > 0.0 else JUMP_CUT_MULTIPLIER
@@ -248,6 +251,7 @@ func on_shield_blocked() -> void:
 	velocity.x = -facing * 95.0
 	_invuln_timer = maxf(_invuln_timer, 0.25)
 	CombatVFX.play_shield_block_sfx(self)
+	GameSettings.trigger_haptic_event("shield")
 	CombatVFX.spawn_shield_block_spark(self, global_position + Vector2(facing * 9.0, -4.0), facing)
 	add_camera_shake(1.6, 0.09)
 	_update_shield_visual()
@@ -313,6 +317,8 @@ func try_grow(silent: bool = false) -> bool:
 	if not silent:
 		CombatVFX.play_grow_sfx(self)
 		CombatVFX.spawn_growth_burst(self, global_position + Vector2(0.0, -6.0))
+	if ExplorationManager.current != null:
+		ExplorationManager.current.on_hero_grown()
 	return true
 
 
@@ -327,6 +333,7 @@ func absorb_hit_with_growth() -> void:
 		var tw := create_tween()
 		tw.tween_property(sprite_2d, "scale", _base_sprite_scale, 0.18)
 	CombatVFX.play_shrink_sfx(self)
+	GameSettings.trigger_haptic_event("damage")
 	add_camera_shake(2.0, 0.12)
 
 
@@ -391,6 +398,7 @@ func _start_dash(x_input: float) -> void:
 	if overcharged:
 		_overcharge_strike_timer = OVERCHARGE_WINDOW
 	CombatVFX.play_dash_sfx(self, overcharged)
+	GameSettings.trigger_haptic_event("dash")
 	CombatVFX.spawn_dash_burst(self, global_position + Vector2(0.0, -4.0), _dash_dir, overcharged)
 	_spawn_dash_afterimage()
 	var pm := GameProgress.current
@@ -441,6 +449,7 @@ func respawn_at(target_position: Vector2) -> void:
 	if sprite_2d:
 		sprite_2d.modulate.a = 0.5
 	CombatVFX.play_hurt_sfx(self)
+	GameSettings.trigger_haptic_event("damage")
 	add_camera_shake(2.6, 0.14)
 
 
@@ -521,6 +530,7 @@ func _start_attack() -> void:
 	AttackSprite.scale = Vector2(0.66, 0.66) if _attack_is_overcharged else Vector2(0.5, 0.5)
 
 	CombatVFX.play_attack_sfx(self)
+	GameSettings.trigger_haptic_event("attack")
 
 	var attack_pos_tween: Tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	attack_pos_tween.tween_property(AttackSprite, "position:x", attack_distance, TotalAttackDuration)

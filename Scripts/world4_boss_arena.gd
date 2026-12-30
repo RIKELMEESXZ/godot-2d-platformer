@@ -115,6 +115,7 @@ func _on_boss_defeated() -> void:
 		else:
 			pm.complete_world_stage("world_4_boss", elapsed_ms)
 	CombatVFX.play_boss_victory_sfx(self)
+	GameSettings.trigger_haptic_event("boss_defeat", true)
 	await get_tree().create_timer(1.0, true).timeout
 	if is_inside_tree():
 		_show_victory(elapsed_ms)

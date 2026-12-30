@@ -5,7 +5,7 @@ signal portal_entered(portal_id: String, target_scene: String)
 @export var portal_id: String = "secret_portal_1"
 @export var target_scene: String = "res://Scenes/world2_stage1.tscn"
 @export var target_world_id: String = "world_2"
-@export var prompt_text: String = "[↑] PORTAL SECRETO"
+@export var prompt_text: String = "[W/CIMA] PORTAL SECRETO"
 @export var portal_color: Color = Color("#c084fc")
 
 @onready var outer_ring: ColorRect = $OuterRing
@@ -19,15 +19,21 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	add_to_group("secret_portal")
+	set_meta("interact_label", "PORTAL")
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	if prompt_label:
-		prompt_label.text = prompt_text
+		prompt_label.text = prompt_text.replace("[↑]", "[W/CIMA]")
 		prompt_label.visible = false
 	if outer_ring:
 		outer_ring.color = Color(portal_color.r, portal_color.g, portal_color.b, 0.72)
 	if inner_core:
 		inner_core.color = Color(0.88, 0.96, 1.0, 0.92)
+
+
+func _exit_tree() -> void:
+	if is_in_group("active_interactable"):
+		remove_from_group("active_interactable")
 
 
 func _process(delta: float) -> void:
@@ -41,13 +47,15 @@ func _process(delta: float) -> void:
 
 	if _activating or not is_instance_valid(_player_inside):
 		return
-	if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("ui_up"):
-		activate_portal(_player_inside)
+	if (Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("ui_up")) and not _player_inside.input_locked:
+		trigger_interaction(_player_inside)
 
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player") and body is CharacterBody2D:
 		_player_inside = body as CharacterBody2D
+		if not _activating:
+			add_to_group("active_interactable")
 		if prompt_label:
 			prompt_label.visible = true
 
@@ -55,14 +63,28 @@ func _on_body_entered(body: Node2D) -> void:
 func _on_body_exited(body: Node2D) -> void:
 	if body == _player_inside:
 		_player_inside = null
+		if is_in_group("active_interactable"):
+			remove_from_group("active_interactable")
 		if prompt_label:
 			prompt_label.visible = false
+
+
+func trigger_interaction(player: Node2D = null) -> bool:
+	var target_p := player if is_instance_valid(player) else _player_inside
+	if _activating or not is_instance_valid(target_p):
+		return false
+	if target_p is CharacterBody2D and (target_p as CharacterBody2D).input_locked:
+		return false
+	activate_portal(target_p)
+	return true
 
 
 func activate_portal(player: Node2D) -> bool:
 	if _activating or target_scene.is_empty():
 		return false
 	_activating = true
+	if is_in_group("active_interactable"):
+		remove_from_group("active_interactable")
 	if prompt_label:
 		prompt_label.visible = false
 

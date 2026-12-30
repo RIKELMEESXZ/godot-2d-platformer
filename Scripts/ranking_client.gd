@@ -17,6 +17,17 @@ const RANKING_ENDPOINT: String = "/functions/v1/get-ranking"
 const LOCAL_RANKING_PATH: String = "user://local_ranking.json"
 const WEB_LOCAL_RANKING_KEY: String = "android_cavern_ranking_v1"
 
+# Registro oficial de demonstracao manual (Rikelme Moreira — 00:43 + 00:31 + 01:08 = 02:22 / 142000 ms)
+const DEMO_BENCHMARK_RUN_ID: String = "demo-benchmark-rikelme-moreira-manual-v1"
+const DEMO_LEGACY_RUN_ID: String = "demo-benchmark-rikelme-moreira-10runs-v1"
+const DEMO_BENCHMARK_PLAYER_ID: String = "demo-benchmark-player-0001"
+const DEMO_BENCHMARK_NICKNAME: String = "Rikelme Moreira"
+const DEMO_BENCHMARK_S1_MS: int = 43000
+const DEMO_BENCHMARK_S2_MS: int = 31000
+const DEMO_BENCHMARK_S3_MS: int = 68000
+const DEMO_BENCHMARK_TOTAL_MS: int = DEMO_BENCHMARK_S1_MS + DEMO_BENCHMARK_S2_MS + DEMO_BENCHMARK_S3_MS
+const DEMO_BENCHMARK_DATE_ISO: String = "2026-12-30T12:00:00Z"
+
 const NICKNAME_MIN_LEN: int = 3
 const NICKNAME_MAX_LEN: int = 16
 const MIN_VALID_TIME_MS: int = 1
@@ -151,7 +162,65 @@ static func normalize_entry(raw: Dictionary) -> Dictionary:
 		"completion_time_ms": total_ms,
 		"completed_at": str(raw.get("completed_at", "")),
 		"rank": int(raw.get("rank", 0)),
+		"is_demo_benchmark": bool(raw.get("is_demo_benchmark", false)) or str(raw.get("run_id", "")) == DEMO_BENCHMARK_RUN_ID,
 	}
+
+
+static func build_demo_benchmark_entry() -> Dictionary:
+	return {
+		"run_id": DEMO_BENCHMARK_RUN_ID,
+		"player_id": DEMO_BENCHMARK_PLAYER_ID,
+		"nickname": DEMO_BENCHMARK_NICKNAME,
+		"stage_1_time_ms": DEMO_BENCHMARK_S1_MS,
+		"stage_2_time_ms": DEMO_BENCHMARK_S2_MS,
+		"stage_3_time_ms": DEMO_BENCHMARK_S3_MS,
+		"completion_time_ms": DEMO_BENCHMARK_TOTAL_MS,
+		"completed_at": DEMO_BENCHMARK_DATE_ISO,
+		"is_demo_benchmark": true,
+	}
+
+
+func ensure_demo_benchmark_seeded(custom_path: String = LOCAL_RANKING_PATH) -> bool:
+	var entries := load_local_ranking(custom_path)
+	var filtered: Array = []
+	var has_exact_demo := false
+	var changed := false
+
+	for item in entries:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var rid := str(item.get("run_id", ""))
+		var pid := str(item.get("player_id", ""))
+		var nick_low := str(item.get("nickname", "")).strip_edges().to_lower()
+		var tot := int(item.get("completion_time_ms", 0))
+		var is_demo := bool(item.get("is_demo_benchmark", false))
+
+		# Substitui entradas demo legadas (10runs/28230ms) ou tempo zerado de Rikelme sem apagar jogadores legitimos
+		if rid == DEMO_LEGACY_RUN_ID or (is_demo and pid == DEMO_BENCHMARK_PLAYER_ID and rid != DEMO_BENCHMARK_RUN_ID) or (nick_low == "rikelme" and tot <= 0):
+			changed = true
+			continue
+
+		if rid == DEMO_BENCHMARK_RUN_ID:
+			if has_exact_demo:
+				changed = true
+				continue
+			has_exact_demo = true
+			if int(item.get("stage_1_time_ms", -1)) != DEMO_BENCHMARK_S1_MS or int(item.get("stage_2_time_ms", -1)) != DEMO_BENCHMARK_S2_MS or int(item.get("stage_3_time_ms", -1)) != DEMO_BENCHMARK_S3_MS or tot != DEMO_BENCHMARK_TOTAL_MS or str(item.get("completed_at", "")) != DEMO_BENCHMARK_DATE_ISO:
+				filtered.append(build_demo_benchmark_entry())
+				changed = true
+			else:
+				filtered.append(item)
+			continue
+
+		filtered.append(item)
+
+	if not has_exact_demo:
+		filtered.append(build_demo_benchmark_entry())
+		changed = true
+
+	if changed:
+		return save_local_ranking(filtered, custom_path)
+	return false
 
 
 static func _sort_entries_asc(entries: Array) -> Array:
@@ -280,6 +349,7 @@ func _build_headers(include_json: bool) -> PackedStringArray:
 
 func fetch_ranking(player_id: String = "", limit: int = 100) -> void:
 	if not is_configured():
+		ensure_demo_benchmark_seeded()
 		var entries := load_local_ranking()
 		var clamped := mini(entries.size(), clampi(limit, 1, 100))
 		var sliced := entries.slice(0, clamped)

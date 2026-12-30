@@ -8,6 +8,7 @@ extends Control
 @onready var window_size_btn: Button = $UI/Center/Panel/Content/Grid/WindowSizeBtn
 @onready var scale_mode_btn: Button = $UI/Center/Panel/Content/Grid/ScaleModeBtn
 @onready var vsync_btn: Button = $UI/Center/Panel/Content/Grid/VsyncBtn
+@onready var haptic_btn: Button = $UI/Center/Panel/Content/Grid/HapticBtn
 @onready var back_btn: Button = $UI/Center/Panel/Content/BackBtn
 
 
@@ -58,6 +59,9 @@ func _refresh_labels() -> void:
 	vsync_btn.text = "AUTO (WEB)" if is_web else ("LIGADO" if GameSettings.is_vsync_enabled() else "DESLIGADO")
 	vsync_btn.disabled = is_web
 
+	if haptic_btn:
+		haptic_btn.text = GameSettings.get_haptic_label()
+
 
 func _on_audio_btn_pressed() -> void:
 	GameSettings.cycle_audio_preset()
@@ -92,9 +96,16 @@ func _on_scale_mode_btn_pressed() -> void:
 
 
 func _on_vsync_btn_pressed() -> void:
+	GameSettings.trigger_haptic_event("menu")
 	GameSettings.toggle_vsync()
 	_refresh_labels()
 
 
+func _on_haptic_btn_pressed() -> void:
+	GameSettings.toggle_haptic()
+	_refresh_labels()
+
+
 func _on_back_btn_pressed() -> void:
+	GameSettings.trigger_haptic_event("menu")
 	get_tree().change_scene_to_file("res://Scenes/MainMenu.tscn")

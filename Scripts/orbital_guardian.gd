@@ -142,6 +142,7 @@ func _on_damaged(_amount: int, cur_hp: int, max_hp: int) -> void:
 		return
 	_hit_invuln = 0.25
 	CombatVFX.play_boss_hurt_sfx(self)
+	GameSettings.trigger_haptic_event("boss_hit")
 	if sprite:
 		sprite.modulate = Color(2.0, 0.8, 1.4, 1.0)
 		var tw := create_tween()

@@ -182,8 +182,9 @@ func _add_ranking_row(entry: Dictionary, local_pid: String) -> void:
 	var s1_txt := GameProgress.format_time_short_ms(s1_ms)
 	var s2_txt := GameProgress.format_time_short_ms(s2_ms)
 	var s3_txt := GameProgress.format_time_short_ms(s3_ms)
-	var total_txt := GameProgress.format_time_short_ms(time_ms)
-	var display_nick := ("%s *" % nick) if is_self else nick
+	var total_txt := GameProgress.format_time_ms(time_ms)
+	var is_demo: bool = bool(entry.get("is_demo_benchmark", false))
+	var display_nick := ("%s [DEMO]" % nick) if is_demo else (("%s +" % nick) if is_self else nick)
 
 	if compact_mode:
 		# Apresentacao adaptavel em 2 linhas para telas estreitas/retrato
@@ -255,7 +256,7 @@ func _add_ranking_row(entry: Dictionary, local_pid: String) -> void:
 		hbox.add_child(s3_lbl)
 
 		var time_lbl := Label.new()
-		time_lbl.custom_minimum_size = Vector2(64, 0)
+		time_lbl.custom_minimum_size = Vector2(76, 0)
 		time_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		time_lbl.text = total_txt
 		time_lbl.add_theme_color_override("font_color", GOLD_COLOR if rank_num == 1 else text_col)
@@ -288,7 +289,7 @@ func _update_local_self_summary(pm: GameProgress, player_entry: Dictionary) -> v
 			self_summary_label.text = "SEU MELHOR TEMPO LOCAL: %s" % t
 			self_summary_label.add_theme_color_override("font_color", SILVER_COLOR)
 	else:
-		self_summary_label.text = "CONCLUA AS 3 FASES PARA ENTRAR NO RANKING"
+		self_summary_label.text = "[DEMO] REGISTRO DE DEMONSTRAÇÃO | CONCLUA AS 3 FASES PARA ENTRAR"
 		self_summary_label.add_theme_color_override("font_color", MUTED_COLOR)
 
 
