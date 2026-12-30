@@ -91,24 +91,36 @@ columns = 2
 
 [node name="BottomRow" type="HBoxContainer" parent="UI/Margin/RootVBox"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 alignment = 1
 
 [node name="ProcCavernBtn" type="Button" parent="UI/Margin/RootVBox/BottomRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.24, 0.86, 0.52, 1)
-text = "ALEATÓRIA (CAVERNA)"
+text = "SEED CAVERNA"
 
 [node name="ProcLunarBtn" type="Button" parent="UI/Margin/RootVBox/BottomRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.52, 0.99, 1)
-text = "ALEATÓRIA (LUNAR)"
+text = "SEED LUNAR"
+
+[node name="ProcCoreBtn" type="Button" parent="UI/Margin/RootVBox/BottomRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.45, 0.09, 1)
+text = "SEED NÚCLEO"
+
+[node name="ProcAquaticBtn" type="Button" parent="UI/Margin/RootVBox/BottomRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.02, 0.71, 0.83, 1)
+text = "SEED AQUÁTICA"
 
 [node name="BackBtn" type="Button" parent="UI/Margin/RootVBox/BottomRow"]
-custom_minimum_size = Vector2(110, 0)
+custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
 text = "VOLTAR"
 
 [connection signal="pressed" from="UI/Margin/RootVBox/BottomRow/ProcCavernBtn" to="." method="_on_proc_cavern_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/RootVBox/BottomRow/ProcLunarBtn" to="." method="_on_proc_lunar_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/RootVBox/BottomRow/ProcCoreBtn" to="." method="_on_proc_core_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/RootVBox/BottomRow/ProcAquaticBtn" to="." method="_on_proc_aquatic_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/RootVBox/BottomRow/BackBtn" to="." method="_on_back_btn_pressed"]

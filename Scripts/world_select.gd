@@ -38,10 +38,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build_world_cards() -> void:
 	var pm := GameProgress.ensure(get_tree())
 	if summary_label and pm:
-		summary_label.text = "MOEDAS: %d  |  CRISTAIS: %d/24  |  SELOS: %d" % [
+		summary_label.text = "MOEDAS: %d | CRISTAIS: %d/24 | SELOS: %d/4" % [
 			pm.total_coins_lifetime,
 			pm.get_total_collected_crystals(),
-			pm.world_badges.size(),
+			_count_world_seals(pm),
 		]
 
 	if worlds_grid == null:
@@ -51,89 +51,124 @@ func _build_world_cards() -> void:
 	_first_focus_btn = null
 
 	for w: Dictionary in WorldRegistry.WORLDS:
+		var wid: String = str(w["id"])
+		var accent: Color = w["accent"]
+		var playable: bool = bool(w["playable"])
+		var unlocked: bool = playable and (pm == null or pm.is_world_unlocked(wid))
+
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
-		var accent: Color = w["accent"]
-		var playable: bool = bool(w["playable"])
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.04, 0.08, 0.16, 0.90) if playable else Color(0.05, 0.06, 0.10, 0.78)
-		style.border_color = accent if playable else Color(0.28, 0.34, 0.44, 0.85)
+		style.bg_color = Color(0.04, 0.08, 0.16, 0.90) if unlocked else Color(0.05, 0.06, 0.10, 0.78)
+		style.border_color = accent if unlocked else Color(0.28, 0.34, 0.44, 0.85)
 		style.set_border_width_all(2)
-		style.content_margin_left = 8.0
-		style.content_margin_right = 8.0
-		style.content_margin_top = 6.0
-		style.content_margin_bottom = 6.0
+		style.content_margin_left = 7.0
+		style.content_margin_right = 7.0
+		style.content_margin_top = 5.0
+		style.content_margin_bottom = 5.0
 		card.add_theme_stylebox_override("panel", style)
 
 		var vbox := VBoxContainer.new()
-		vbox.add_theme_constant_override("separation", 4)
+		vbox.add_theme_constant_override("separation", 3)
 		card.add_child(vbox)
 
-		var title := Label.new()
-		title.text = "MUNDO %d — %s" % [int(w["number"]), str(w["name"])]
-		title.add_theme_color_override("font_color", accent if playable else Color("#94a3b8"))
-		vbox.add_child(title)
+		var head_row := HBoxContainer.new()
+		head_row.add_theme_constant_override("separation", 4)
+		vbox.add_child(head_row)
 
+		var title := Label.new()
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title.clip_text = true
+		title.text = "M%d — %s" % [int(w["number"]), str(w["name"])]
+		title.add_theme_color_override("font_color", accent if unlocked else Color("#94a3b8"))
+		head_row.add_child(title)
+
+		var lock_lbl := Label.new()
+		lock_lbl.text = "ABERTO" if unlocked else "BLOQ."
+		lock_lbl.add_theme_color_override("font_color", Color("#3ddc84") if unlocked else Color("#fb7185"))
+		head_row.add_child(lock_lbl)
+
+		var arena: Dictionary = w.get("arena", {})
+		var boss_name := str(arena.get("label", "CHEFE")).replace("ARENA: ", "")
 		var sub := Label.new()
-		sub.text = str(w["subtitle"])
-		sub.add_theme_color_override("font_color", Color("#cbd5e1") if playable else Color("#64748b"))
+		sub.clip_text = true
+		sub.text = "CHEFE: %s" % boss_name
+		sub.add_theme_color_override("font_color", Color("#cbd5e1") if unlocked else Color("#64748b"))
 		vbox.add_child(sub)
 
-		if playable:
-			var btn_row := HBoxContainer.new()
-			btn_row.add_theme_constant_override("separation", 4)
-			vbox.add_child(btn_row)
+		var stages: Array = w.get("stages", [])
+		var done_stages := 0
+		var btn_row := HBoxContainer.new()
+		btn_row.add_theme_constant_override("separation", 3)
+		vbox.add_child(btn_row)
 
-			var stages: Array = w["stages"]
-			for s_idx: int in range(stages.size()):
-				var st_dict: Dictionary = stages[s_idx]
-				var st_key: String = str(st_dict["key"])
-				var st_scene: String = str(st_dict["scene"])
-				var done := pm != null and (st_key in pm.completed_stages or pm.is_world_stage_completed(st_key))
-				var b := Button.new()
-				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				b.text = ("%d-%d*" % [int(w["number"]), s_idx + 1]) if done else ("%d-%d" % [int(w["number"]), s_idx + 1])
-				b.pressed.connect(_launch_stage.bind(str(w["id"]), st_key, st_scene))
-				btn_row.add_child(b)
-				if _first_focus_btn == null:
-					_first_focus_btn = b
+		for s_idx: int in range(stages.size()):
+			var st_dict: Dictionary = stages[s_idx]
+			var st_key: String = str(st_dict["key"])
+			var st_scene: String = str(st_dict["scene"])
+			var done := pm != null and (st_key in pm.completed_stages or pm.is_world_stage_completed(st_key))
+			if done:
+				done_stages += 1
+			var b := Button.new()
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.disabled = not unlocked
+			b.text = ("%d-%d+" % [int(w["number"]), s_idx + 1]) if done else ("%d-%d" % [int(w["number"]), s_idx + 1])
+			b.pressed.connect(_launch_stage.bind(wid, st_key, st_scene))
+			btn_row.add_child(b)
+			if unlocked and _first_focus_btn == null:
+				_first_focus_btn = b
 
-			var arena: Dictionary = w["arena"]
-			if not arena.is_empty():
-				var a_key: String = str(arena["key"])
-				var a_scene: String = str(arena["scene"])
-				var a_done := pm != null and pm.is_world_stage_completed(a_key)
-				var ab := Button.new()
-				ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				ab.text = "CHEFE*" if a_done else "CHEFE"
-				ab.add_theme_color_override("font_color", Color("#fbbf24"))
-				ab.pressed.connect(_launch_stage.bind(str(w["id"]), a_key, a_scene))
-				btn_row.add_child(ab)
+		var boss_done := false
+		if not arena.is_empty():
+			var a_key: String = str(arena["key"])
+			var a_scene: String = str(arena["scene"])
+			boss_done = pm != null and (
+				(wid == "world_1" and pm.is_achievement_unlocked("sanctuary_victor"))
+				or pm.is_world_stage_completed(a_key)
+			)
+			var ab := Button.new()
+			ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ab.disabled = not unlocked
+			ab.text = "CHEFE+" if boss_done else "CHEFE"
+			ab.add_theme_color_override("font_color", Color("#3ddc84") if boss_done else Color("#fbbf24"))
+			ab.pressed.connect(_launch_stage.bind(wid, a_key, a_scene))
+			btn_row.add_child(ab)
 
-			var status := Label.new()
-			if str(w["id"]) == "world_2" and pm != null and "lunar_conqueror" in pm.world_badges:
-				status.text = "STATUS: CONQUISTADO [CONQUISTADOR LUNAR]"
-				status.add_theme_color_override("font_color", Color("#3ddc84"))
-			else:
-				status.text = "STATUS: JOGÁVEL (3 FASES + CHEFE)"
-				status.add_theme_color_override("font_color", Color("#7dd3fc"))
-			vbox.add_child(status)
+		var status := Label.new()
+		status.clip_text = true
+		var b_title: String = str(w.get("badge_title", ""))
+		if boss_done:
+			status.text = "FASES: %d/%d | %s [OK]" % [done_stages, stages.size(), b_title]
+			status.add_theme_color_override("font_color", Color("#3ddc84"))
+		elif unlocked:
+			status.text = "FASES: %d/%d | CHEFE: PENDENTE" % [done_stages, stages.size()]
+			status.add_theme_color_override("font_color", Color("#7dd3fc"))
 		else:
-			var soon_btn := Button.new()
-			soon_btn.disabled = true
-			soon_btn.text = "EM BREVE — EXPANSÃO FUTURA"
-			vbox.add_child(soon_btn)
+			status.text = "VENÇA O MUNDO ANTERIOR PARA DESBLOQUEAR"
+			status.add_theme_color_override("font_color", Color("#64748b"))
+		vbox.add_child(status)
 
 		worlds_grid.add_child(card)
 
 
+func _count_world_seals(pm: GameProgress) -> int:
+	var c := 0
+	if pm.is_achievement_unlocked("sanctuary_victor"):
+		c += 1
+	for bid: String in ["lunar_conqueror", "core_master", "abyss_master"]:
+		if bid in pm.world_badges:
+			c += 1
+	return c
+
+
 func _launch_stage(world_id: String, stage_key: String, scene_path: String) -> void:
+	GameSettings.trigger_haptic_event("menu")
 	var pm := GameProgress.ensure(get_tree())
 	if world_id == "world_1" and pm:
 		if stage_key == "stage_3_boss":
-			get_tree().change_scene_to_file(pm.start_boss_rematch())
+			get_tree().change_scene_to_file(pm.start_boss_rematch("world_1"))
 			return
 		get_tree().change_scene_to_file(pm.start_practice_stage(stage_key))
 		return
@@ -141,16 +176,33 @@ func _launch_stage(world_id: String, stage_key: String, scene_path: String) -> v
 
 
 func _on_proc_cavern_btn_pressed() -> void:
+	GameSettings.trigger_haptic_event("menu")
 	const ProcScript = preload("res://Scripts/procedural_stage.gd")
 	ProcScript.configure_next_run(0, "cavern")
 	get_tree().change_scene_to_file("res://Scenes/procedural_stage.tscn")
 
 
 func _on_proc_lunar_btn_pressed() -> void:
+	GameSettings.trigger_haptic_event("menu")
 	const ProcScript = preload("res://Scripts/procedural_stage.gd")
 	ProcScript.configure_next_run(0, "lunar")
 	get_tree().change_scene_to_file("res://Scenes/procedural_stage.tscn")
 
 
+func _on_proc_core_btn_pressed() -> void:
+	GameSettings.trigger_haptic_event("menu")
+	const ProcScript = preload("res://Scripts/procedural_stage.gd")
+	ProcScript.configure_next_run(0, "core")
+	get_tree().change_scene_to_file("res://Scenes/procedural_stage.tscn")
+
+
+func _on_proc_aquatic_btn_pressed() -> void:
+	GameSettings.trigger_haptic_event("menu")
+	const ProcScript = preload("res://Scripts/procedural_stage.gd")
+	ProcScript.configure_next_run(0, "aquatic")
+	get_tree().change_scene_to_file("res://Scenes/procedural_stage.tscn")
+
+
 func _on_back_btn_pressed() -> void:
+	GameSettings.trigger_haptic_event("menu")
 	get_tree().change_scene_to_file("res://Scenes/MainMenu.tscn")

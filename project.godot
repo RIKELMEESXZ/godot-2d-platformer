@@ -25,6 +25,7 @@ ProgressManager="*res://Scripts/progress_manager.gd"
 RankingClient="*res://Scripts/ranking_client.gd"
 StageTransition="*res://Scripts/stage_transition.gd"
 AudioManager="*res://Scripts/audio_manager.gd"
+ExplorationManager="*res://Scripts/exploration/exploration_manager.gd"
 
 [display]
 

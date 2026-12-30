@@ -73,14 +73,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
 
 [node name="RootVBox" type="VBoxContainer" parent="UI/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 
 [node name="Title" type="Label" parent="UI/Margin/RootVBox"]
 layout_mode = 2
@@ -90,10 +90,34 @@ theme_override_font_sizes/font_size = 16
 text = "DESAFIOS E CONQUISTAS"
 horizontal_alignment = 1
 
+[node name="WorldTabs" type="HBoxContainer" parent="UI/Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="World1TabBtn" type="Button" parent="UI/Margin/RootVBox/WorldTabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "M1 SUBTERRÂNEO"
+
+[node name="World2TabBtn" type="Button" parent="UI/Margin/RootVBox/WorldTabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "M2 LUNAR"
+
+[node name="World3TabBtn" type="Button" parent="UI/Margin/RootVBox/WorldTabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "M3 NÚCLEO"
+
+[node name="World4TabBtn" type="Button" parent="UI/Margin/RootVBox/WorldTabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "M4 AQUÁTICO"
+
 [node name="Columns" type="HBoxContainer" parent="UI/Margin/RootVBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="LeftPanel" type="PanelContainer" parent="UI/Margin/RootVBox/Columns"]
 layout_mode = 2
@@ -101,13 +125,14 @@ size_flags_horizontal = 3
 
 [node name="LeftVBox" type="VBoxContainer" parent="UI/Margin/RootVBox/Columns/LeftPanel"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 3
 
 [node name="StagesHeader" type="Label" parent="UI/Margin/RootVBox/Columns/LeftPanel/LeftVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.239216, 0.862745, 0.517647, 1)
-text = "SELEÇÃO DE FASES"
+text = "MUNDO 1 — CAVERNAS SUBTERRÂNEAS"
 horizontal_alignment = 1
+clip_text = true
 
 [node name="LineL" type="ColorRect" parent="UI/Margin/RootVBox/Columns/LeftPanel/LeftVBox"]
 custom_minimum_size = Vector2(0, 1)
@@ -116,26 +141,32 @@ color = Color(0.258824, 0.356863, 0.533333, 0.85)
 
 [node name="Stage1Btn" type="Button" parent="UI/Margin/RootVBox/Columns/LeftPanel/LeftVBox"]
 layout_mode = 2
-text = "FASE 1 — CAVERNA AZUL"
+text = "1-1 CAVERNA AZUL"
 
 [node name="Stage2Btn" type="Button" parent="UI/Margin/RootVBox/Columns/LeftPanel/LeftVBox"]
 layout_mode = 2
-text = "FASE 2 — GRUTA CARMESIM"
+text = "1-2 GRUTA CARMESIM"
 
 [node name="Stage3Btn" type="Button" parent="UI/Margin/RootVBox/Columns/LeftPanel/LeftVBox"]
 layout_mode = 2
-text = "FASE 3 — PROFUNDEZAS"
+text = "1-3 PROFUNDEZAS"
 
 [node name="BossRematchBtn" type="Button" parent="UI/Margin/RootVBox/Columns/LeftPanel/LeftVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99, 0.82, 0.35, 1)
 text = "REVANCHE: SENHOR DO SANTUÁRIO"
 
+[node name="SpecialChallengeBtn" type="Button" parent="UI/Margin/RootVBox/Columns/LeftPanel/LeftVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.86, 0.52, 1)
+text = "DESAFIO: SALTO SUBTERRÂNEO"
+
 [node name="BossBestLbl" type="Label" parent="UI/Margin/RootVBox/Columns/LeftPanel/LeftVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.64, 0.72, 1)
 text = "TREINO LIVRE (NÃO AFETA RANKING)"
 horizontal_alignment = 1
+clip_text = true
 
 [node name="RightPanel" type="PanelContainer" parent="UI/Margin/RootVBox/Columns"]
 layout_mode = 2
@@ -143,7 +174,7 @@ size_flags_horizontal = 3
 
 [node name="RightVBox" type="VBoxContainer" parent="UI/Margin/RootVBox/Columns/RightPanel"]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 4
 
 [node name="AchHeader" type="Label" parent="UI/Margin/RootVBox/Columns/RightPanel/RightVBox"]
 layout_mode = 2
@@ -156,10 +187,15 @@ custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 color = Color(0.258824, 0.356863, 0.533333, 0.85)
 
-[node name="AchList" type="VBoxContainer" parent="UI/Margin/RootVBox/Columns/RightPanel/RightVBox"]
+[node name="AchScroll" type="ScrollContainer" parent="UI/Margin/RootVBox/Columns/RightPanel/RightVBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 4
+horizontal_scroll_mode = 0
+
+[node name="AchList" type="VBoxContainer" parent="UI/Margin/RootVBox/Columns/RightPanel/RightVBox/AchScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
 
 [node name="BottomRow" type="HBoxContainer" parent="UI/Margin/RootVBox"]
 layout_mode = 2
@@ -170,8 +206,13 @@ custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 text = "VOLTAR"
 
+[connection signal="pressed" from="UI/Margin/RootVBox/WorldTabs/World1TabBtn" to="." method="_on_world_tab_pressed" binds= ["world_1"]]
+[connection signal="pressed" from="UI/Margin/RootVBox/WorldTabs/World2TabBtn" to="." method="_on_world_tab_pressed" binds= ["world_2"]]
+[connection signal="pressed" from="UI/Margin/RootVBox/WorldTabs/World3TabBtn" to="." method="_on_world_tab_pressed" binds= ["world_3"]]
+[connection signal="pressed" from="UI/Margin/RootVBox/WorldTabs/World4TabBtn" to="." method="_on_world_tab_pressed" binds= ["world_4"]]
 [connection signal="pressed" from="UI/Margin/RootVBox/Columns/LeftPanel/LeftVBox/Stage1Btn" to="." method="_on_stage1_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/RootVBox/Columns/LeftPanel/LeftVBox/Stage2Btn" to="." method="_on_stage2_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/RootVBox/Columns/LeftPanel/LeftVBox/Stage3Btn" to="." method="_on_stage3_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/RootVBox/Columns/LeftPanel/LeftVBox/BossRematchBtn" to="." method="_on_boss_rematch_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/RootVBox/Columns/LeftPanel/LeftVBox/SpecialChallengeBtn" to="." method="_on_special_challenge_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/RootVBox/BottomRow/BackBtn" to="." method="_on_back_btn_pressed"]

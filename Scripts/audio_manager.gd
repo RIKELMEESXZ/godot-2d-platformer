@@ -137,7 +137,17 @@ func _resolve_track_id(scene_path: String) -> String:
 		if pb == "aquatic":
 			return "world4_aquatic"
 		return "stage_1"
-	if scene_path.ends_with("MainMenu.tscn") or scene_path.ends_with("options_menu.tscn") or scene_path.ends_with("ranking.tscn") or scene_path.ends_with("titlescream.tscn") or scene_path.ends_with("stage_select.tscn") or scene_path.ends_with("world_select.tscn"):
+	if scene_path.ends_with("special_challenge.tscn"):
+		var ch := ExplorationCatalog.get_challenge(SpecialChallengeRoom.requested_challenge_id)
+		var cb := str(ch.get("biome", "cavern"))
+		if cb == "lunar":
+			return "world2_lunar"
+		if cb == "core":
+			return "world3_core"
+		if cb == "aquatic":
+			return "world4_aquatic"
+		return "stage_1"
+	if scene_path.ends_with("MainMenu.tscn") or scene_path.ends_with("options_menu.tscn") or scene_path.ends_with("ranking.tscn") or scene_path.ends_with("titlescream.tscn") or scene_path.ends_with("stage_select.tscn") or scene_path.ends_with("world_select.tscn") or scene_path.ends_with("exploration_journal.tscn"):
 		return "menu"
 	return ""
 
