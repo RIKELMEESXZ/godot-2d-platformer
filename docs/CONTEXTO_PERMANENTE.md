@@ -246,3 +246,40 @@ Arquitetura modular em `Scripts/kyra/`:
   - Manter `MASCOTE KYRA` opcional (padrão `DESATIVADO`), NPCs exploradores atrás do spawn, portais/baús fora do corredor principal e `Rikelme Moreira [DEMO]` transparente (`00:43 + 00:31 + 01:08 = 02:22.000`, `30/12/2026`).
 - **Testes validados (`0` falhas):** `test_stage22_quality_megaupdate.gd` (`30/30` em **6 resoluções** = `180/180`) + todas as **8 suítes oficiais anteriores** (`Stages 16–21`: `200/200`) + todas as **8 suítes legadas críticas** (`Stage 12 Boss 21/21`, `Global 3s Cooldown`, `Stage 14 Natal`, `Touch`, `Lives 5 12/12`, `Gameplay`, `Stage 9 35/35`, `Stage 15 P4 16/16`).
 - **Pendências reais:** ativação de credenciais externas Supabase, teste em smartphone Android físico e `merge` `develop` → `main` após autorização explícita.
+
+---
+
+## 14. ETAPA 23 — RESTAURAÇÃO DA JOGABILIDADE CLÁSSICA, SIMPLIFICAÇÃO, ANDROID 2D, PORTAIS MOBILE E PORTAIS DE RETORNO NOS DESAFIOS (`v1.23.0`)
+
+- **Versão atualizada:** `v1.23.0` (fonte única `GameProgress.GAME_VERSION` + `project.godot`).
+- **Auditoria de Segurança & Referência 29/12/2026:**
+  - Tag de segurança criada antes das alterações: `backup/pre-stage23-v1.22.0` (`4186d8b`).
+  - Último commit em 29/12/2026 (horário brasileiro `-03:00`): `25782a9` (`2026-12-29 23:59:21 -0300`, Etapa 15, anterior à criação dos Mundos 2, 3 e 4).
+  - **Plano de contingência não acionado:** todas as simplificações, correções e a restauração do Android 2D foram aplicadas cirurgicamente em `develop`, preservando os 4 mundos, 12 fases, 4 arenas, Fase Especial de Natal, Kyra opcional e Ranking `02:22` sem reverter histórico nem perder funcionalidades.
+- **Limpeza Profunda de Obstáculos, Baús e Blocos Artificiais:**
+  - **8 baús removidos** (`2 Comuns`, `2 Raros`, `2 Espirituais`, `2 Lendários`) de todas as 12 fases, sem colisões invisíveis residuais; histórico `opened_chests` preservado em saves antigos e excluído do denominador de 100% de exploração.
+  - **28 blocos/pickups/portões de poderes removidos** das fases (`17 PowerupPickup`, `6 DestructibleRewardBlock`, `5 EvolutionGate`), preservando integralmente a evolução natural por moedas (`25M/50M` solo, `15M` Kyra), `+1` vida a cada `100` moedas, 24 Cristais e sistemas internos de progressão/loja.
+  - **16 plataformas flutuantes artificiais removidas** (`5 EvoLedge_*` + `11` plataformas exclusivas de baús/barreiras), mantendo apenas terreno original, obstáculos característicos de cada mundo e degraus naturais estritamente necessários para subir em 2 saltos aos portais secretos e de desafio.
+  - **2 missões impossíveis desativadas** do catálogo ativo (`q_chest_raider` e `q_powerup_collector`), mantendo `10` missões 100% concluíveis e preservando missões já registradas em saves antigos.
+- **Restauração do Protagonista Android Clássico em 2D (`Scenes/character_body_2d.tscn`, `Scenes/MainMenu.tscn`, `Scripts/character_body_2d.gd`):**
+  - Restaurado o recurso original já existente no repositório: `pastas/player/android/android_player.png` (escala `1,0×` gameplay / `4,0×` menu, `offset (0, -4)`, `hframes=4, vframes=5`) e `pastas/player/android/android_slash.png`, preservando a atribuição **CC BY 3.0** nos créditos (`Scenes/titlescream.tscn` e `ATTRIBUTION.txt`).
+  - Todas as animações preservadas e ajustadas para escala 2D (`idle`, `walk`/corrida adaptativa, `jump`, `fall`, `attack`, `hurt`, `death`, dash, escudo, crescimento ancorado nos pés, portais e montaria em Kyra). Inimigos e chefes preservados integralmente.
+- **Portais de Retorno nos Desafios (`Scripts/exploration/special_challenge.gd`):**
+  - **Portal Inicial de Retorno (`ChallengeStartReturnPortal`)** adicionado ao lado do ponto inicial de todos os 4 desafios (sem exigir 2 saltos), permitindo desistir imediatamente e retornar à fase de origem sem recompensa indevida e preservando o progresso da campanha.
+  - **Portal Final de Retorno (`ChallengeEndReturnPortal`)** adicionado ao final de todos os 4 desafios, registrando vitória e recompensa única (sem duplicação) e permitindo retornar pelo portal com restauração do contexto de origem.
+- **Portais Corrigidos no Celular (`Scripts/touch_controls.gd`, `secret_portal.gd`, `challenge_portal.gd`, `explorer_npc.gd`):**
+  - Interação unificada (`trigger_interaction`) para Teclado (`W`/`↑`), Gamepad (`Y`/`D-Pad ↑`) e Touchscreen (seta para cima do D-Pad **E** botão contextual discreto `ContextInteractBtn` que aparece **somente** próximo a portais/NPC — zero botão permanente extra na HUD).
+- **Decisões Permanentes Consolidadas a partir da Etapa 23 (substituem conflitos anteriores):**
+  1. **Não expandir a quantidade de mundos sem solicitação explícita** (preservar os 4 mundos completos, 12 fases, 4 arenas e Fase de Natal).
+  2. **Priorizar jogabilidade clássica, limpa e intuitiva.**
+  3. **Manter o Android clássico em 2D como protagonista oficial** (com atribuição CC BY 3.0).
+  4. **Não adicionar baús novamente sem autorização explícita.**
+  5. **Não adicionar blocos de poderes ou blocos de ampliação nas fases.**
+  6. **Evitar plataformas flutuantes artificiais** (usar apenas terreno original e degraus naturais de 2 saltos para portais secretos/desafio).
+  7. **Manter o Ancião/Exploradores atrás (à esquerda) do protagonista**, sem bloqueio nem diálogo automático.
+  8. **Manter todos os portais 100% compatíveis com teclado, gamepad e touchscreen** (D-Pad `↑` + botão contextual).
+  9. **Manter portais de retorno no início e no final de todos os desafios.**
+  10. **Manter Kyra opcional e DESATIVADA por padrão no Menu Principal** (`MASCOTE KYRA: DESATIVADA`), com recarga reduzida (`1,2s / 3,5s`).
+  11. **Preservar o ranking oficial de Rikelme Moreira `[DEMO]`** (`00:43 + 00:31 + 01:08 = 02:22`, `142000 ms`, `30/12/2026`).
+- **Testes validados (`0` falhas):** `test_stage23_classic_restoration.gd` (`24/24` em **6 resoluções** = `144/144`) + **9 suítes oficiais (`Stages 16–22`)** + **8 regressões legadas críticas** (`18/18` suítes 100% PASS).
+- **Pendências reais:** ativação de credenciais externas Supabase, teste em smartphone Android físico e `merge` `develop` → `main` após autorização explícita.

@@ -1,6 +1,6 @@
 # ANDROID CAVERN — DOCUMENTO DE BALANCEAMENTO
 
-**Versão:** `v1.22.0` | **Última revisão:** Etapa 22
+**Versão:** `v1.23.0` | **Última revisão:** Etapa 23
 
 ---
 
@@ -8,14 +8,14 @@
 
 | Recurso | Origem | Uso | Regra de Proteção |
 | :--- | :--- | :--- | :--- |
-| **Moedas da Campanha** | Fases, baús, relíquias, missões | `15` → Evolução da **Kyra**; `25/50` → Evolução do Protagonista (espiritual com Kyra / física solo); `75` → Bônus; `100` → `+1 vida extra` | Nunca descontadas por compras na Loja; bloqueadas em modo Treino/Revanche |
+| **Moedas da Campanha** | Fases, relíquias, desafios e missões *(baús e blocos artificiais removidos na v1.23.0)* | `15` → Evolução da **Kyra** *(quando ativada)*; `25/50` → Evolução natural do Protagonista; `75` → Bônus; `100` → `+1 vida extra` | Nunca descontadas por compras na Loja; bloqueadas em modo Treino/Revanche |
 | **Cristais Energéticos (`24`)** | 8 por fase no Mundo 1 | Sobrecarga de Cristais (4+) reduzindo cooldown do Dash + Conquista 24/24 | 100% separados de Moedas e Relíquias |
 | **Relíquias (`8`)** | 2 por mundo (exploração e barreiras) | Coleção no Diário + ressonância espiritual com Kyra + XP/Gemas | Coleta única persistida por `relic_id` |
 | **Gemas de Expedição** | Level-up (`+10`), inimigos, segredos, baús, desafios, chefes | **Moeda exclusiva da Loja** (equipamentos, power-ups, tomos SP, cosméticos) | Carteira própria: comprar na loja nunca afeta vidas nem evolução |
 
 ## 2. Regra de Evolução & Kyra Opcional (Padrão `DESATIVADO`)
 
-- **Padrão oficial (`v1.22.0`):** `MASCOTE KYRA` inicia **DESATIVADA** (`GameSettings.kyra_enabled = false`), alternável diretamente no **Menu Principal** ou em **Progresso → Status**, com persistência automática.
+- **Padrão oficial (`v1.23.0`):** `MASCOTE KYRA` inicia **DESATIVADA** (`GameSettings.kyra_enabled = false`), alternável diretamente no **Menu Principal** (`MASCOTE KYRA: DESATIVADA / ATIVADA`) ou em **Progresso → Status**, com persistência automática.
 - **Com Kyra ativa (`kyra_enabled = true`):**
   - Aos **15 moedas**, **Kyra** cresce fisicamente para a forma de Montaria de 9 caudas.
   - Recargas responsivas da Kyra (`v1.22.0`): **Bomba Bijuu = `1,2s`** (custo `18`) e **Super Bijuu = `3,5s`** (custo `40`).

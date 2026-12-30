@@ -1,6 +1,6 @@
 # ANDROID CAVERN — ROADMAP OFICIAL DO PROJETO
 
-**Versão atual:** `v1.22.0` | **Branch ativa:** `develop` | **Engine:** Godot 4.8  
+**Versão atual:** `v1.23.0` | **Branch ativa:** `develop` | **Engine:** Godot 4.8  
 **Classificações utilizadas:** `Validada em produção` · `Implementada` · `Parcialmente implementada` · `Em teste` · `Pendente`
 
 ---
@@ -23,7 +23,8 @@
 | Funcionalidade | Versão | Status | Observações |
 | :--- | :--- | :--- | :--- |
 | Kyra — Raposa Espiritual de 9 Caudas (4 formas 3D→2D, 10 SFX, HUD, 12 botões touch) | v1.18.0 | **Validada em produção** | Mascote, Baryon, Montaria, Manto de Chakra |
-| Evolução prioritária da Kyra (15 moedas) vs Evolução física solo (25M/50M) | v1.20.0–v1.22.0 | **Validada em produção** | Kyra opcional no Menu (padrão DESATIVADO); recarga Bijuu 1,2s / Super 3,5s |
+| Evolução natural por moedas (solo `25M/50M`; Kyra `15M` quando ativada) — sem blocos artificiais nas fases | v1.20.0–v1.23.0 | **Validada em produção** | Blocos/pickups/baús removidos na v1.23.0; sistemas internos e Loja preservados |
+| Restauração Clássica 2D (Android 2D, limpeza de baús/blocos/plataformas, portais mobile + início/fim nos desafios) | v1.23.0 | **Validada em produção** | 8 baús, 28 blocos/pickups e 16 plataformas artificiais removidos; 4 mundos preservados |
 | 6 Power-Ups coletáveis originais (máx. 2 buffs simultâneos) | v1.20.0 | **Validada em produção** | Núcleo, Proteção, Velocidade, Salto, Força, Essência da Kyra |
 | Combo 5x de moedas, Blocos Destrutíveis e Portões de Evolução | v1.20.0 | **Validada em produção** | Integrado aos 4 mundos e missões |
 | Sistema de Exploração (8 segredos, 8 baús 4 tiers, 8 relíquias, 12 missões, 4 NPCs, 4 desafios) | v1.19.0–v1.20.0 | **Validada em produção** | Diário de Exploração + persistência independente |

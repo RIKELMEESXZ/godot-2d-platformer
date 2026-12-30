@@ -24,15 +24,21 @@
 - `Scripts/progression/` — `ProgressionCatalog`, `ProgressionManager`, `ProgressionHub`.
 - `Scripts/visual/` — `BiomeAtmosphere25D` (sombras de contato 2.5D, raios volumétricos, cáusticas aquáticas e vinheta atmosférica com modo `LEVE`).
 - `supabase/` — `migrations/001_speedrun_ranking.sql`, `migrations/002_global_ranking_v2.sql`, `functions/submit-run/`, `functions/get-ranking/`.
-- `tests/` — Suítes automatizadas de validação (`test_stage16..22`, `run_10_campaign_benchmark.gd`).
+- `tests/` — Suítes automatizadas de validação (`test_stage16..23`, `run_10_campaign_benchmark.gd`).
 
 ## 3. Fluxo de Injeção por Fase (`CharacterBody2D._ready()`)
 
-Ao carregar qualquer fase dos 4 mundos, o protagonista inicializa automaticamente (sem duplicar cenas ou quebrar geometria original):
+Ao carregar qualquer fase dos 4 mundos, o protagonista (Android clássico 2D em `pastas/player/android/android_player.png`) inicializa automaticamente:
 1. `KyraSystem.attach_to_stage()` *(somente quando `GameSettings.is_kyra_enabled() == true`; padrão `false`)*
-2. `ExplorationSpawner.attach_to_stage()` *(NPCs atrás do spawn, plataformas rochosas 2.5D naturais, segredos, barreiras espirituais, baús, relíquias e portais em 2 saltos)*
-3. `PowerupSpawner.attach_to_stage()` *(power-ups, blocos destrutíveis, portões de evolução e `PowerupHUD` com reposicionamento dinâmico)*
+2. `ExplorationSpawner.attach_to_stage()` *(NPCs atrás do spawn, relíquias/segredos sobre rotas naturais e degraus naturais de 2 saltos exclusivamente para portais secretos/desafio — **0 baús**)*
+3. `PowerupSpawner.attach_to_stage()` *(apenas `PowerupHUD` para acompanhar evolução natural por moedas — **0 blocos artificiais**)*
 4. `BiomeAtmosphere25D.attach_to_stage()` *(sombras de contato 2.5D, raios volumétricos e vinheta atmosférica)*
+
+## 4. Interação Unificada de Portais & Desafios (`v1.23.0`)
+
+- Portais (`SecretPortal`, `ChallengePortal`, `_ChallengeReturnPortal`) e NPCs (`ExplorerNPC`) registram-se no grupo `"active_interactable"` enquanto o jogador está na área de proximidade e expõem `trigger_interaction(player)`.
+- Teclado (`W`/`↑`), Gamepad (`Y`/`D-Pad ↑`) e Touchscreen (D-Pad `↑` + botão contextual temporário `ContextInteractBtn` que aparece somente próximo ao alvo) disparam exatamente o mesmo fluxo.
+- Todos os 4 desafios em `SpecialChallengeRoom` possuem `ChallengeStartReturnPortal` (saída imediata no início) e `ChallengeEndReturnPortal` (saída no final após conclusão).
 
 ## 4. Desempenho Web & Mobile
 

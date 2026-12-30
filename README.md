@@ -27,6 +27,37 @@ Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte 
 
 ---
 
+## Novidades — Etapa 23 (`v1.23.0` — Restauração da Jogabilidade Clássica, Android 2D, Limpeza de Fases e Portais Mobile)
+
+- **Restauração do Personagem Android Clássico em 2D (`Scenes/character_body_2d.tscn` + `Scenes/MainMenu.tscn`):**
+  - Protagonista restaurado para o sprite original em pixel art 2D (`pastas/player/android/android_player.png` e `android_slash.png`, atribuição **CC BY 3.0** preservada nos Créditos), mantendo toda a física responsiva, espada, escudo, dash, crescimento por moedas, montaria em Kyra e inimigos/chefes atuais.
+- **Cenários Mais Limpos & Jogabilidade Clássica (`ExplorationSpawner` + `PowerupSpawner`):**
+  - **Removidos todos os 8 baús**, **todos os 28 blocos/pickups/portões de poderes e ampliação** e **16 plataformas flutuantes artificiais** das 12 fases — deixando os percursos principais livres, naturais e sem colisões invisíveis.
+  - **Evolução natural por moedas preservada** (`25M → Ampliada`, `50M → Espiritual` solo; `15M → Kyra` quando ativada; `100 moedas = +1 vida`), assim como **24 Cristais**, **4 mundos completos (12 fases + 4 arenas)**, **Fase Especial de Natal** (pulo 2×/4×), **Ancião/Exploradores atrás do protagonista** e **Kyra opcional (`MASCOTE KYRA: DESATIVADA` por padrão)**.
+- **Portais de Retorno no Início e no Final de Todos os Desafios (`Scripts/exploration/special_challenge.gd`):**
+  - Todos os 4 desafios agora possuem **Portal Inicial de Retorno (`SAIR / VOLTAR`)** próximo ao spawn para desistir imediatamente sem perder progresso da campanha e **Portal Final de Retorno (`CONCLUÍDO! SAIR`)** no encerramento com recompensa única sem duplicação.
+- **Portais 100% Funcionais no Celular (`Scripts/touch_controls.gd`, `secret_portal.gd`, `challenge_portal.gd`):**
+  - Interação unificada no Teclado (`W`/`↑`), Gamepad (`Y`/`D-Pad ↑`) e Touchscreen (seta para cima do D-Pad **E** botão contextual discreto que aparece **somente** próximo ao portal/Ancião, sem poluir a HUD).
+- **Ranking Oficial Preservado (`Rikelme Moreira [DEMO]`):** `Fase 1: 00:43`, `Fase 2: 00:31`, `Fase 3: 01:08`, `Total: 02:22.000`, data `30/12/2026`.
+
+| Menu Principal — Android 2D Restaurado (`v1.23.0`) | Fase 1 Limpa — Zero Baús/Blocos, Ancião Atrás & Android 2D |
+| :---: | :---: |
+| ![Menu Android 2D v1.23.0](docs/images/after_s23_menu_2d.png) | ![Fase 1 Limpa v1.23.0](docs/images/after_s23_stage1_clean.png) |
+
+| Desafio 1 — Portal de Retorno INICIAL (`SAIR / VOLTAR`) | Desafio 1 — Portal de Retorno FINAL (`CONCLUÍDO! SAIR`) |
+| :---: | :---: |
+| ![Portal Inicial Desafio](docs/images/after_s23_challenge_start_portal.png) | ![Portal Final Desafio](docs/images/after_s23_challenge_end_portal.png) |
+
+| Controles Mobile — Botão Contextual de Portal (`DESAFIO`) | Mundo 2 — Superfície Lunar Limpa com Android 2D |
+| :---: | :---: |
+| ![Botão Contextual Mobile](docs/images/after_s23_mobile_portal_ctx.png) | ![Mundo 2 Limpo v1.23.0](docs/images/after_s23_world2.png) |
+
+| Mundo 3 — Núcleo da Terra Limpo com Android 2D | Mundo 4 — Reino Aquático Limpo com Android 2D |
+| :---: | :---: |
+| ![Mundo 3 Limpo v1.23.0](docs/images/after_s23_world3.png) | ![Mundo 4 Limpo v1.23.0](docs/images/after_s23_world4.png) |
+
+---
+
 ## Novidades — Etapa 22 (`v1.22.0` — Megaatualização de Qualidade 2.5D, Combate, Gamepad e 7 Correções Prioritárias)
 
 - **Qualidade Visual 2.5D & Atmosfera por Bioma (`Scripts/visual/biome_atmosphere_25d.gd`):**
