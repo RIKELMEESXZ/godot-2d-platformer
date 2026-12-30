@@ -82,6 +82,10 @@ var _shake_timer: float = 0.0
 var _shake_duration: float = 0.0
 var _shake_strength: float = 0.0
 var _shake_active: bool = false
+var _was_on_floor: bool = true
+var _squash_vec: Vector2 = Vector2.ONE
+var _footstep_timer: float = 0.0
+var _cam_look_offset: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -108,11 +112,13 @@ func _ready() -> void:
 				if pm.is_stage_unlocked(scene_stage_id):
 					pm.on_stage_loaded(scene_stage_id)
 					global_position = pm.get_respawn_for_stage(scene_stage_id)
-		# Anexar Kyra (Mascote Espiritual + HUD + Fontes de Energia Natural) automaticamente nas fases dos 4 mundos
+		# Anexar Kyra (Mascote Espiritual + HUD + Fontes de Energia Natural) e Atmosfera 2.5D automaticamente nas fases
 		if parent_scene != null:
 			KyraSystem.attach_to_stage(parent_scene, self)
 			ExplorationSpawner.attach_to_stage(parent_scene, self)
 			PowerupSpawner.attach_to_stage(parent_scene, self)
+			BiomeAtmosphere25D.attach_to_stage(parent_scene, self)
+	_configure_smooth_camera()
 	var pwm := PowerupManager.ensure(get_tree())
 	if pwm != null and pwm.hero_form_tier > 0:
 		apply_hero_evolution_form(pwm.hero_form_tier, false)
@@ -244,6 +250,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = JUMP_HEIGHT * jump_height_scale * mount_j * pu_jump * prog_jump
 			_jump_buffer_timer = 0.0
 			_coyote_timer = 0.0
+			_squash_vec = Vector2(0.86, 1.16)
 			CombatVFX.play_jump_sfx(self)
 		elif on_wall_slide:
 			var wn := get_wall_normal()
@@ -269,6 +276,7 @@ func _physics_process(delta: float) -> void:
 	velocity += wind_velocity * 60.0 * delta
 
 	move_and_slide()
+	_update_movement_juice(delta, x_input)
 	_attack_logic(delta)
 	_animation(x_input)
 
@@ -569,6 +577,8 @@ func respawn_at(target_position: Vector2) -> void:
 
 
 func add_camera_shake(strength: float, duration: float) -> void:
+	if not GameSettings.is_screen_shake_enabled():
+		return
 	if strength <= 0.0 or duration <= 0.0:
 		return
 	_shake_strength = maxf(_shake_strength, strength)
@@ -577,24 +587,78 @@ func add_camera_shake(strength: float, duration: float) -> void:
 	_shake_active = true
 
 
-func _update_camera_shake(delta: float) -> void:
-	if not _shake_active:
+func _configure_smooth_camera() -> void:
+	var cam := get_node_or_null("Camera2D") as Camera2D
+	if cam == null:
 		return
+	cam.position_smoothing_enabled = true
+	cam.position_smoothing_speed = 7.5
+
+
+func _update_movement_juice(delta: float, x_input: float) -> void:
+	var now_floor := is_on_floor()
+	if now_floor and not _was_on_floor and not water_mode:
+		_squash_vec = Vector2(1.16, 0.86)
+		CombatVFX.play_land_sfx(self)
+		CombatVFX.spawn_landing_dust(self, global_position + Vector2(0.0, 8.0))
+	_was_on_floor = now_floor
+
+	# Passos sutis ao correr no solo
+	if now_floor and absf(x_input) > 0.25 and absf(velocity.x) > 45.0:
+		_footstep_timer -= delta
+		if _footstep_timer <= 0.0:
+			_footstep_timer = 0.26
+			CombatVFX.play_footstep_sfx(self)
+	else:
+		_footstep_timer = minf(_footstep_timer, 0.08)
+
+	# Relaxamento suave do squash & stretch preservando escala de evolucao/crescimento
+	if not _squash_vec.is_equal_approx(Vector2.ONE):
+		_squash_vec = _squash_vec.lerp(Vector2.ONE, minf(1.0, delta * 14.0))
+		if _squash_vec.distance_to(Vector2.ONE) < 0.01:
+			_squash_vec = Vector2.ONE
+		if sprite_2d and not is_grown:
+			var has_kyra := is_inside_tree() and get_tree().get_first_node_in_group("kyra_pet") != null
+			var evo_m := 1.0
+			if not has_kyra:
+				if hero_form_tier == PowerupCatalog.HERO_FORM_AMPLIFIED:
+					evo_m = 1.18
+				elif hero_form_tier == PowerupCatalog.HERO_FORM_SPIRITUAL:
+					evo_m = 1.24
+			sprite_2d.scale = Vector2(_base_sprite_scale.x * evo_m * _squash_vec.x, _base_sprite_scale.y * evo_m * _squash_vec.y)
+
+
+func _update_camera_shake(delta: float) -> void:
 	var cam := get_node_or_null("Camera2D") as Camera2D
 	if cam == null:
 		_shake_active = false
 		_shake_timer = 0.0
 		return
-	_shake_timer = maxf(0.0, _shake_timer - delta)
-	if _shake_timer <= 0.0:
-		cam.offset = Vector2.ZERO
-		_shake_strength = 0.0
-		_shake_duration = 0.0
-		_shake_active = false
+
+	# Look-ahead suave 2.5D na direcao do olhar + zoom sutil em montaria (sem afetar arenas de chefe fixas)
+	var parent_path: String = get_parent().scene_file_path if get_parent() else ""
+	var in_boss_arena: bool = parent_path.contains("boss_arena")
+	if not in_boss_arena:
+		var target_look := Vector2((1.0 if look_dir.x >= 0.0 else -1.0) * 14.0, 0.0)
+		_cam_look_offset = _cam_look_offset.lerp(target_look, minf(1.0, delta * 4.2))
+		var target_zoom := Vector2(0.94, 0.94) if bool(get_meta("kyra_mounted", false)) else Vector2.ONE
+		cam.zoom = cam.zoom.lerp(target_zoom, minf(1.0, delta * 3.5))
 	else:
-		var ratio := _shake_timer / maxf(0.001, _shake_duration)
-		var mag := _shake_strength * ratio
-		cam.offset = Vector2(randf_range(-mag, mag), randf_range(-mag, mag))
+		_cam_look_offset = Vector2.ZERO
+
+	var shake_off := Vector2.ZERO
+	if _shake_active:
+		_shake_timer = maxf(0.0, _shake_timer - delta)
+		if _shake_timer <= 0.0 or not GameSettings.is_screen_shake_enabled():
+			_shake_strength = 0.0
+			_shake_duration = 0.0
+			_shake_active = false
+		else:
+			var ratio := _shake_timer / maxf(0.001, _shake_duration)
+			var mag := _shake_strength * ratio
+			shake_off = Vector2(randf_range(-mag, mag), randf_range(-mag, mag))
+
+	cam.offset = _cam_look_offset + shake_off
 
 
 func _update_invulnerability(delta: float) -> void:
@@ -656,6 +720,7 @@ func _start_attack() -> void:
 		CombatVFX.spawn_portal_burst(self, global_position + Vector2((1.0 if look_dir.x >= 0.0 else -1.0) * 18.0, -4.0), Color("#38bdf8"))
 
 	CombatVFX.play_attack_sfx(self)
+	CombatVFX.spawn_sword_arc_vfx(self, global_position + Vector2((1.0 if look_dir.x >= 0.0 else -1.0) * 14.0, -4.0), look_dir.x, _attack_is_overcharged or combo_fin)
 
 	var attack_pos_tween: Tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	attack_pos_tween.tween_property(AttackSprite, "position:x", attack_distance, TotalAttackDuration)
@@ -718,9 +783,12 @@ func _apply_hit_to_enemy(enemy: Node2D) -> void:
 	var hit_dir := 1.0 if look_dir.x >= 0.0 else -1.0
 	if applied_overcharge:
 		CombatVFX.spawn_overcharge_hit_spark(self, enemy.global_position + Vector2(0.0, -8.0), hit_dir)
+		CombatVFX.trigger_hitstop(self, 0.030)
 		add_camera_shake(2.2, 0.11)
 	else:
 		CombatVFX.spawn_hit_spark(self, enemy.global_position + Vector2(0.0, -8.0), hit_dir)
+		if _combo_step == 3 or _attack_is_charged:
+			CombatVFX.trigger_hitstop(self, 0.024)
 		add_camera_shake(1.4, 0.08)
 	CombatVFX.play_hit_sfx(self)
 

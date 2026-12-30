@@ -22,7 +22,7 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.21.0"
+const GAME_VERSION: String = "1.22.0"
 const MAX_LIVES: int = 5
 const COINS_PER_EXTRA_LIFE: int = 100
 const COINS_FOR_GROWTH: int = 15
@@ -50,7 +50,7 @@ const STAGES: Dictionary = {
 	"stage_1": {
 		"scene_path": "res://Scenes/Main.tscn",
 		"initial_checkpoint_id": "stage_1_start",
-		"initial_spawn": Vector2(49.0, 264.0),
+		"initial_spawn": Vector2(92.0, 264.0),
 		"next_stage_id": "stage_2",
 		"required_stage_id": "",
 		"completion_scene": "res://Scenes/stage_2_crimson.tscn",
@@ -83,7 +83,7 @@ const STAGES: Dictionary = {
 var lives: int = MAX_LIVES
 var current_stage_id: String = DEFAULT_STAGE_ID
 var current_checkpoint_id: String = "stage_1_start"
-var respawn_position: Vector2 = Vector2(49.0, 264.0)
+var respawn_position: Vector2 = Vector2(92.0, 264.0)
 var activated_checkpoints: Array[String] = ["stage_1_start"]
 var completed_stages: Array[String] = []
 var collected_crystals: Array[String] = []

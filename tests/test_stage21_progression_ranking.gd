@@ -39,10 +39,10 @@ func _run() -> void:
 	var prog := ProgressionManager.ensure(self)
 	var capture: bool = (root.size == Vector2i(1280, 720))
 
-	# 0. Versao v1.21.0 sincronizada e integridade do catalogo RPG-lite
+	# 0. Versao sincronizada e integridade do catalogo RPG-lite
 	var cfg_ver: String = str(ProjectSettings.get_setting("application/config/version", ""))
-	_check(GameProgress.GAME_VERSION == "1.21.0" and cfg_ver == "1.21.0",
-		"0a. Versao oficial v1.21.0 sincronizada (%s)" % cfg_ver)
+	_check(GameProgress.GAME_VERSION == cfg_ver and not cfg_ver.is_empty(),
+		"0a. Versao oficial sincronizada (%s)" % cfg_ver)
 	_check(ProgressionCatalog.SKILLS.size() == 16 and ProgressionCatalog.EQUIPMENT.size() == 12 and ProgressionCatalog.SHOP_CONSUMABLES.size() == 8,
 		"0b. Catalogo completo: 16 habilidades (4 categorias), 12 equipamentos (6 slots), 8 ofertas na loja")
 
@@ -92,7 +92,7 @@ func _run() -> void:
 
 	# 3. Regra de Evolucao Prioritaria da Kyra (Com Kyra vs Sem Kyra)
 	# 3A: COM KYRA ativa -> Kyra cresce aos 15 moedas, protagonista permanece tamanho NORMAL (1.0x) mesmo aos 50 moedas!
-	prog.kyra_companion_enabled = true
+	GameSettings.set_kyra_enabled(true, false)
 	pm.start_new_journey()
 	pm.pause_journey_timer()
 	await _goto("res://Scenes/Main.tscn")
@@ -105,7 +105,7 @@ func _run() -> void:
 		"3a. COM Kyra: crescimento fisico ocorre na Kyra; protagonista mantem tamanho NORMAL (1.0x) com melhoria espiritual")
 
 	# 3B: SEM KYRA (modo solo) -> protagonista cresce fisicamente (1.18x Ampliada / 1.24x Espiritual) ancorado nos pes!
-	prog.kyra_companion_enabled = false
+	GameSettings.set_kyra_enabled(false, false)
 	pm.start_new_journey()
 	pm.pause_journey_timer()
 	await _goto("res://Scenes/Main.tscn")
@@ -119,7 +119,7 @@ func _run() -> void:
 		"3b. SEM Kyra: protagonista cresce fisicamente para Forma Espiritual (scale=%.3f > base=%.3f)" % [p_solo.sprite_2d.scale.x, solo_base.x])
 	if capture:
 		root.get_texture().get_image().save_png(SHOT_DIR + "/stage21_solo_vs_kyra_evo.png")
-	prog.kyra_companion_enabled = true
+	GameSettings.set_kyra_enabled(false, false)
 
 	# 4. Sistema de XP, Niveis (1..50 Heroi & Kyra) + Anti-Farming
 	prog.reset_progression(true)

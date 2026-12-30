@@ -62,12 +62,21 @@ const DIFFICULTY_PRESETS: Array[Dictionary] = [
 	},
 ]
 
+const TOUCH_OPACITY_PRESETS: Array[Dictionary] = [
+	{"label": "100 PCT", "alpha": 1.0},
+	{"label": "80 PCT", "alpha": 0.80},
+	{"label": "60 PCT", "alpha": 0.60},
+]
+
 static var audio_preset_index: int = 0
 static var music_preset_index: int = 0
 static var window_preset_index: int = 1 # Padrao 1280x720 (HD) conforme project.godot
 static var quality_preset_index: int = 0 # 0=AUTO, 1=ALTO, 2=LEVE
 static var difficulty_index: int = 1 # 0=EXPLORADOR, 1=NORMAL, 2=VETERANO
 static var haptic_enabled: bool = true
+static var kyra_enabled: bool = false # Padrao oficial v1.22.0: DESATIVADO no inicio (opcional no Menu Principal)
+static var screen_shake_enabled: bool = true
+static var touch_opacity_index: int = 0 # 0=100%, 1=80%, 2=60%
 
 
 static func is_web() -> bool:
@@ -297,6 +306,51 @@ static func get_difficulty_gem_mult() -> float:
 	return float(get_difficulty_dict()["gem_mult"])
 
 
+static func is_kyra_enabled() -> bool:
+	return kyra_enabled
+
+
+static func set_kyra_enabled(enabled: bool, persist: bool = true, custom_path: String = SETTINGS_PATH) -> bool:
+	kyra_enabled = enabled
+	if ProgressionManager.current != null:
+		ProgressionManager.current.kyra_companion_enabled = enabled
+		if persist:
+			ProgressionManager.current.save_progression()
+	if persist:
+		save_audio_settings(custom_path)
+	return kyra_enabled
+
+
+static func toggle_kyra_enabled(persist: bool = true, custom_path: String = SETTINGS_PATH) -> bool:
+	return set_kyra_enabled(not kyra_enabled, persist, custom_path)
+
+
+static func is_screen_shake_enabled() -> bool:
+	return screen_shake_enabled
+
+
+static func toggle_screen_shake(persist: bool = true, custom_path: String = SETTINGS_PATH) -> bool:
+	screen_shake_enabled = not screen_shake_enabled
+	if persist:
+		save_audio_settings(custom_path)
+	return screen_shake_enabled
+
+
+static func get_touch_opacity() -> float:
+	return float(TOUCH_OPACITY_PRESETS[clampi(touch_opacity_index, 0, TOUCH_OPACITY_PRESETS.size() - 1)]["alpha"])
+
+
+static func get_touch_opacity_label() -> String:
+	return str(TOUCH_OPACITY_PRESETS[clampi(touch_opacity_index, 0, TOUCH_OPACITY_PRESETS.size() - 1)]["label"])
+
+
+static func cycle_touch_opacity(persist: bool = true, custom_path: String = SETTINGS_PATH) -> String:
+	touch_opacity_index = (touch_opacity_index + 1) % TOUCH_OPACITY_PRESETS.size()
+	if persist:
+		save_audio_settings(custom_path)
+	return get_touch_opacity_label()
+
+
 static func trigger_haptic(duration_ms: int = 12) -> void:
 	if not haptic_enabled or duration_ms <= 0:
 		return
@@ -306,12 +360,15 @@ static func trigger_haptic(duration_ms: int = 12) -> void:
 
 static func save_audio_settings(custom_path: String = SETTINGS_PATH) -> bool:
 	var data := {
-		"version": 2,
+		"version": 3,
 		"audio_preset_index": clampi(audio_preset_index, 0, AUDIO_PRESETS.size() - 1),
 		"music_preset_index": clampi(music_preset_index, 0, MUSIC_PRESETS.size() - 1),
 		"quality_preset_index": clampi(quality_preset_index, 0, QUALITY_PRESETS.size() - 1),
 		"difficulty_index": clampi(difficulty_index, 0, DIFFICULTY_PRESETS.size() - 1),
 		"haptic_enabled": haptic_enabled,
+		"kyra_enabled": kyra_enabled,
+		"screen_shake_enabled": screen_shake_enabled,
+		"touch_opacity_index": clampi(touch_opacity_index, 0, TOUCH_OPACITY_PRESETS.size() - 1),
 	}
 	var json_text := JSON.stringify(data, "\t")
 	if json_text.is_empty():
@@ -348,6 +405,9 @@ static func load_audio_settings(custom_path: String = SETTINGS_PATH) -> bool:
 		apply_music_preset(0, false)
 		quality_preset_index = 0
 		haptic_enabled = true
+		kyra_enabled = false
+		screen_shake_enabled = true
+		touch_opacity_index = 0
 		return false
 
 	var json := JSON.new()
@@ -356,6 +416,9 @@ static func load_audio_settings(custom_path: String = SETTINGS_PATH) -> bool:
 		apply_music_preset(0, false)
 		quality_preset_index = 0
 		haptic_enabled = true
+		kyra_enabled = false
+		screen_shake_enabled = true
+		touch_opacity_index = 0
 		return false
 
 	var dict: Dictionary = json.data
@@ -366,4 +429,7 @@ static func load_audio_settings(custom_path: String = SETTINGS_PATH) -> bool:
 	quality_preset_index = clampi(int(dict.get("quality_preset_index", 0)), 0, QUALITY_PRESETS.size() - 1)
 	difficulty_index = clampi(int(dict.get("difficulty_index", 1)), 0, DIFFICULTY_PRESETS.size() - 1)
 	haptic_enabled = bool(dict.get("haptic_enabled", true))
+	kyra_enabled = bool(dict.get("kyra_enabled", false))
+	screen_shake_enabled = bool(dict.get("screen_shake_enabled", true))
+	touch_opacity_index = clampi(int(dict.get("touch_opacity_index", 0)), 0, TOUCH_OPACITY_PRESETS.size() - 1)
 	return true

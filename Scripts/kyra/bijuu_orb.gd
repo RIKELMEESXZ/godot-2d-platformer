@@ -14,6 +14,7 @@ const SFX_SUPER: AudioStreamWAV = preload("res://pastas/audio/sfx_kyra_super_bij
 var direction: Vector2 = Vector2.RIGHT
 var attack_id: int = 7000
 var _age: float = 0.0
+var _trail_timer: float = 0.0
 var _exploded: bool = false
 var _hit_targets: Array[Node] = []
 
@@ -47,6 +48,15 @@ func _physics_process(delta: float) -> void:
 	if sprite:
 		sprite.frame = int(_age * 14.0) % 4
 		sprite.rotation += delta * 9.0
+	_trail_timer -= delta
+	if _trail_timer <= 0.0 and not GameSettings.is_low_perf_mode():
+		_trail_timer = 0.045
+		var tcol := Color("#f43f5e") if is_super else (Color("#38bdf8") if is_counter else Color("#c084fc"))
+		CombatVFX.spawn_hit_spark(self, global_position, -direction.x)
+		if sprite:
+			sprite.self_modulate = Color(1.0 + 0.18 * sin(_age * 24.0), 1.0, 1.0, 1.0)
+			if is_super:
+				sprite.self_modulate = tcol.lightened(0.35)
 
 
 func _apply_hit(target: Node) -> void:

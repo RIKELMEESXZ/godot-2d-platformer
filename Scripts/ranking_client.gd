@@ -22,15 +22,17 @@ const WEB_SYNC_QUEUE_KEY: String = "android_cavern_sync_queue_v1"
 const VALID_CATEGORIES: Array[String] = ["campaign", "world", "stage", "boss", "procedural"]
 const VALID_DIFFICULTIES: Array[String] = ["explorador", "normal", "veterano"]
 
-# Recorde inicial de demonstracao calculado pela media aritmetica de 10 execucoes automatizadas
-# da campanha completa (tests/run_10_campaign_benchmark.gd): F1=1014ms, F2=864ms, F3=26352ms, TOTAL=28230ms.
-const DEMO_BENCHMARK_RUN_ID: String = "demo-benchmark-rikelme-moreira-10runs-v1"
+# Registro inicial de demonstracao configurado manualmente pelo proprietario do projeto (Etapa 22):
+# Rikelme Moreira | Data: 30/12/2026 | F1=43000ms (00:43), F2=31000ms (00:31), F3=68000ms (01:08), TOTAL=142000ms (02:22).
+const DEMO_BENCHMARK_RUN_ID: String = "demo-manual-rikelme-moreira-v2"
+const LEGACY_DEMO_RUN_ID: String = "demo-benchmark-rikelme-moreira-10runs-v1"
 const DEMO_BENCHMARK_PLAYER_ID: String = "demo-benchmark-player-0001"
 const DEMO_BENCHMARK_NICKNAME: String = "Rikelme Moreira"
-const DEMO_BENCHMARK_S1_MS: int = 1014
-const DEMO_BENCHMARK_S2_MS: int = 864
-const DEMO_BENCHMARK_S3_MS: int = 26352
-const DEMO_BENCHMARK_TOTAL_MS: int = 28230
+const DEMO_BENCHMARK_S1_MS: int = 43000
+const DEMO_BENCHMARK_S2_MS: int = 31000
+const DEMO_BENCHMARK_S3_MS: int = 68000
+const DEMO_BENCHMARK_TOTAL_MS: int = DEMO_BENCHMARK_S1_MS + DEMO_BENCHMARK_S2_MS + DEMO_BENCHMARK_S3_MS
+const DEMO_BENCHMARK_DATE_ISO: String = "2026-12-30T12:00:00Z"
 
 const NICKNAME_MIN_LEN: int = 3
 const NICKNAME_MAX_LEN: int = 16
@@ -169,7 +171,10 @@ static func is_valid_ranking_entry(entry: Dictionary) -> bool:
 
 static func normalize_entry(raw: Dictionary) -> Dictionary:
 	var run_id := str(raw.get("run_id", "")).strip_edges()
-	var is_demo := bool(raw.get("is_demo_benchmark", false)) or run_id == DEMO_BENCHMARK_RUN_ID
+	var is_legacy_demo := run_id == LEGACY_DEMO_RUN_ID
+	var is_demo := bool(raw.get("is_demo_benchmark", false)) or run_id == DEMO_BENCHMARK_RUN_ID or is_legacy_demo
+	if is_legacy_demo:
+		run_id = DEMO_BENCHMARK_RUN_ID
 	var has_s1 := raw.has("stage_1_time_ms") and raw["stage_1_time_ms"] != null and int(raw.get("stage_1_time_ms", -1)) > 0
 	var has_s2 := raw.has("stage_2_time_ms") and raw["stage_2_time_ms"] != null and int(raw.get("stage_2_time_ms", -1)) > 0
 	var has_s3 := raw.has("stage_3_time_ms") and raw["stage_3_time_ms"] != null and int(raw.get("stage_3_time_ms", -1)) > 0
@@ -181,12 +186,12 @@ static func normalize_entry(raw: Dictionary) -> Dictionary:
 	var total_ms := int(raw_total) if (raw_total != null and typeof(raw_total) in [TYPE_INT, TYPE_FLOAT]) else 0
 	if total_ms <= 0 and s1_ms > 0 and s2_ms > 0 and s3_ms > 0:
 		total_ms = s1_ms + s2_ms + s3_ms
-	# Recuperacao segura do registro legitimo de benchmark de Rikelme Moreira caso corrompido
-	if is_demo and total_ms <= 0:
+	# Migracao e recuperacao automatica do registro configurado de Rikelme Moreira (Etapa 22: 00:43 + 00:31 + 01:08 = 02:22)
+	if is_demo:
 		s1_ms = DEMO_BENCHMARK_S1_MS
 		s2_ms = DEMO_BENCHMARK_S2_MS
 		s3_ms = DEMO_BENCHMARK_S3_MS
-		total_ms = DEMO_BENCHMARK_TOTAL_MS
+		total_ms = DEMO_BENCHMARK_S1_MS + DEMO_BENCHMARK_S2_MS + DEMO_BENCHMARK_S3_MS
 	total_ms = maxi(0, total_ms)
 
 	var cat := str(raw.get("category", "campaign")).strip_edges().to_lower()
@@ -198,14 +203,14 @@ static func normalize_entry(raw: Dictionary) -> Dictionary:
 	var diff := str(raw.get("difficulty", "normal")).strip_edges().to_lower()
 	if diff not in VALID_DIFFICULTIES:
 		diff = "normal"
-	var rec_type := "demo_benchmark" if is_demo else str(raw.get("record_type", "competitive")).strip_edges().to_lower()
-	if rec_type != "demo_benchmark":
+	var rec_type := "manual_demo" if is_demo else str(raw.get("record_type", "competitive")).strip_edges().to_lower()
+	if rec_type != "manual_demo" and rec_type != "demo_benchmark":
 		rec_type = "competitive"
 
 	return {
 		"run_id": run_id,
-		"player_id": str(raw.get("player_id", "")),
-		"nickname": str(raw.get("nickname", "---")),
+		"player_id": DEMO_BENCHMARK_PLAYER_ID if is_demo else str(raw.get("player_id", "")),
+		"nickname": DEMO_BENCHMARK_NICKNAME if is_demo else str(raw.get("nickname", "---")),
 		"category": cat,
 		"scope_id": scope,
 		"difficulty": diff,
@@ -215,7 +220,7 @@ static func normalize_entry(raw: Dictionary) -> Dictionary:
 		"stage_2_time_ms": s2_ms,
 		"stage_3_time_ms": s3_ms,
 		"completion_time_ms": total_ms,
-		"completed_at": str(raw.get("completed_at", "")),
+		"completed_at": DEMO_BENCHMARK_DATE_ISO if is_demo else str(raw.get("completed_at", "")),
 		"rank": int(raw.get("rank", 0)),
 		"is_demo_benchmark": is_demo,
 	}
@@ -229,13 +234,13 @@ static func build_demo_benchmark_entry() -> Dictionary:
 		"category": "campaign",
 		"scope_id": "all",
 		"difficulty": "normal",
-		"record_type": "demo_benchmark",
-		"game_version": "1.17.1",
+		"record_type": "manual_demo",
+		"game_version": GameProgress.GAME_VERSION,
 		"stage_1_time_ms": DEMO_BENCHMARK_S1_MS,
 		"stage_2_time_ms": DEMO_BENCHMARK_S2_MS,
 		"stage_3_time_ms": DEMO_BENCHMARK_S3_MS,
-		"completion_time_ms": DEMO_BENCHMARK_TOTAL_MS,
-		"completed_at": "2026-12-30T00:00:00Z",
+		"completion_time_ms": DEMO_BENCHMARK_S1_MS + DEMO_BENCHMARK_S2_MS + DEMO_BENCHMARK_S3_MS,
+		"completed_at": DEMO_BENCHMARK_DATE_ISO,
 		"is_demo_benchmark": true,
 	}
 
@@ -344,9 +349,10 @@ func ensure_demo_benchmark_seeded(custom_path: String = LOCAL_RANKING_PATH) -> b
 	var found := false
 	for i in range(entries.size()):
 		var existing: Dictionary = entries[i]
-		if str(existing.get("run_id", "")) == DEMO_BENCHMARK_RUN_ID:
+		var rid := str(existing.get("run_id", ""))
+		if rid == DEMO_BENCHMARK_RUN_ID or rid == LEGACY_DEMO_RUN_ID or bool(existing.get("is_demo_benchmark", false)):
 			found = true
-			if int(existing.get("completion_time_ms", 0)) <= 0 or int(existing.get("stage_2_time_ms", 0)) <= 0:
+			if int(existing.get("completion_time_ms", 0)) != DEMO_BENCHMARK_TOTAL_MS or rid != DEMO_BENCHMARK_RUN_ID:
 				entries[i] = build_demo_benchmark_entry()
 				changed = true
 			break

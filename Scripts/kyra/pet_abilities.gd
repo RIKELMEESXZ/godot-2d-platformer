@@ -14,12 +14,12 @@ const SFX_SHOCK: AudioStreamWAV = preload("res://pastas/audio/sfx_kyra_shockwave
 const SFX_COUNTER: AudioStreamWAV = preload("res://pastas/audio/sfx_kyra_counter.wav")
 const SFX_BARYON: AudioStreamWAV = preload("res://pastas/audio/sfx_kyra_baryon.wav")
 
-const BIJUU_COST: float = 20.0
-const BIJUU_COOLDOWN: float = 2.2
+const BIJUU_COST: float = 18.0
+const BIJUU_COOLDOWN: float = 1.2
 
-const SUPER_BIJUU_COST: float = 45.0
-const SUPER_BIJUU_COOLDOWN: float = 5.5
-const SUPER_SPLASH_RADIUS: float = 68.0
+const SUPER_BIJUU_COST: float = 40.0
+const SUPER_BIJUU_COOLDOWN: float = 3.5
+const SUPER_SPLASH_RADIUS: float = 72.0
 
 const SHOCKWAVE_COST: float = 15.0
 const SHOCKWAVE_COOLDOWN: float = 3.5
@@ -93,7 +93,7 @@ func cast_bijuu_bomb(origin: Vector2, facing_dir: Vector2, energy: NaturalEnergy
 	var d := facing_dir.normalized() if facing_dir.length() > 0.1 else Vector2.RIGHT
 	orb.global_position = origin + d * 14.0
 	orb.direction = d
-	orb.speed = 265.0 if is_baryon_active else 235.0
+	orb.speed = 295.0 if is_baryon_active else 260.0
 	var bonus := (1 if is_baryon_active else 0) + (ChakraMantle.BONUS_SKILL_DAMAGE if (mantle != null and mantle.is_active) else 0)
 	orb.damage = 3 + bonus
 	orb.boss_damage_cap = 2
@@ -126,7 +126,7 @@ func cast_super_bijuu(origin: Vector2, facing_dir: Vector2, energy: NaturalEnerg
 	var d := facing_dir.normalized() if facing_dir.length() > 0.1 else Vector2.RIGHT
 	orb.global_position = origin + d * 16.0
 	orb.direction = d
-	orb.speed = 220.0
+	orb.speed = 245.0
 	var bonus := (2 if is_baryon_active else 0) + (ChakraMantle.BONUS_SKILL_DAMAGE if (mantle != null and mantle.is_active) else 0)
 	orb.damage = 5 + bonus
 	orb.boss_damage_cap = 2

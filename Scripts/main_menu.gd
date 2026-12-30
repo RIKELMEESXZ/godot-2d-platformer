@@ -10,6 +10,7 @@ extends Control
 @onready var sair_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/sair_btn
 @onready var exploration_btn: Button = $UI/Margin/Layout/BrandArea/BrandButtons/ExplorationBtn
 @onready var progress_btn: Button = $UI/Margin/Layout/BrandArea/BrandButtons/ProgressBtn
+@onready var kyra_toggle_btn: Button = $UI/Margin/Layout/BrandArea/KyraToggleRow/KyraToggleBtn
 @onready var commands_panel: PanelContainer = $UI/CommandsMargin/CommandsPanel
 @onready var confirm_overlay: Control = $ConfirmNewGameOverlay
 @onready var confirm_yes_btn: Button = $ConfirmNewGameOverlay/Center/Panel/Content/Actions/ConfirmYesBtn
@@ -41,6 +42,7 @@ func _ready() -> void:
 	var prog := ProgressionManager.ensure(get_tree())
 	if progress_btn and prog:
 		progress_btn.text = "PROGRESSO (NV.%d)" % prog.hero_level
+	_refresh_kyra_toggle_button()
 	if start_btn:
 		start_btn.grab_focus()
 
@@ -115,6 +117,21 @@ func _start_fresh_game() -> void:
 	if pm:
 		target_scene = pm.start_new_journey()
 	get_tree().change_scene_to_file(target_scene)
+
+
+func _refresh_kyra_toggle_button() -> void:
+	if kyra_toggle_btn == null:
+		return
+	var active := GameSettings.is_kyra_enabled()
+	kyra_toggle_btn.text = "MASCOTE KYRA: ATIVADO" if active else "MASCOTE KYRA: DESATIVADO"
+	kyra_toggle_btn.add_theme_color_override("font_color", Color("#c084fc") if active else Color("#94a3b8"))
+
+
+func _on_kyra_toggle_btn_pressed() -> void:
+	GameSettings.toggle_kyra_enabled(true)
+	_refresh_kyra_toggle_button()
+	if not GameSettings.is_audio_muted():
+		CombatVFX.play_crystal_sfx(self)
 
 
 func _on_worlds_btn_pressed() -> void:

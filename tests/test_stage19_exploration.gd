@@ -41,7 +41,8 @@ func _run() -> void:
 	_check(ExplorationCatalog.RELICS.size() == 8 and ExplorationCatalog.SECRETS.size() == 8 and ExplorationCatalog.CHESTS.size() == 8 and ExplorationCatalog.QUESTS.size() >= 10 and ExplorationCatalog.NPCS.size() == 4 and ExplorationCatalog.CHALLENGES.size() == 4,
 		"0b. Catalogo completo: 8 reliquias, 8 segredos, 8 baus, %d missoes, 4 NPCs, 4 desafios" % ExplorationCatalog.QUESTS.size())
 
-	# Reset limpo de exploracao e campanha
+	# Reset limpo de exploracao e campanha (habilitando Kyra para validar sentido espiritual e barreiras)
+	GameSettings.set_kyra_enabled(true, false)
 	pm.clear_save_file()
 	pm.reset_in_memory()
 	pm.start_new_journey()
@@ -255,4 +256,5 @@ func _run() -> void:
 	pm.reset_in_memory()
 
 	print("=== STAGE 19 SUMMARY (%s): %d PASSED, %d FAILED ===" % [str(root.size), passed, failed])
+	GameSettings.set_kyra_enabled(false, false)
 	quit(0 if failed == 0 else 1)

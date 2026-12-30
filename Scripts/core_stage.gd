@@ -10,7 +10,7 @@ const EMBER_WISP_SCENE: PackedScene = preload("res://Scenes/ember_wisp.tscn")
 const OBSIDIAN_GOLEM_SCENE: PackedScene = preload("res://Scenes/obsidian_golem.tscn")
 const SECRET_PORTAL_SCENE: PackedScene = preload("res://Scenes/secret_portal.tscn")
 
-const SPAWN_POS: Vector2 = Vector2(68.0, 232.0)
+const SPAWN_POS: Vector2 = Vector2(96.0, 232.0)
 
 @export var stage_index: int = 1
 @export var stage_key: String = "world_3_1"
@@ -165,15 +165,16 @@ func _build_stage_1(tm: TileMapLayer) -> void:
 	_fill_ground(tm, 103, 120, 16, 23)
 	_goal_pos = Vector2(1832.0, 230.0)
 
-	# Portal Secreto para o Reino Aquatico (Mundo 4)
+	# Portal Secreto para o Reino Aquatico (Mundo 4) em plataforma elevada com 2 saltos naturais
 	var sp := SECRET_PORTAL_SCENE.instantiate()
 	sp.name = "SecretPortalAquatic"
-	sp.position = Vector2(150.0, 244.0)
+	sp.position = Vector2(462.0, 190.0)
 	sp.portal_id = "core_to_aquatic_1"
 	sp.target_scene = "res://Scenes/world4_stage1.tscn"
 	sp.target_world_id = "world_4"
 	sp.prompt_text = "[W] PORTAL AQUÁTICO"
 	sp.portal_color = Color("#06b6d4")
+	ExplorationSpawner.add_two_step_portal_platforms(self, sp.position, "core")
 	add_child(sp)
 
 	var coins: Array[Vector2] = [

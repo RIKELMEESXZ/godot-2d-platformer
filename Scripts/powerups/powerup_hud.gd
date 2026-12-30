@@ -70,6 +70,9 @@ func _process(_delta: float) -> void:
 
 
 func _refresh() -> void:
+	if _panel != null:
+		var has_kyra_hud := get_parent() != null and get_parent().get_node_or_null("KyraHUD") != null and GameSettings.is_kyra_enabled()
+		_panel.position = Vector2(8.0, 74.0 if has_kyra_hud else 36.0)
 	var pwm := PowerupManager.current
 	if pwm == null or _form_label == null:
 		return

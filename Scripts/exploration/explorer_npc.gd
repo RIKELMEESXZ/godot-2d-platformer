@@ -27,7 +27,7 @@ func _ready() -> void:
 
 	var col := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(56.0, 48.0)
+	shape.size = Vector2(30.0, 44.0)
 	col.shape = shape
 	col.position = Vector2(0.0, -20.0)
 	add_child(col)
@@ -37,6 +37,7 @@ func _ready() -> void:
 	_sprite.hframes = 4
 	_sprite.vframes = 2
 	_sprite.frame = clampi(_npc_idx, 0, 3)
+	_sprite.flip_h = false
 	_sprite.scale = Vector2(0.56, 0.56)
 	_sprite.position = Vector2(0.0, -18.0)
 	add_child(_sprite)
@@ -77,6 +78,14 @@ func _process(delta: float) -> void:
 			start_conversation(_player_inside)
 	elif _prompt_label:
 		_prompt_label.visible = false
+	queue_redraw()
+
+
+func _draw() -> void:
+	# Sombra de contato 2.5D sob o NPC
+	draw_set_transform(Vector2(0.0, -1.0), 0.0, Vector2(1.0, 0.34))
+	draw_circle(Vector2.ZERO, 13.0, Color(0.0, 0.0, 0.0, 0.38))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _on_body_entered(body: Node2D) -> void:

@@ -89,6 +89,13 @@ func _process(delta: float) -> void:
 			_release_all_gameplay_touches()
 		_apply_visibility()
 		_apply_button_visuals()
+	elif root_control and root_control.visible:
+		var want_kyra := GameSettings.is_kyra_enabled()
+		if kyra_bijuu_btn and kyra_bijuu_btn.visible != want_kyra:
+			_apply_visibility()
+		var want_alpha := GameSettings.get_touch_opacity()
+		if not is_equal_approx(root_control.modulate.a, want_alpha):
+			root_control.modulate.a = want_alpha
 
 
 func set_touch_enabled(enabled: bool) -> void:
@@ -146,8 +153,16 @@ func _apply_visibility() -> void:
 	var active := is_visible_active()
 	if root_control:
 		root_control.visible = active
+		root_control.modulate.a = GameSettings.get_touch_opacity()
 	if gameplay_controls:
 		gameplay_controls.visible = active and not get_tree().paused
+	var show_kyra := GameSettings.is_kyra_enabled()
+	if kyra_bijuu_btn:
+		kyra_bijuu_btn.visible = show_kyra
+	if kyra_mode_btn:
+		kyra_mode_btn.visible = show_kyra
+	if kyra_mount_btn:
+		kyra_mount_btn.visible = show_kyra
 
 
 func _update_safe_layout() -> void:

@@ -336,11 +336,11 @@ func _build_status_tab() -> void:
 
 	var kyra_btn := Button.new()
 	kyra_btn.name = "ToggleKyraCompanionBtn"
-	kyra_btn.text = "KYRA COMPANHEIRA: ATIVA" if prog.kyra_companion_enabled else "KYRA COMPANHEIRA: SOLO (SEM KYRA)"
-	kyra_btn.add_theme_color_override("font_color", Color("#c084fc") if prog.kyra_companion_enabled else Color("#fbbf24"))
+	var k_on := GameSettings.is_kyra_enabled()
+	kyra_btn.text = "KYRA COMPANHEIRA: ATIVA" if k_on else "KYRA COMPANHEIRA: DESATIVADA"
+	kyra_btn.add_theme_color_override("font_color", Color("#c084fc") if k_on else Color("#fbbf24"))
 	kyra_btn.pressed.connect(func() -> void:
-		prog.kyra_companion_enabled = not prog.kyra_companion_enabled
-		prog.save_progression()
+		GameSettings.toggle_kyra_enabled(true)
 		_set_feedback("MODO KYRA ATUALIZADO PARA PRÓXIMAS FASES.", Color("#3ddc84"))
 		show_tab("status")
 	)

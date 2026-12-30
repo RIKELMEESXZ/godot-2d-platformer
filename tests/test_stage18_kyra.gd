@@ -38,7 +38,8 @@ func _run() -> void:
 	_check(GameProgress.GAME_VERSION == cfg_ver and not cfg_ver.is_empty(),
 		"Versao oficial sincronizada (%s)" % cfg_ver)
 
-	# Reset limpo de jornada
+	# Reset limpo de jornada (habilitando Kyra para a suite da Etapa 18)
+	GameSettings.set_kyra_enabled(true, false)
 	pm.clear_save_file()
 	pm.reset_in_memory()
 	pm.start_new_journey()
@@ -259,4 +260,5 @@ func _run() -> void:
 	pm.clear_save_file()
 	pm.reset_in_memory()
 	print("=== STAGE 18 KYRA SUMMARY: %d PASSED, %d FAILED ===" % [passed, failed])
+	GameSettings.set_kyra_enabled(false, false)
 	quit(0 if failed == 0 else 1)

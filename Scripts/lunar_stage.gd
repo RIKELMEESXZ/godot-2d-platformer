@@ -10,7 +10,7 @@ const LUNAR_JUMPER_SCENE: PackedScene = preload("res://Scenes/lunar_jumper.tscn"
 const COSMIC_SENTINEL_SCENE: PackedScene = preload("res://Scenes/cosmic_sentinel.tscn")
 const SECRET_PORTAL_SCENE: PackedScene = preload("res://Scenes/secret_portal.tscn")
 
-const SPAWN_POS: Vector2 = Vector2(68.0, 232.0)
+const SPAWN_POS: Vector2 = Vector2(96.0, 232.0)
 
 @export var stage_index: int = 1
 @export var stage_key: String = "world_2_1"
@@ -173,15 +173,16 @@ func _build_stage_1(tm: TileMapLayer) -> void:
 	_fill_ground(tm, 103, 120, 16, 23)
 	_goal_pos = Vector2(1832.0, 230.0)
 
-	# Portal Secreto de retorno a Caverna Azul (Fase 1)
+	# Portal Secreto de retorno a Caverna Azul (Fase 1) em plataforma elevada com 2 saltos naturais
 	var back_portal := SECRET_PORTAL_SCENE.instantiate()
 	back_portal.name = "ReturnSecretPortal"
-	back_portal.position = Vector2(146.0, 244.0)
+	back_portal.position = Vector2(462.0, 190.0)
 	back_portal.portal_id = "lunar_to_cavern_1"
 	back_portal.target_scene = "res://Scenes/Main.tscn"
 	back_portal.target_world_id = "world_1"
 	back_portal.prompt_text = "[W] VOLTAR À CAVERNA"
 	back_portal.portal_color = Color("#38bdf8")
+	ExplorationSpawner.add_two_step_portal_platforms(self, back_portal.position, "lunar")
 	add_child(back_portal)
 
 	# Moedas (18 moedas na fase para permitir forma ampliada!)
@@ -271,15 +272,16 @@ func _build_stage_3(tm: TileMapLayer) -> void:
 	_fill_ground(tm, 99, 120, 15, 23)
 	_goal_pos = Vector2(1832.0, 214.0)
 
-	# Portal Secreto ligando a Cidadela Estelar (2-3) ao Nucleo da Terra (Mundo 3)
+	# Portal Secreto ligando a Cidadela Estelar (2-3) ao Nucleo da Terra (Mundo 3) em plataforma elevada com 2 saltos
 	var core_portal := SECRET_PORTAL_SCENE.instantiate()
 	core_portal.name = "SecretPortalCore"
-	core_portal.position = Vector2(150.0, 244.0)
+	core_portal.position = Vector2(236.0, 190.0)
 	core_portal.portal_id = "lunar_to_core_1"
 	core_portal.target_scene = "res://Scenes/world3_stage1.tscn"
 	core_portal.target_world_id = "world_3"
 	core_portal.prompt_text = "[W] PORTAL DO NÚCLEO"
 	core_portal.portal_color = Color("#f97316")
+	ExplorationSpawner.add_two_step_portal_platforms(self, core_portal.position, "lunar")
 	add_child(core_portal)
 
 	for cx: float in [356.0, 1420.0]:

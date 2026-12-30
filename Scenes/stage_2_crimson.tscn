@@ -277,7 +277,7 @@ position = Vector2(790, 232)
 position = Vector2(1680, 224)
 
 [node name="BreakableWall2" parent="." instance=ExtResource("25_bwall")]
-position = Vector2(44, 304)
+position = Vector2(880, 304)
 secret_id = "secret_stage_2"
 
 [node name="FinishAre" type="Area2D" parent="." unique_id=1447104206]

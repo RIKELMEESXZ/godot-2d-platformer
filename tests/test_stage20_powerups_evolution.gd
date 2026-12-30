@@ -42,6 +42,7 @@ func _run() -> void:
 	_check(PowerupCatalog.POWERUPS.size() == 6 and ExplorationCatalog.QUESTS.size() == 12,
 		"0b. Catalogo completo: 6 power-ups originais e 12 missoes integradas")
 
+	GameSettings.set_kyra_enabled(true, false)
 	pm.clear_save_file()
 	pm.reset_in_memory()
 	pm.start_new_journey()
@@ -186,9 +187,11 @@ func _run() -> void:
 	_check(tc != null, "10. Controles touchscreen e PowerupHUD coexistem sem erros na viewport")
 
 	# Reset limpo
+	GameSettings.set_kyra_enabled(true, false)
 	pm.clear_save_file()
 	pm.reset_in_memory()
 	em.reset_exploration(true)
 
 	print("=== STAGE 20 POWERUPS SUMMARY (%s): %d PASSED, %d FAILED ===" % [str(root.size), passed, failed])
+	GameSettings.set_kyra_enabled(false, false)
 	quit(0 if failed == 0 else 1)

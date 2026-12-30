@@ -124,17 +124,17 @@ func _run() -> void:
 	rc.ensure_demo_benchmark_seeded(tmp_rank_path)
 	rc.ensure_demo_benchmark_seeded(tmp_rank_path) # Segunda chamada NAO pode duplicar!
 	var r_entries := rc.load_local_ranking(tmp_rank_path)
-	_check(r_entries.size() == 1 and str(r_entries[0]["nickname"]) == "Rikelme Moreira" and int(r_entries[0]["completion_time_ms"]) == 28230 and bool(r_entries[0]["is_demo_benchmark"]),
-		"Registro inicial Rikelme Moreira criado sem duplicacao (1 entrada, 28230ms = 00:28.230, demo=true)")
+	_check(r_entries.size() == 1 and str(r_entries[0]["nickname"]) == "Rikelme Moreira" and int(r_entries[0]["completion_time_ms"]) == 142000 and bool(r_entries[0]["is_demo_benchmark"]),
+		"Registro inicial Rikelme Moreira criado sem duplicacao (1 entrada, 142000ms = 02:22.000, demo=true)")
 	# Adicionar outra corrida preserva ambos ordenados
 	rc.record_local_run({
 		"run_id": "test-real-player-run-9999",
 		"player_id": "test-real-player-id-9999",
 		"nickname": "Jogador Teste",
-		"stage_1_time_ms": 15000,
-		"stage_2_time_ms": 18000,
-		"stage_3_time_ms": 22000,
-		"completion_time_ms": 55000,
+		"stage_1_time_ms": 55000,
+		"stage_2_time_ms": 48000,
+		"stage_3_time_ms": 72000,
+		"completion_time_ms": 175000,
 		"completed_at": "2026-12-30T12:00:00Z",
 	}, tmp_rank_path)
 	var r_entries2 := rc.load_local_ranking(tmp_rank_path)
@@ -147,7 +147,7 @@ func _run() -> void:
 	await create_timer(0.30, true).timeout
 	var rows_node := current_scene.find_child("Rows", true, false) as VBoxContainer
 	_check(rows_node != null and rows_node.get_child_count() >= 1,
-		"Tela de Ranking oficial exibe Rikelme Moreira [DEMO 10X] na primeira posicao (rows=%d)" % (rows_node.get_child_count() if rows_node else 0))
+		"Tela de Ranking oficial exibe Rikelme Moreira [DEMO] na primeira posicao (rows=%d)" % (rows_node.get_child_count() if rows_node else 0))
 	if capture:
 		root.get_texture().get_image().save_png(SHOT_DIR + "/stage17_1_ranking_demo.png")
 

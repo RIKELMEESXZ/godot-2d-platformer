@@ -36,8 +36,8 @@ var owned_cosmetics: Array[String] = ["default"]
 var active_cosmetic: String = "default"
 var granted_xp_sources: Array[String] = []
 
-# Regra Etapa 21 Secao 4: permite alternar se Kyra acompanha o protagonista (padrao: true)
-var kyra_companion_enabled: bool = true
+# Regra Etapa 22: Kyra opcional no Menu Principal (padrao: false = DESATIVADO)
+var kyra_companion_enabled: bool = false
 
 
 static func ensure(tree: SceneTree) -> ProgressionManager:
@@ -76,7 +76,7 @@ func reset_progression(persist: bool = true) -> void:
 	owned_cosmetics = ["default"]
 	active_cosmetic = "default"
 	granted_xp_sources.clear()
-	kyra_companion_enabled = true
+	kyra_companion_enabled = GameSettings.is_kyra_enabled()
 	if persist:
 		save_progression()
 
@@ -376,7 +376,7 @@ func load_progression() -> bool:
 		owned_cosmetics.insert(0, "default")
 	active_cosmetic = str(d.get("active_cosmetic", "default"))
 	granted_xp_sources = _str_arr(d.get("granted_xp_sources", []))
-	kyra_companion_enabled = bool(d.get("kyra_companion_enabled", true))
+	kyra_companion_enabled = GameSettings.is_kyra_enabled()
 	var raw_eq: Variant = d.get("equipped_slots", {})
 	if raw_eq is Dictionary:
 		for slot: String in ProgressionCatalog.SLOT_ORDER:

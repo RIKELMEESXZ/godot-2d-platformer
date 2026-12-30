@@ -23,11 +23,11 @@ static func attach_to_stage(stage: Node, _player: CharacterBody2D) -> void:
 
 	match path:
 		"res://Scenes/Main.tscn":
-			# Fase 1: Essencia de Velocidade + Bloco Destrutivel com Nucleo de Energia + Orbe de Salto + Portao de Evolucao opcional no alto
-			_add_pickup(container, "SPEED_ESSENCE", Vector2(148.0, 266.0))
-			_add_block(container, "blk_w1_1", "ENERGY_CORE", Vector2(210.0, 240.0), false)
-			_add_pickup(container, "JUMP_ORB", Vector2(360.0, 264.0))
-			_add_evo_alcove(container, "gate_w1_amp", PowerupCatalog.HERO_FORM_AMPLIFIED, "KYRA_ESSENCE", Vector2(440.0, 204.0))
+			# Fase 1: Essencia de Velocidade + Bloco Destrutivel + Orbe de Salto + Portao de Evolucao bem espacados fora da entrada
+			_add_pickup(container, "SPEED_ESSENCE", Vector2(212.0, 256.0))
+			_add_block(container, "blk_w1_1", "ENERGY_CORE", Vector2(364.0, 240.0), false)
+			_add_pickup(container, "JUMP_ORB", Vector2(468.0, 260.0))
+			_add_evo_alcove(container, "gate_w1_amp", PowerupCatalog.HERO_FORM_AMPLIFIED, "KYRA_ESSENCE", Vector2(612.0, 198.0))
 
 		"res://Scenes/stage_2_crimson.tscn":
 			_add_pickup(container, "SHIELD_CRYSTAL", Vector2(150.0, 290.0))
@@ -40,27 +40,27 @@ static func attach_to_stage(stage: Node, _player: CharacterBody2D) -> void:
 			_add_evo_alcove(container, "gate_w1_spi", PowerupCatalog.HERO_FORM_SPIRITUAL, "KYRA_ESSENCE", Vector2(390.0, 224.0))
 
 		"res://Scenes/world2_stage1.tscn":
-			_add_pickup(container, "JUMP_ORB", Vector2(174.0, 264.0))
-			_add_block(container, "blk_w2_1", "KYRA_ESSENCE", Vector2(260.0, 238.0), false)
-			_add_pickup(container, "SPEED_ESSENCE", Vector2(420.0, 264.0))
+			_add_pickup(container, "JUMP_ORB", Vector2(214.0, 256.0))
+			_add_block(container, "blk_w2_1", "KYRA_ESSENCE", Vector2(382.0, 238.0), false)
+			_add_pickup(container, "SPEED_ESSENCE", Vector2(560.0, 256.0))
 
 		"res://Scenes/world2_stage2.tscn":
 			_add_pickup(container, "SHIELD_CRYSTAL", Vector2(165.0, 264.0))
 			_add_evo_alcove(container, "gate_w2_amp", PowerupCatalog.HERO_FORM_AMPLIFIED, "FORCE_FRAGMENT", Vector2(410.0, 196.0))
 
 		"res://Scenes/world3_stage1.tscn":
-			_add_pickup(container, "SHIELD_CRYSTAL", Vector2(174.0, 264.0))
-			_add_block(container, "blk_w3_1", "FORCE_FRAGMENT", Vector2(260.0, 238.0), false)
-			_add_pickup(container, "ENERGY_CORE", Vector2(420.0, 264.0))
+			_add_pickup(container, "SHIELD_CRYSTAL", Vector2(214.0, 256.0))
+			_add_block(container, "blk_w3_1", "FORCE_FRAGMENT", Vector2(382.0, 238.0), false)
+			_add_pickup(container, "ENERGY_CORE", Vector2(560.0, 256.0))
 
 		"res://Scenes/world3_stage2.tscn":
 			_add_pickup(container, "FORCE_FRAGMENT", Vector2(165.0, 264.0))
 			_add_evo_alcove(container, "gate_w3_spi", PowerupCatalog.HERO_FORM_SPIRITUAL, "SHIELD_CRYSTAL", Vector2(410.0, 206.0))
 
 		"res://Scenes/world4_stage1.tscn":
-			_add_pickup(container, "KYRA_ESSENCE", Vector2(174.0, 220.0))
-			_add_block(container, "blk_w4_1", "SPEED_ESSENCE", Vector2(260.0, 210.0), false)
-			_add_pickup(container, "ENERGY_CORE", Vector2(420.0, 220.0))
+			_add_pickup(container, "KYRA_ESSENCE", Vector2(214.0, 224.0))
+			_add_block(container, "blk_w4_1", "SPEED_ESSENCE", Vector2(382.0, 214.0), false)
+			_add_pickup(container, "ENERGY_CORE", Vector2(560.0, 220.0))
 
 		"res://Scenes/world4_stage2.tscn":
 			_add_pickup(container, "SHIELD_CRYSTAL", Vector2(165.0, 220.0))

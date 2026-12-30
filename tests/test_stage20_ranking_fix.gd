@@ -69,8 +69,8 @@ func _run() -> void:
 	f.close()
 	rc.ensure_demo_benchmark_seeded(TEST_RANKING_FILE)
 	var healed := rc.load_local_ranking(TEST_RANKING_FILE)
-	_check(healed.size() == 1 and int(healed[0]["completion_time_ms"]) == 28230 and int(healed[0]["stage_2_time_ms"]) == 864,
-		"3. Registro corrompido de Rikelme com 0ms recuperado automaticamente para 28230ms (F2=864ms)")
+	_check(healed.size() == 1 and int(healed[0]["completion_time_ms"]) == 142000 and int(healed[0]["stage_2_time_ms"]) == 31000,
+		"3. Registro corrompido de Rikelme com 0ms recuperado automaticamente para 142000ms (F2=31000ms)")
 
 	# 3. Fluxo real completo: iniciar campanha -> passar tempo nas 3 fases -> concluir -> salvar -> recarregar -> ordenar
 	await process_frame

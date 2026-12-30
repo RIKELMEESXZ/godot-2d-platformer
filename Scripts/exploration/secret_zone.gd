@@ -34,22 +34,17 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var half := zone_size * 0.5
-	var pulse := 0.24 + sin(_time * 3.8) * 0.12
 	var col := Color("#3ddc84") if discovered else accent_color
-	# Moldura discreta de runas luminosas indicando passagem ou camara secreta
-	draw_rect(Rect2(-half, zone_size), Color(col.r, col.g, col.b, 0.07 if discovered else pulse * 0.32), true)
-	draw_rect(Rect2(-half, zone_size), Color(col.r, col.g, col.b, 0.28 if discovered else 0.55), false, 1.0)
-	if not discovered:
-		# Pequenos diamantes runicos nos cantos como pista visual subtil
-		var corners: Array[Vector2] = [
-			Vector2(-half.x + 5.0, -half.y + 5.0),
-			Vector2(half.x - 5.0, -half.y + 5.0),
-			Vector2(-half.x + 5.0, half.y - 5.0),
-			Vector2(half.x - 5.0, half.y - 5.0),
-		]
-		for pt: Vector2 in corners:
-			draw_circle(pt, 2.2, Color(col.r, col.g, col.b, 0.72 + sin(_time * 5.0) * 0.2))
+	var pulse := 0.55 + sin(_time * 3.4) * 0.25
+	# Brilho ambiental organico e particulas runicas sutis (sem moldura quadrada artificial)
+	draw_circle(Vector2(0.0, 8.0), 18.0, Color(col.r, col.g, col.b, 0.06 if discovered else 0.11 * pulse))
+	var mote_count: int = 3 if discovered else 5
+	for i: int in range(mote_count):
+		var ang := _time * (1.1 + float(i) * 0.22) + float(i) * (TAU / float(mote_count))
+		var rx := cos(ang) * (16.0 + float(i % 2) * 8.0)
+		var ry := sin(ang * 1.3) * 10.0 - 4.0
+		var alpha := (0.28 if discovered else 0.62) * (0.65 + 0.35 * sin(_time * 4.5 + float(i)))
+		draw_circle(Vector2(rx, ry), 1.6, Color(col.r, col.g, col.b, alpha))
 
 
 func _on_body_entered(body: Node2D) -> void:

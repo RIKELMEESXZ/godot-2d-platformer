@@ -8,7 +8,7 @@ const CORAL_CRAB_SCENE: PackedScene = preload("res://Scenes/coral_crab.tscn")
 const TRENCH_STALKER_SCENE: PackedScene = preload("res://Scenes/trench_stalker.tscn")
 const SECRET_PORTAL_SCENE: PackedScene = preload("res://Scenes/secret_portal.tscn")
 
-const SPAWN_POS: Vector2 = Vector2(68.0, 200.0)
+const SPAWN_POS: Vector2 = Vector2(96.0, 200.0)
 
 @export var stage_index: int = 1
 @export var stage_key: String = "world_4_1"
@@ -157,15 +157,16 @@ func _build_stage_1(tm: TileMapLayer) -> void:
 	_fill_ground(tm, 99, 120, 16, 23)
 	_goal_pos = Vector2(1832.0, 212.0)
 
-	# Portal Secreto de retorno a Caverna Azul (Mundo 1)
+	# Portal Secreto de retorno a Caverna Azul (Mundo 1) em plataforma elevada com 2 niveis
 	var sp := SECRET_PORTAL_SCENE.instantiate()
 	sp.name = "SecretPortalReturnCavern"
-	sp.position = Vector2(146.0, 256.0)
+	sp.position = Vector2(462.0, 204.0)
 	sp.portal_id = "aquatic_to_cavern_1"
 	sp.target_scene = "res://Scenes/Main.tscn"
 	sp.target_world_id = "world_1"
 	sp.prompt_text = "[W] VOLTAR À CAVERNA"
 	sp.portal_color = Color("#38bdf8")
+	ExplorationSpawner.add_two_step_portal_platforms(self, sp.position, "aquatic")
 	add_child(sp)
 
 	var coins: Array[Vector2] = [
