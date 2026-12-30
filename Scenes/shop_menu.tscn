@@ -1,0 +1,242 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://Scripts/shop_menu.gd" id="1_shop"]
+[ext_resource type="Theme" uid="uid://d2u8n4t3uithm" path="res://pastas/ui/underground_theme.tres" id="2_theme"]
+[ext_resource type="FontFile" uid="uid://mjaa6r55rihv" path="res://pastas/ui/ui_font_large.fnt" id="3_flarge"]
+[ext_resource type="Texture2D" uid="uid://b78k4ok4otxqu" path="res://pastas/back-groung.png" id="4_stars"]
+[ext_resource type="Texture2D" uid="uid://dokv282gub287" path="res://pastas/underground/bg_cavern_far.png" id="5_bgfar"]
+[ext_resource type="Texture2D" uid="uid://c4bhmatnxt12w" path="res://pastas/underground/bg_cavern_mid.png" id="6_bgmid"]
+[ext_resource type="Texture2D" uid="uid://dp6ktpjlvdqus" path="res://pastas/player/android/android_player.png" id="7_android"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wallet"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.11, 0.08, 0.02, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.98, 0.75, 0.14, 0.95)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stage"]
+bg_color = Color(0.02, 0.045, 0.095, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.44, 0.72, 0.9)
+
+[node name="ShopMenu" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_shop")
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+
+[node name="LayerStars" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.1, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/LayerStars"]
+modulate = Color(0.7, 0.8, 1, 0.72)
+scale = Vector2(2, 2)
+texture = ExtResource("4_stars")
+centered = false
+
+[node name="LayerFar" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.25, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/LayerFar"]
+scale = Vector2(2, 2)
+texture = ExtResource("5_bgfar")
+centered = false
+
+[node name="LayerMid" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.45, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/LayerMid"]
+modulate = Color(0.86, 0.9, 1, 0.88)
+scale = Vector2(2, 2)
+texture = ExtResource("6_bgmid")
+centered = false
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.09, 0.62)
+
+[node name="UI" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="Layout" type="VBoxContainer" parent="UI/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="UI/Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="UI/Margin/Layout/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.99, 0.85, 0.36, 1)
+theme_override_fonts/font = ExtResource("3_flarge")
+theme_override_font_sizes/font_size = 16
+text = "LOJA"
+
+[node name="WalletBadge" type="PanelContainer" parent="UI/Margin/Layout/Header"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wallet")
+
+[node name="WalletLabel" type="Label" parent="UI/Margin/Layout/Header/WalletBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.88, 0.36, 1)
+text = "CARTEIRA: 0 MOEDAS"
+
+[node name="BackBtn" type="Button" parent="UI/Margin/Layout/Header"]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+text = "VOLTAR"
+
+[node name="TabsRow" type="HBoxContainer" parent="UI/Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SkinsTabBtn" type="Button" parent="UI/Margin/Layout/TabsRow"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "SKINS (2D)"
+
+[node name="MascotsTabBtn" type="Button" parent="UI/Margin/Layout/TabsRow"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "MASCOTES"
+
+[node name="HintLabel" type="Label" parent="UI/Margin/Layout/TabsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.58, 0.68, 0.82, 1)
+text = "100% COM MOEDAS DO JOGO"
+horizontal_alignment = 2
+
+[node name="Body" type="HBoxContainer" parent="UI/Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="CatalogPanel" type="PanelContainer" parent="UI/Margin/Layout/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CatalogScroll" type="ScrollContainer" parent="UI/Margin/Layout/Body/CatalogPanel"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ItemsGrid" type="GridContainer" parent="UI/Margin/Layout/Body/CatalogPanel/CatalogScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="PreviewPanel" type="PanelContainer" parent="UI/Margin/Layout/Body"]
+custom_minimum_size = Vector2(218, 0)
+layout_mode = 2
+
+[node name="PreviewContent" type="VBoxContainer" parent="UI/Margin/Layout/Body/PreviewPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="StageBox" type="Panel" parent="UI/Margin/Layout/Body/PreviewPanel/PreviewContent"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_stage")
+
+[node name="PreviewHolder" type="Control" parent="UI/Margin/Layout/Body/PreviewPanel/PreviewContent/StageBox"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PreviewSprite" type="Sprite2D" parent="UI/Margin/Layout/Body/PreviewPanel/PreviewContent/StageBox/PreviewHolder"]
+texture_filter = 1
+scale = Vector2(3.5, 3.5)
+texture = ExtResource("7_android")
+hframes = 4
+vframes = 5
+
+[node name="ItemName" type="Label" parent="UI/Margin/Layout/Body/PreviewPanel/PreviewContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.86, 0.52, 1)
+text = "CLÁSSICA VERDE"
+horizontal_alignment = 1
+
+[node name="ItemSub" type="Label" parent="UI/Margin/Layout/Body/PreviewPanel/PreviewContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.49, 0.83, 0.99, 1)
+text = "SKIN 2D COSMÉTICA"
+horizontal_alignment = 1
+
+[node name="ItemDesc" type="Label" parent="UI/Margin/Layout/Body/PreviewPanel/PreviewContent"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.84, 0.89, 0.95, 1)
+text = "VISUAL ORIGINAL EM PIXEL ART 2D."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ItemStatus" type="Label" parent="UI/Margin/Layout/Body/PreviewPanel/PreviewContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.86, 0.52, 1)
+text = "STATUS: EQUIPADA"
+horizontal_alignment = 1
+
+[node name="ActionBtn" type="Button" parent="UI/Margin/Layout/Body/PreviewPanel/PreviewContent"]
+layout_mode = 2
+text = "SELECIONADO"
+
+[node name="FeedbackLabel" type="Label" parent="UI/Margin/Layout/Body/PreviewPanel/PreviewContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.68, 0.82, 1)
+text = ""
+horizontal_alignment = 1
+
+[connection signal="pressed" from="UI/Margin/Layout/Header/BackBtn" to="." method="_on_back_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/Layout/TabsRow/SkinsTabBtn" to="." method="_on_skins_tab_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/Layout/TabsRow/MascotsTabBtn" to="." method="_on_mascots_tab_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/Layout/Body/PreviewPanel/PreviewContent/ActionBtn" to="." method="_on_action_btn_pressed"]

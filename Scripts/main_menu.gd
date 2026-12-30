@@ -10,7 +10,10 @@ const CLASSIC_2D_HERO_TEX: Texture2D = preload("res://pastas/player/android/andr
 @onready var crimson_light: PointLight2D = $ShowcaseLayer/HeroAnchor/CrimsonCrystalLight
 @onready var start_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/START_btn
 @onready var new_game_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/new_game_btn
+@onready var shop_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/shop_btn
 @onready var sair_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/sair_btn
+@onready var mascot_btn: Button = $UI/Margin/Layout/BrandArea/QuickStatusRow/MascotBtn
+@onready var wallet_label: Label = $UI/Margin/Layout/BrandArea/QuickStatusRow/WalletPanel/WalletLabel
 @onready var commands_panel: PanelContainer = $UI/CommandsMargin/CommandsPanel
 @onready var confirm_overlay: Control = $ConfirmNewGameOverlay
 @onready var confirm_yes_btn: Button = $ConfirmNewGameOverlay/Center/Panel/Content/Actions/ConfirmYesBtn
@@ -31,6 +34,8 @@ func _ready() -> void:
 	if android_hero:
 		android_hero.texture = CLASSIC_2D_HERO_TEX
 		android_hero.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if pm:
+			CustomizationCatalog.apply_skin_to_canvas_item(android_hero, pm.selected_skin_id)
 	if hero_anim and hero_anim.has_animation("idle"):
 		hero_anim.play("idle")
 	if confirm_overlay:
@@ -39,6 +44,7 @@ func _ready() -> void:
 		if sair_btn:
 			sair_btn.visible = false
 	_refresh_save_buttons()
+	_refresh_customization_ui()
 	if start_btn:
 		start_btn.grab_focus()
 
@@ -68,6 +74,37 @@ func _refresh_save_buttons() -> void:
 	else:
 		start_btn.text = "JOGAR"
 		new_game_btn.visible = false
+
+
+func _refresh_customization_ui() -> void:
+	var pm := GameProgress.ensure(get_tree())
+	if pm == null:
+		return
+	if android_hero:
+		CustomizationCatalog.apply_skin_to_canvas_item(android_hero, pm.selected_skin_id)
+	if mascot_btn:
+		var m_name := CustomizationCatalog.get_mascot_display_name(pm.selected_mascot_id)
+		mascot_btn.text = "MASCOTE: %s" % m_name
+		var acc := Color("#94a3b8")
+		if pm.has_active_mascot():
+			var spec := CustomizationCatalog.get_mascot(pm.selected_mascot_id)
+			acc = spec.get("accent", Color("#fb923c"))
+		mascot_btn.add_theme_color_override("font_color", acc)
+	if wallet_label:
+		wallet_label.text = "CARTEIRA: %d" % pm.coin_wallet
+
+
+func _on_mascot_btn_pressed() -> void:
+	GameSettings.trigger_haptic_event("menu")
+	var pm := GameProgress.ensure(get_tree())
+	if pm:
+		pm.cycle_selected_mascot()
+		_refresh_customization_ui()
+
+
+func _on_shop_btn_pressed() -> void:
+	GameSettings.trigger_haptic_event("menu")
+	get_tree().change_scene_to_file("res://Scenes/shop_menu.tscn")
 
 
 func _on_start_btn_pressed() -> void:

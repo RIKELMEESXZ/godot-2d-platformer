@@ -1,6 +1,7 @@
 extends Control
 
 @onready var anim_player: AnimationPlayer = $anim
+@onready var android_hero: Sprite2D = $UI/Center/Panel/Content/HeaderRow/HeroBox/HeroHolder/AndroidHero
 @onready var hero_anim: AnimationPlayer = $UI/Center/Panel/Content/HeaderRow/HeroBox/HeroHolder/AndroidHero/HeroAnim
 @onready var time_label: Label = $UI/Center/Panel/Content/TimeLabel
 @onready var phase_times_label: Label = $UI/Center/Panel/Content/PhaseTimesLabel
@@ -32,6 +33,8 @@ func _ready() -> void:
 		rc.run_submitted.connect(_on_run_submitted)
 
 	if pm:
+		if android_hero:
+			CustomizationCatalog.apply_skin_to_canvas_item(android_hero, pm.selected_skin_id)
 		_active_run = pm.get_active_run_for_submission().duplicate(true)
 		var run_ms := int(_active_run.get("completion_time_ms", pm.get_journey_time_ms()))
 		var best_ms := pm.personal_best_ms if pm.personal_best_ms > 0 else run_ms

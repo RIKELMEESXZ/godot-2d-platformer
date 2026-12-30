@@ -118,6 +118,42 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.24, 0.56, 0.82, 0.88)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wallet_mini"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.10, 0.075, 0.02, 0.90)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.98, 0.75, 0.14, 0.90)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_slim"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.05, 0.095, 0.18, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.36, 0.56, 0.92)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_slim_hover"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.10, 0.18, 0.32, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.85, 0.65, 1)
+
 [node name="MainMenu" type="Control"]
 texture_filter = 1
 layout_mode = 3
@@ -176,7 +212,7 @@ initial_velocity_max = 6.0
 color = Color(0.68, 0.88, 1, 0.28)
 
 [node name="HeroAnchor" type="Node2D" parent="ShowcaseLayer"]
-position = Vector2(182, 188)
+position = Vector2(182, 168)
 
 [node name="Pedestal" type="Panel" parent="ShowcaseLayer/HeroAnchor"]
 offset_left = -84.0
@@ -306,6 +342,28 @@ color = Color(0.682353, 0.184314, 0.270588, 0.95)
 layout_mode = 2
 size_flags_vertical = 3
 
+[node name="QuickStatusRow" type="HBoxContainer" parent="UI/Margin/Layout/BrandArea"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MascotBtn" type="Button" parent="UI/Margin/Layout/BrandArea/QuickStatusRow"]
+custom_minimum_size = Vector2(174, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.64, 0.72, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slim")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_slim_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_slim_hover")
+text = "MASCOTE: NENHUM"
+
+[node name="WalletPanel" type="PanelContainer" parent="UI/Margin/Layout/BrandArea/QuickStatusRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wallet_mini")
+
+[node name="WalletLabel" type="Label" parent="UI/Margin/Layout/BrandArea/QuickStatusRow/WalletPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.88, 0.36, 1)
+text = "CARTEIRA: 0"
+
 [node name="MenuPanel" type="PanelContainer" parent="UI/Margin/Layout"]
 custom_minimum_size = Vector2(174, 0)
 layout_mode = 2
@@ -314,7 +372,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_menu_compact")
 
 [node name="MenuButtons" type="VBoxContainer" parent="UI/Margin/Layout/MenuPanel"]
 layout_mode = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 2
 
 [node name="MenuHeader" type="Label" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
@@ -329,47 +387,85 @@ color = Color(0.258824, 0.356863, 0.533333, 0.8)
 
 [node name="START_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slim")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_slim_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_slim_hover")
 text = "JOGAR"
 
 [node name="new_game_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 visible = false
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slim")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_slim_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_slim_hover")
 text = "NOVO JOGO"
 
 [node name="worlds_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.52, 0.99, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slim")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_slim_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_slim_hover")
 text = "MUNDOS"
+
+[node name="shop_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.82, 0.28, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slim")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_slim_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_slim_hover")
+text = "LOJA"
 
 [node name="christmas_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99, 0.85, 0.36, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slim")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_slim_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_slim_hover")
 text = "FASE DE NATAL"
 
 [node name="challenges_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.49, 0.83, 0.99, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slim")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_slim_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_slim_hover")
 text = "DESAFIOS"
 
 [node name="exploration_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.24, 0.86, 0.52, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slim")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_slim_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_slim_hover")
 text = "EXPLORAÇÃO"
 
 [node name="ranking_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slim")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_slim_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_slim_hover")
 text = "RANKING"
 
 [node name="options_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slim")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_slim_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_slim_hover")
 text = "OPÇÕES"
 
 [node name="creditos_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slim")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_slim_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_slim_hover")
 text = "CRÉDITOS"
 
 [node name="sair_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_slim")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_slim_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_slim_hover")
 text = "SAIR"
 
 [node name="CommandsMargin" type="MarginContainer" parent="UI"]
@@ -479,9 +575,11 @@ libraries = {
 }
 autoplay = "reveal"
 
+[connection signal="pressed" from="UI/Margin/Layout/BrandArea/QuickStatusRow/MascotBtn" to="." method="_on_mascot_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/START_btn" to="." method="_on_start_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/new_game_btn" to="." method="_on_new_game_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/worlds_btn" to="." method="_on_worlds_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/shop_btn" to="." method="_on_shop_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/christmas_btn" to="." method="_on_christmas_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/challenges_btn" to="." method="_on_challenges_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/exploration_btn" to="." method="_on_exploration_btn_pressed"]
