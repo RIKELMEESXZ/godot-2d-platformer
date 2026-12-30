@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://k4phl132pn54"]
+[gd_scene load_steps=12 format=3 uid="uid://k4phl132pn54"]
 
 [ext_resource type="Script" uid="uid://coylkpgo6i730" path="res://Scripts/titlescreen.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://d2u8n4t3uithm" path="res://pastas/ui/underground_theme.tres" id="2_theme"]
@@ -43,6 +43,17 @@ _data = {
 &"RESET": SubResource("Animation_rbd47"),
 &"new_animation": SubResource("Animation_d5h2h")
 }
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sanity_bg"]
+bg_color = Color(0.08, 0.04, 0.06, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 0.18, 0.24, 0.95)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sanity_fill"]
+bg_color = Color(0.94, 0.22, 0.26, 1)
 
 [node name="titlescream" type="Control"]
 texture_filter = 1
@@ -93,7 +104,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.04, 0.09, 0.52)
+color = Color(0.02, 0.04, 0.09, 0.60)
 
 [node name="UI" type="Control" parent="."]
 layout_mode = 1
@@ -110,174 +121,168 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 8
 
 [node name="Layout" type="VBoxContainer" parent="UI/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 7
-
-[node name="Title" type="Label" parent="UI/Margin/Layout"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.490196, 0.827451, 0.988235, 1)
-theme_override_fonts/font = ExtResource("3_flarge")
-theme_override_font_sizes/font_size = 16
-text = "CRÉDITOS"
-horizontal_alignment = 1
-
-[node name="CreditsColumns" type="HBoxContainer" parent="UI/Margin/Layout"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 12
-
-[node name="DevPanel" type="PanelContainer" parent="UI/Margin/Layout/CreditsColumns"]
-custom_minimum_size = Vector2(215, 0)
-layout_mode = 2
-
-[node name="DevContent" type="VBoxContainer" parent="UI/Margin/Layout/CreditsColumns/DevPanel"]
-layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="ProjectName" type="Label" parent="UI/Margin/Layout/CreditsColumns/DevPanel/DevContent"]
+[node name="HeaderRow" type="HBoxContainer" parent="UI/Margin/Layout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.239216, 0.862745, 0.517647, 1)
-text = "ANDROID CAVERN"
-horizontal_alignment = 1
+theme_override_constants/separation = 8
 
-[node name="DevLine" type="ColorRect" parent="UI/Margin/Layout/CreditsColumns/DevPanel/DevContent"]
-custom_minimum_size = Vector2(0, 1)
-layout_mode = 2
-color = Color(0.258824, 0.356863, 0.533333, 0.85)
-
-[node name="DeveloperHeading" type="Label" parent="UI/Margin/Layout/CreditsColumns/DevPanel/DevContent"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.490196, 0.827451, 0.988235, 1)
-text = "DESENVOLVEDOR"
-horizontal_alignment = 1
-
-[node name="DeveloperValue" type="Label" parent="UI/Margin/Layout/CreditsColumns/DevPanel/DevContent"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.992157, 0.85098, 0.360784, 1)
-theme_override_fonts/font = ExtResource("3_flarge")
-theme_override_font_sizes/font_size = 16
-text = "RK7 TTS"
-horizontal_alignment = 1
-
-[node name="VersionSpacer" type="Control" parent="UI/Margin/Layout/CreditsColumns/DevPanel/DevContent"]
-custom_minimum_size = Vector2(0, 4)
-layout_mode = 2
-
-[node name="VersionHeading" type="Label" parent="UI/Margin/Layout/CreditsColumns/DevPanel/DevContent"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.490196, 0.827451, 0.988235, 1)
-text = "VERSÃO DO JOGO"
-horizontal_alignment = 1
-
-[node name="VersionValue" type="Label" parent="UI/Margin/Layout/CreditsColumns/DevPanel/DevContent"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.239216, 0.862745, 0.517647, 1)
-text = "v1.16.0"
-horizontal_alignment = 1
-
-[node name="EngineNote" type="Label" parent="UI/Margin/Layout/CreditsColumns/DevPanel/DevContent"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 1)
-text = "GODOT ENGINE 4.8"
-horizontal_alignment = 1
-
-[node name="TeamPanel" type="PanelContainer" parent="UI/Margin/Layout/CreditsColumns"]
+[node name="ProjectTitle" type="Label" parent="UI/Margin/Layout/HeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.24, 0.86, 0.52, 1)
+theme_override_fonts/font = ExtResource("3_flarge")
+theme_override_font_sizes/font_size = 16
+text = "ANDROID CAVERN"
 
-[node name="TeamContent" type="VBoxContainer" parent="UI/Margin/Layout/CreditsColumns/TeamPanel"]
+[node name="VersionValue" type="Label" parent="UI/Margin/Layout/HeaderRow"]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_colors/font_color = Color(0.49, 0.83, 0.99, 1)
+text = "VERSÃO: v1.25.0"
+vertical_alignment = 1
 
-[node name="TeamHeader" type="Label" parent="UI/Margin/Layout/CreditsColumns/TeamPanel/TeamContent"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.490196, 0.827451, 0.988235, 1)
-text = "EQUIPE E COLABORADORES"
-horizontal_alignment = 1
-
-[node name="TeamLine" type="ColorRect" parent="UI/Margin/Layout/CreditsColumns/TeamPanel/TeamContent"]
-custom_minimum_size = Vector2(0, 1)
-layout_mode = 2
-color = Color(0.258824, 0.356863, 0.533333, 0.85)
-
-[node name="RoleGrid" type="GridContainer" parent="UI/Margin/Layout/CreditsColumns/TeamPanel/TeamContent"]
+[node name="RealityPanel" type="PanelContainer" parent="UI/Margin/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 8
+
+[node name="RealityContent" type="VBoxContainer" parent="UI/Margin/Layout/RealityPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Subtitle" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.85, 0.36, 1)
+text = "A REALIDADE DOS DESENVOLVEDORES"
+horizontal_alignment = 1
+
+[node name="SepLine" type="ColorRect" parent="UI/Margin/Layout/RealityPanel/RealityContent"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.26, 0.38, 0.58, 0.9)
+
+[node name="CreditsGrid" type="GridContainer" parent="UI/Margin/Layout/RealityPanel/RealityContent"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 5
 columns = 2
 
-[node name="Slot1Role" type="Label" parent="UI/Margin/Layout/CreditsColumns/TeamPanel/TeamContent/RoleGrid"]
+[node name="DevKey" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 1)
+theme_override_colors/font_color = Color(0.49, 0.83, 0.99, 1)
+text = "DESENVOLVEDORES:"
+
+[node name="DevValue" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.99, 0.85, 0.36, 1)
+text = "RK7 TTS & MR. MAGOO"
+
+[node name="ScriptKey" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.49, 0.83, 0.99, 1)
 text = "ROTEIRO:"
 
-[node name="Slot1Name" type="Label" parent="UI/Margin/Layout/CreditsColumns/TeamPanel/TeamContent/RoleGrid"]
-custom_minimum_size = Vector2(140, 14)
+[node name="ScriptValue" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
-text = ""
+text = "Vozes da nossa cabeça"
 
-[node name="Slot2Role" type="Label" parent="UI/Margin/Layout/CreditsColumns/TeamPanel/TeamContent/RoleGrid"]
+[node name="BugsKey" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 1)
-text = "ARTE / DESIGN:"
+theme_override_colors/font_color = Color(0.49, 0.83, 0.99, 1)
+text = "RESPONSÁVEL PELOS BUGS:"
 
-[node name="Slot2Name" type="Label" parent="UI/Margin/Layout/CreditsColumns/TeamPanel/TeamContent/RoleGrid"]
-custom_minimum_size = Vector2(140, 14)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
-text = ""
-
-[node name="Slot3Role" type="Label" parent="UI/Margin/Layout/CreditsColumns/TeamPanel/TeamContent/RoleGrid"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 1)
-text = "ÁUDIO:"
-
-[node name="Slot3Name" type="Label" parent="UI/Margin/Layout/CreditsColumns/TeamPanel/TeamContent/RoleGrid"]
-custom_minimum_size = Vector2(140, 14)
+[node name="BugsValue" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
-text = ""
+theme_override_colors/font_color = Color(0.98, 0.44, 0.52, 1)
+text = "Mr. Magoo"
 
-[node name="Slot4Role" type="Label" parent="UI/Margin/Layout/CreditsColumns/TeamPanel/TeamContent/RoleGrid"]
+[node name="DenyKey" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 1)
+theme_override_colors/font_color = Color(0.49, 0.83, 0.99, 1)
+text = "RESPONSÁVEL POR NEGAR OS BUGS:"
+
+[node name="DenyValue" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.24, 0.86, 0.52, 1)
+text = "RK7 TTS"
+
+[node name="CollabKey" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.49, 0.83, 0.99, 1)
 text = "COLABORADORES:"
 
-[node name="Slot4Name" type="Label" parent="UI/Margin/Layout/CreditsColumns/TeamPanel/TeamContent/RoleGrid"]
-custom_minimum_size = Vector2(140, 14)
+[node name="CollabValue" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
-text = ""
+text = "Java e café - acabou dinheiro do monster"
+
+[node name="TestsKey" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.49, 0.83, 0.99, 1)
+text = "TESTES:"
+
+[node name="TestsValue" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
+text = "Você, neste momento"
+
+[node name="BudgetKey" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.49, 0.83, 0.99, 1)
+text = "ORÇAMENTO:"
+
+[node name="BudgetValue" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.99, 0.85, 0.36, 1)
+text = "R$ 0,00 e muita fé"
+
+[node name="SanityKey" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.44, 0.52, 1)
+text = "SANIDADE MENTAL:"
+
+[node name="SanityBox" type="HBoxContainer" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SanityValue" type="Label" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid/SanityBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.44, 0.52, 1)
+text = "2% restante"
+
+[node name="SanityBar" type="ProgressBar" parent="UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid/SanityBox"]
+custom_minimum_size = Vector2(110, 8)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_sanity_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_sanity_fill")
+value = 2.0
+show_percentage = false
 
 [node name="LicensePanel" type="PanelContainer" parent="UI/Margin/Layout"]
 layout_mode = 2
 
-[node name="LicenseContent" type="VBoxContainer" parent="UI/Margin/Layout/LicensePanel"]
+[node name="LicenseText" type="Label" parent="UI/Margin/Layout/LicensePanel"]
 layout_mode = 2
-theme_override_constants/separation = 3
-
-[node name="LicenseTitle" type="Label" parent="UI/Margin/Layout/LicensePanel/LicenseContent"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.239216, 0.862745, 0.517647, 1)
-text = "ATRIBUIÇÃO DO MASCOTE ANDROID (CC BY 3.0)"
-horizontal_alignment = 1
-
-[node name="LicenseText" type="Label" parent="UI/Margin/Layout/LicensePanel/LicenseContent"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.823529, 0.870588, 0.933333, 1)
-text = "O ROBÔ ANDROID É REPRODUZIDO OU MODIFICADO DE TRABALHO DO GOOGLE (LICENÇA CC BY 3.0). PROJETO INDEPENDENTE, SEM AFILIAÇÃO OFICIAL COM O GOOGLE."
+theme_override_colors/font_color = Color(0.76, 0.82, 0.90, 1)
+text = "ATRIBUIÇÃO CC BY 3.0: O ROBÔ ANDROID É REPRODUZIDO/MODIFICADO DE TRABALHO DO GOOGLE. PROJETO INDEPENDENTE SEM AFILIAÇÃO OFICIAL."
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -286,7 +291,7 @@ layout_mode = 2
 alignment = 1
 
 [node name="back_btn" type="Button" parent="UI/Margin/Layout/Footer"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(132, 0)
 layout_mode = 2
 text = "VOLTAR"
 
