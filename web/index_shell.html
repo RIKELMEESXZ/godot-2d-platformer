@@ -70,15 +70,40 @@ html, body {
 	bottom: 8px;
 	transform: translateX(-50%);
 	z-index: 20;
-	padding: 6px 10px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	min-height: 26px;
+	padding: 5px 10px;
 	border: 1px solid var(--border-blue);
-	background: rgba(8, 15, 29, 0.78);
+	background: rgba(8, 15, 29, 0.84);
 	color: var(--accent-cyan);
-	font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 	letter-spacing: 0.06em;
 	cursor: pointer;
-	opacity: 0.72;
+	opacity: 0.80;
 	transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+#fullscreen-btn.fs-compact {
+	width: 26px;
+	height: 26px;
+	min-height: 26px;
+	padding: 0;
+	border-radius: 3px;
+	opacity: 0.86;
+}
+
+#fullscreen-btn .fs-icon {
+	width: 14px;
+	height: 14px;
+	display: block;
+	flex-shrink: 0;
+}
+
+#fullscreen-btn.fs-compact .fs-label {
+	display: none;
 }
 
 #fullscreen-btn:hover,
@@ -280,7 +305,12 @@ html, body {
 		</canvas>
 	</div>
 
-	<button id="fullscreen-btn" type="button" title="Alternar tela cheia" hidden>TELA CHEIA</button>
+	<button id="fullscreen-btn" type="button" title="Alternar tela cheia" aria-label="Tela cheia" hidden>
+		<svg class="fs-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+			<path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/>
+		</svg>
+		<span class="fs-label">TELA CHEIA</span>
+	</button>
 
 	<div id="ac-nick-modal" role="dialog" aria-modal="true" aria-labelledby="ac-nick-title">
 		<form id="ac-nick-form" class="ac-nick-card" autocomplete="off">
@@ -314,7 +344,7 @@ html, body {
 			</div>
 			<div id="status-notice"></div>
 			<div class="controls-hint">
-				SETAS / A D: Mover &nbsp;|&nbsp; Z / ↑: Pular &nbsp;|&nbsp; X: Atacar &nbsp;|&nbsp; ESC: Pausa
+				SETAS / A D: Mover &nbsp;|&nbsp; Z / ↑: Pular &nbsp;|&nbsp; X: Atacar &nbsp;|&nbsp; SHIFT / C: Dash &nbsp;|&nbsp; ESC: Pausa
 			</div>
 		</div>
 	</div>
@@ -517,6 +547,7 @@ const engine = new Engine(GODOT_CONFIG);
 			initializing = false;
 			if (document.fullscreenEnabled && fullscreenBtn) {
 				fullscreenBtn.hidden = false;
+				updateFullscreenPlacement();
 			}
 			canvas.focus();
 			return;
@@ -555,10 +586,80 @@ const engine = new Engine(GODOT_CONFIG);
 	function updateFullscreenLabel() {
 		if (!fullscreenBtn) return;
 		const isFs = Boolean(document.fullscreenElement);
-		fullscreenBtn.textContent = isFs ? 'SAIR TELA CHEIA' : 'TELA CHEIA';
+		const lbl = fullscreenBtn.querySelector('.fs-label');
+		const txt = isFs ? 'SAIR TELA CHEIA' : 'TELA CHEIA';
+		if (lbl) {
+			lbl.textContent = txt;
+		}
+		fullscreenBtn.title = isFs ? 'Sair da tela cheia' : 'Alternar tela cheia';
+		fullscreenBtn.setAttribute('aria-label', txt);
 	}
 
+	function updateFullscreenPlacement() {
+		if (!fullscreenBtn) return;
+		const w = window.innerWidth || document.documentElement.clientWidth || 0;
+		const h = window.innerHeight || document.documentElement.clientHeight || 0;
+		if (w <= 0 || h <= 0) return;
+
+		// Viewport nativo do jogo e 640x320 (proporcao 2:1) centralizado com aspect=keep
+		const gameW = Math.min(w, h * 2);
+		const gameH = gameW / 2;
+		const gutterBottom = Math.floor((h - gameH) / 2);
+		const gutterRight = Math.floor((w - gameW) / 2);
+
+		if (gutterBottom >= 32) {
+			// Margem inferior dedicada disponivel (ex: 1280x720, 1920x1080, 720x1280, 1024x768)
+			fullscreenBtn.classList.remove('fs-compact');
+			fullscreenBtn.style.left = '50%';
+			fullscreenBtn.style.right = 'auto';
+			fullscreenBtn.style.top = 'auto';
+			fullscreenBtn.style.bottom = Math.max(4, Math.floor((gutterBottom - 26) / 2)) + 'px';
+			fullscreenBtn.style.transform = 'translateX(-50%)';
+		} else if (gutterRight >= 28) {
+			// Tela larga >= 2:1 (ex: mobile 844x390, 1680x720): posicionar icone compacto na faixa lateral direita fora do canvas
+			fullscreenBtn.classList.add('fs-compact');
+			fullscreenBtn.style.left = 'auto';
+			fullscreenBtn.style.right = Math.max(2, Math.floor((gutterRight - 26) / 2)) + 'px';
+			fullscreenBtn.style.top = '50%';
+			fullscreenBtn.style.bottom = 'auto';
+			fullscreenBtn.style.transform = 'translateY(-50%)';
+		} else {
+			// Proporcao exata 2:1 sem faixas: ancora discreta no centro da borda direita (longe da HUD, VOLTAR e touch)
+			fullscreenBtn.classList.add('fs-compact');
+			fullscreenBtn.style.left = 'auto';
+			fullscreenBtn.style.right = '4px';
+			fullscreenBtn.style.top = '50%';
+			fullscreenBtn.style.bottom = 'auto';
+			fullscreenBtn.style.transform = 'translateY(-50%)';
+		}
+	}
+
+	window.__acGetFullscreenLayout = function () {
+		const w = window.innerWidth || 0;
+		const h = window.innerHeight || 0;
+		const gameW = Math.min(w, h * 2);
+		const gameH = gameW / 2;
+		const gameLeft = (w - gameW) / 2;
+		const gameTop = (h - gameH) / 2;
+		const r = fullscreenBtn ? fullscreenBtn.getBoundingClientRect() : null;
+		const overlapsGame = Boolean(
+			r && r.width > 0 && r.height > 0 &&
+			r.left < gameLeft + gameW - 1 && r.right > gameLeft + 1 &&
+			r.top < gameTop + gameH - 1 && r.bottom > gameTop + 1
+		);
+		return {
+			viewport: { w: w, h: h },
+			gameRect: { left: gameLeft, top: gameTop, width: gameW, height: gameH },
+			btnRect: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null,
+			compact: Boolean(fullscreenBtn && fullscreenBtn.classList.contains('fs-compact')),
+			overlapsGame: overlapsGame,
+		};
+	};
+
 	if (fullscreenBtn) {
+		updateFullscreenPlacement();
+		window.addEventListener('resize', updateFullscreenPlacement);
+		window.addEventListener('orientationchange', () => setTimeout(updateFullscreenPlacement, 80));
 		fullscreenBtn.addEventListener('click', () => {
 			if (document.fullscreenElement) {
 				document.exitFullscreen().catch(() => {});
@@ -570,6 +671,7 @@ const engine = new Engine(GODOT_CONFIG);
 		});
 		document.addEventListener('fullscreenchange', () => {
 			updateFullscreenLabel();
+			updateFullscreenPlacement();
 			canvas.focus();
 		});
 	}
