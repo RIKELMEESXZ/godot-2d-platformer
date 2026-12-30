@@ -7,7 +7,10 @@ const HIT_PADDING: float = 5.0
 @onready var gameplay_controls: Control = $Root/GameplayControls
 @onready var left_btn: TextureRect = $Root/GameplayControls/LeftBtn
 @onready var right_btn: TextureRect = $Root/GameplayControls/RightBtn
+@onready var up_btn: TextureRect = $Root/GameplayControls/UpBtn
+@onready var down_btn: TextureRect = $Root/GameplayControls/DownBtn
 @onready var attack_btn: TextureRect = $Root/GameplayControls/AttackBtn
+@onready var shield_btn: TextureRect = $Root/GameplayControls/ShieldBtn
 @onready var jump_btn: TextureRect = $Root/GameplayControls/JumpBtn
 @onready var dash_btn: TextureRect = $Root/GameplayControls/DashBtn
 @onready var pause_btn: TextureRect = $Root/PauseBtn
@@ -20,8 +23,11 @@ var _touch_order: Array[int] = []
 var _touch_holding: Dictionary = {
 	"ui_left": false,
 	"ui_right": false,
+	"interact": false,
+	"ui_down": false,
 	"jump": false,
 	"attack": false,
+	"shield": false,
 	"dash": false,
 }
 var _pause_finger: int = -1
@@ -114,7 +120,7 @@ func _check_web_touch_bridge() -> bool:
 
 
 func _build_button_textures() -> void:
-	var keys := ["left", "right", "jump", "pause", "attack", "dash"]
+	var keys := ["left", "right", "jump", "pause", "attack", "dash", "up", "down", "shield"]
 	for i in range(keys.size()):
 		var k: String = keys[i]
 		var n := AtlasTexture.new()
@@ -163,34 +169,52 @@ func _update_safe_layout() -> void:
 			pad_top_pause = clampf(float(safe.position.y) * sy + 32.0, 32.0, 64.0)
 
 	if left_btn:
-		left_btn.offset_left = pad_left
-		left_btn.offset_right = pad_left + 44.0
-		left_btn.offset_bottom = -pad_bottom
-		left_btn.offset_top = -(pad_bottom + 44.0)
+		left_btn.offset_left = pad_left - 2.0
+		left_btn.offset_right = pad_left + 32.0
+		left_btn.offset_bottom = -(pad_bottom + 32.0)
+		left_btn.offset_top = -(pad_bottom + 66.0)
 
 	if right_btn:
-		right_btn.offset_left = pad_left + 54.0
-		right_btn.offset_right = pad_left + 98.0
-		right_btn.offset_bottom = -pad_bottom
-		right_btn.offset_top = -(pad_bottom + 44.0)
+		right_btn.offset_left = pad_left + 70.0
+		right_btn.offset_right = pad_left + 104.0
+		right_btn.offset_bottom = -(pad_bottom + 32.0)
+		right_btn.offset_top = -(pad_bottom + 66.0)
+
+	if up_btn:
+		up_btn.offset_left = pad_left + 34.0
+		up_btn.offset_right = pad_left + 68.0
+		up_btn.offset_bottom = -(pad_bottom + 66.0)
+		up_btn.offset_top = -(pad_bottom + 100.0)
+
+	if down_btn:
+		down_btn.offset_left = pad_left + 34.0
+		down_btn.offset_right = pad_left + 68.0
+		down_btn.offset_bottom = -(pad_bottom - 2.0)
+		down_btn.offset_top = -(pad_bottom + 32.0)
 
 	if jump_btn:
 		jump_btn.offset_right = -pad_right
-		jump_btn.offset_left = -(pad_right + 46.0)
+		jump_btn.offset_left = -(pad_right + 44.0)
 		jump_btn.offset_bottom = -pad_bottom
-		jump_btn.offset_top = -(pad_bottom + 46.0)
+		jump_btn.offset_top = -(pad_bottom + 44.0)
 
 	if attack_btn:
-		attack_btn.offset_right = -(pad_right + 58.0)
-		attack_btn.offset_left = -(pad_right + 104.0)
+		attack_btn.offset_right = -(pad_right + 56.0)
+		attack_btn.offset_left = -(pad_right + 98.0)
 		attack_btn.offset_bottom = -pad_bottom
-		attack_btn.offset_top = -(pad_bottom + 46.0)
+		attack_btn.offset_top = -(pad_bottom + 42.0)
+
+	if shield_btn:
+		shield_btn.offset_right = -(pad_right + 58.0)
+		shield_btn.offset_left = -(pad_right + 94.0)
+		shield_btn.offset_bottom = -(pad_bottom + 52.0)
+		shield_btn.offset_top = -(pad_bottom + 88.0)
 
 	if dash_btn:
 		dash_btn.offset_right = -pad_right
-		dash_btn.offset_left = -(pad_right + 38.0)
-		dash_btn.offset_bottom = -(pad_bottom + 54.0)
-		dash_btn.offset_top = -(pad_bottom + 92.0)
+		dash_btn.offset_left = -(pad_right + 36.0)
+		dash_btn.offset_bottom = -(pad_bottom + 52.0)
+		dash_btn.offset_top = -(pad_bottom + 88.0)
 
 	if pause_btn:
 		pause_btn.offset_right = -maxf(8.0, pad_right - 4.0)
@@ -229,12 +253,18 @@ func _hit_test_button(pos: Vector2, allow_pause: bool) -> String:
 		return "jump"
 	if attack_btn and attack_btn.visible and attack_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
 		return "attack"
+	if shield_btn and shield_btn.visible and shield_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "shield"
 	if dash_btn and dash_btn.visible and dash_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
 		return "dash"
 	if left_btn and left_btn.visible and left_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
 		return "left"
 	if right_btn and right_btn.visible and right_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
 		return "right"
+	if up_btn and up_btn.visible and up_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "up"
+	if down_btn and down_btn.visible and down_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "down"
 	return ""
 
 
@@ -275,7 +305,7 @@ func _handle_touch_drag(finger_idx: int, pos: Vector2) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	if hit in ["left", "right", "jump", "attack", "dash"]:
+	if hit in ["left", "right", "up", "down", "jump", "attack", "shield", "dash"]:
 		_active_touches[finger_idx] = hit
 		_touch_order.erase(finger_idx)
 		_touch_order.append(finger_idx)
@@ -308,8 +338,11 @@ func _handle_touch_up(finger_idx: int) -> void:
 func _sync_input_actions() -> void:
 	var want_left := false
 	var want_right := false
+	var want_up := false
+	var want_down := false
 	var want_jump := false
 	var want_attack := false
+	var want_shield := false
 	var want_dash := false
 
 	if not get_tree().paused and is_visible_active():
@@ -319,10 +352,16 @@ func _sync_input_actions() -> void:
 			var k: String = _active_touches.get(idx, "")
 			if k == "left" or k == "right":
 				latest_dir = k
+			elif k == "up":
+				want_up = true
+			elif k == "down":
+				want_down = true
 			elif k == "jump":
 				want_jump = true
 			elif k == "attack":
 				want_attack = true
+			elif k == "shield":
+				want_shield = true
 			elif k == "dash":
 				want_dash = true
 		want_left = (latest_dir == "left")
@@ -330,8 +369,11 @@ func _sync_input_actions() -> void:
 
 	_set_touch_action("ui_left", want_left)
 	_set_touch_action("ui_right", want_right)
+	_set_touch_action("interact", want_up)
+	_set_touch_action("ui_down", want_down)
 	_set_touch_action("jump", want_jump)
 	_set_touch_action("attack", want_attack)
+	_set_touch_action("shield", want_shield)
 	_set_touch_action("dash", want_dash)
 
 
@@ -351,8 +393,11 @@ func _release_all_gameplay_touches() -> void:
 	_touch_order.clear()
 	_set_touch_action("ui_left", false)
 	_set_touch_action("ui_right", false)
+	_set_touch_action("interact", false)
+	_set_touch_action("ui_down", false)
 	_set_touch_action("jump", false)
 	_set_touch_action("attack", false)
+	_set_touch_action("shield", false)
 	_set_touch_action("dash", false)
 
 
@@ -377,10 +422,16 @@ func _apply_button_visuals() -> void:
 		left_btn.texture = _tex_pressed["left"] if _touch_holding["ui_left"] else _tex_normal["left"]
 	if right_btn:
 		right_btn.texture = _tex_pressed["right"] if _touch_holding["ui_right"] else _tex_normal["right"]
+	if up_btn:
+		up_btn.texture = _tex_pressed["up"] if _touch_holding["interact"] else _tex_normal["up"]
+	if down_btn:
+		down_btn.texture = _tex_pressed["down"] if _touch_holding["ui_down"] else _tex_normal["down"]
 	if jump_btn:
 		jump_btn.texture = _tex_pressed["jump"] if _touch_holding["jump"] else _tex_normal["jump"]
 	if attack_btn:
 		attack_btn.texture = _tex_pressed["attack"] if _touch_holding["attack"] else _tex_normal["attack"]
+	if shield_btn:
+		shield_btn.texture = _tex_pressed["shield"] if _touch_holding["shield"] else _tex_normal["shield"]
 	if dash_btn:
 		dash_btn.texture = _tex_pressed["dash"] if _touch_holding["dash"] else _tex_normal["dash"]
 	if pause_btn:
