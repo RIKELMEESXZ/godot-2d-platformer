@@ -24,6 +24,12 @@ const DASH_COOLDOWN_BASE: float = 0.85
 const DASH_COOLDOWN_MIN: float = 0.55
 const OVERCHARGE_CRYSTAL_THRESHOLD: int = 4
 const OVERCHARGE_WINDOW: float = 1.25
+const SHIELD_MAX_ENERGY: float = 1.60
+const SHIELD_RECHARGE_RATE: float = 0.75
+const SHIELD_BREAK_COOLDOWN: float = 1.20
+const STOMP_BOUNCE_VELOCITY: float = -215.0
+
+@export var gravity_scale: float = 1.0
 
 var look_dir: Vector2 = Vector2.RIGHT
 
@@ -50,6 +56,15 @@ var _dash_cooldown_timer: float = 0.0
 var _dash_dir: float = 1.0
 var _dash_ghost_timer: float = 0.0
 var _overcharge_strike_timer: float = 0.0
+var is_grown: bool = false
+var _pending_growth: bool = false
+var _base_sprite_scale: Vector2 = Vector2(0.27, 0.27)
+var _shield_active: bool = false
+var _shield_energy: float = SHIELD_MAX_ENERGY
+var _shield_lockout_timer: float = 0.0
+var _shield_visual: ColorRect = null
+var _stomp_grace_timer: float = 0.0
+var _stomp_seq_id: int = 5000
 var _shake_timer: float = 0.0
 var _shake_duration: float = 0.0
 var _shake_strength: float = 0.0
@@ -58,8 +73,11 @@ var _shake_active: bool = false
 
 func _ready() -> void:
 	add_to_group("player")
+	if sprite_2d:
+		_base_sprite_scale = sprite_2d.scale
 	AttackSprite.modulate.a = 0.0
 	AttackArea2D.get_node("CollisionShape2D").disabled = true
+	_create_shield_visual()
 
 	AttackArea2D.area_entered.connect(_on_attack_area_entered)
 	AttackArea2D.body_entered.connect(_on_attack_body_entered)
@@ -72,11 +90,12 @@ func _ready() -> void:
 		if not is_special:
 			var scene_path := parent_scene.scene_file_path if parent_scene else ""
 			var scene_stage_id := pm.get_stage_id_for_scene(scene_path)
-			if scene_stage_id.is_empty():
-				scene_stage_id = "stage_1"
-			if pm.is_stage_unlocked(scene_stage_id):
-				pm.on_stage_loaded(scene_stage_id)
-				global_position = pm.get_respawn_for_stage(scene_stage_id)
+			if not scene_stage_id.is_empty():
+				if pm.is_stage_unlocked(scene_stage_id):
+					pm.on_stage_loaded(scene_stage_id)
+					global_position = pm.get_respawn_for_stage(scene_stage_id)
+			if pm.is_player_grown:
+				call_deferred("try_grow", true)
 
 
 func set_input_locked(locked: bool) -> void:
@@ -101,13 +120,23 @@ func _physics_process(delta: float) -> void:
 
 	if input_locked:
 		velocity = Vector2.ZERO
+		_shield_active = false
+		_update_shield_visual()
 		if frame_anim and frame_anim.has_animation("idle") and frame_anim.current_animation != "idle":
 			frame_anim.play("idle")
 		return
 
+	if _stomp_grace_timer > 0.0:
+		_stomp_grace_timer = maxf(0.0, _stomp_grace_timer - delta)
+	if _pending_growth and not is_grown:
+		try_grow(false)
+
+	_update_shield(delta)
+
 	var x_input: float = Input.get_axis("ui_left", "ui_right")
+	var move_cap := MAX_SPEED * (0.45 if _shield_active else 1.0)
 	var velocity_weight_x: float = 1.0 - exp(-(ACCELERATION if x_input else FRICTION) * delta)
-	velocity.x = lerp(velocity.x, x_input * MAX_SPEED, velocity_weight_x)
+	velocity.x = lerp(velocity.x, x_input * move_cap, velocity_weight_x)
 
 	if x_input:
 		look_dir.x = x_input
@@ -156,7 +185,7 @@ func _physics_process(delta: float) -> void:
 	if (Input.is_action_just_released("jump") or Input.is_action_just_released("ui_up")) and velocity.y < -100.0:
 		velocity.y *= JUMP_CUT_MULTIPLIER
 
-	velocity.y += GRAVITY * delta if wind_velocity.y == 0.0 else 0.0
+	velocity.y += (GRAVITY * gravity_scale) * delta if wind_velocity.y == 0.0 else 0.0
 	velocity.x += conveyor_velocity
 	velocity += wind_velocity * 60.0 * delta
 
@@ -166,7 +195,136 @@ func _physics_process(delta: float) -> void:
 
 
 func is_invulnerable() -> bool:
-	return _invuln_timer > 0.0 or _dash_timer > 0.0
+	return _invuln_timer > 0.0 or _dash_timer > 0.0 or _stomp_grace_timer > 0.0
+
+
+func is_shielding() -> bool:
+	return _shield_active
+
+
+func get_shield_energy_ratio() -> float:
+	return clampf(_shield_energy / SHIELD_MAX_ENERGY, 0.0, 1.0)
+
+
+func is_shield_blocking_from(source_pos: Vector2) -> bool:
+	if not _shield_active or _shield_energy <= 0.05:
+		return false
+	var dx := source_pos.x - global_position.x
+	var facing := 1.0 if look_dir.x >= 0.0 else -1.0
+	return (dx * facing) >= -4.0
+
+
+func on_shield_blocked() -> void:
+	_shield_energy = maxf(0.0, _shield_energy - 0.45)
+	if _shield_energy <= 0.05:
+		_shield_active = false
+		_shield_lockout_timer = SHIELD_BREAK_COOLDOWN
+	var facing := 1.0 if look_dir.x >= 0.0 else -1.0
+	velocity.x = -facing * 95.0
+	_invuln_timer = maxf(_invuln_timer, 0.25)
+	CombatVFX.play_shield_block_sfx(self)
+	CombatVFX.spawn_shield_block_spark(self, global_position + Vector2(facing * 9.0, -4.0), facing)
+	add_camera_shake(1.6, 0.09)
+	_update_shield_visual()
+
+
+func _create_shield_visual() -> void:
+	if _shield_visual != null:
+		return
+	_shield_visual = ColorRect.new()
+	_shield_visual.name = "ShieldVisual"
+	_shield_visual.size = Vector2(3.0, 14.0)
+	_shield_visual.position = Vector2(7.0, -10.0)
+	_shield_visual.color = Color(0.22, 0.82, 1.0, 0.82)
+	_shield_visual.visible = false
+	add_child(_shield_visual)
+
+
+func _update_shield(delta: float) -> void:
+	if _shield_lockout_timer > 0.0:
+		_shield_lockout_timer = maxf(0.0, _shield_lockout_timer - delta)
+		_shield_active = false
+	elif InputMap.has_action("shield") and Input.is_action_pressed("shield") and _dash_timer <= 0.0 and Attack_duration_timer <= 0.0 and _shield_energy > 0.05:
+		_shield_active = true
+		_shield_energy = maxf(0.0, _shield_energy - delta)
+		if _shield_energy <= 0.0:
+			_shield_active = false
+			_shield_lockout_timer = SHIELD_BREAK_COOLDOWN
+	else:
+		_shield_active = false
+		_shield_energy = minf(SHIELD_MAX_ENERGY, _shield_energy + SHIELD_RECHARGE_RATE * delta)
+	_update_shield_visual()
+
+
+func _update_shield_visual() -> void:
+	if not is_instance_valid(_shield_visual):
+		return
+	_shield_visual.visible = _shield_active
+	if _shield_active:
+		var facing := 1.0 if look_dir.x >= 0.0 else -1.0
+		_shield_visual.position = Vector2(7.0 if facing > 0.0 else -10.0, -10.0)
+
+
+func can_grow_safely() -> bool:
+	# Evitar que o personagem fique preso no teto ao crescer
+	return not test_move(global_transform, Vector2(0.0, -4.0))
+
+
+func try_grow(silent: bool = false) -> bool:
+	if is_grown:
+		return false
+	if not can_grow_safely():
+		_pending_growth = true
+		return false
+	_pending_growth = false
+	is_grown = true
+	if sprite_2d:
+		var target_sc := _base_sprite_scale * 1.25
+		if silent:
+			sprite_2d.scale = target_sc
+		else:
+			var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(sprite_2d, "scale", target_sc, 0.24)
+	if not silent:
+		CombatVFX.play_grow_sfx(self)
+		CombatVFX.spawn_growth_burst(self, global_position + Vector2(0.0, -6.0))
+	return true
+
+
+func absorb_hit_with_growth() -> void:
+	if not is_grown:
+		return
+	is_grown = false
+	_pending_growth = false
+	_invuln_timer = 1.0
+	_hurt_anim_timer = 0.22
+	if sprite_2d:
+		var tw := create_tween()
+		tw.tween_property(sprite_2d, "scale", _base_sprite_scale, 0.18)
+	CombatVFX.play_shrink_sfx(self)
+	add_camera_shake(2.0, 0.12)
+
+
+func is_stomping_over(enemy: Node2D) -> bool:
+	if enemy == null or not is_instance_valid(enemy):
+		return false
+	return velocity.y > 12.0 and global_position.y < enemy.global_position.y - 3.0
+
+
+func try_stomp_enemy(enemy: Node2D) -> bool:
+	if not is_stomping_over(enemy):
+		return false
+	_stomp_seq_id += 1
+	_stomp_grace_timer = 0.16
+	velocity.y = STOMP_BOUNCE_VELOCITY
+	if enemy.has_method("take_attack_damage"):
+		enemy.take_attack_damage(1, _stomp_seq_id)
+	elif enemy.has_method("take_damage"):
+		enemy.take_damage(1)
+	CombatVFX.play_stomp_sfx(self)
+	CombatVFX.spawn_stomp_burst(self, enemy.global_position + Vector2(0.0, -6.0))
+	add_camera_shake(1.2, 0.07)
+	return true
 
 
 func is_dashing() -> bool:
@@ -305,7 +463,7 @@ func _attack_logic(delta: float) -> void:
 		_attack_cooldown_timer = maxf(0.0, _attack_cooldown_timer - delta)
 
 	if Attack_duration_timer == 0.0:
-		if _attack_cooldown_timer <= 0.0 and Input.is_action_just_pressed("attack"):
+		if not _shield_active and _attack_cooldown_timer <= 0.0 and Input.is_action_just_pressed("attack"):
 			_start_attack()
 	else:
 		Attack_duration_timer = maxf(0.0, Attack_duration_timer - delta)

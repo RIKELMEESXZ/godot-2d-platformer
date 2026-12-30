@@ -4,6 +4,11 @@ extends RefCounted
 const SFX_ATTACK: AudioStream = preload("res://pastas/audio/sfx_attack.wav")
 const SFX_DASH: AudioStream = preload("res://pastas/audio/sfx_dash.wav")
 const SFX_SHIELD_BLOCK: AudioStream = preload("res://pastas/audio/sfx_shield_block.wav")
+const SFX_COIN: AudioStream = preload("res://pastas/audio/sfx_coin.wav")
+const SFX_GROW: AudioStream = preload("res://pastas/audio/sfx_grow.wav")
+const SFX_SHRINK: AudioStream = preload("res://pastas/audio/sfx_shrink.wav")
+const SFX_STOMP: AudioStream = preload("res://pastas/audio/sfx_stomp.wav")
+const SFX_EXTRA_LIFE: AudioStream = preload("res://pastas/audio/sfx_extra_life.wav")
 const SFX_HIT: AudioStream = preload("res://pastas/audio/sfx_hit.wav")
 const SFX_DEFEAT: AudioStream = preload("res://pastas/audio/sfx_defeat.wav")
 const SFX_CRYSTAL: AudioStream = preload("res://pastas/audio/sfx_crystal.wav")
@@ -29,6 +34,26 @@ static func play_dash_sfx(host: Node, overcharged: bool = false) -> void:
 
 static func play_shield_block_sfx(host: Node) -> void:
 	_play_one_shot(host, SFX_SHIELD_BLOCK, -5.0, 0.95, 1.08)
+
+
+static func play_coin_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_COIN, -7.0, 0.97, 1.08)
+
+
+static func play_grow_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_GROW, -4.5, 0.98, 1.03)
+
+
+static func play_shrink_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_SHRINK, -5.0, 0.96, 1.04)
+
+
+static func play_stomp_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_STOMP, -5.5, 0.94, 1.08)
+
+
+static func play_extra_life_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_EXTRA_LIFE, -3.5, 1.0, 1.0)
 
 
 static func play_hit_sfx(host: Node) -> void:
@@ -146,6 +171,19 @@ static func spawn_shield_block_spark(host: Node, world_pos: Vector2, dir_x: floa
 static func spawn_stone_shatter(host: Node, world_pos: Vector2) -> void:
 	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 14, 0.42, 42.0, 115.0, 160.0, Color("#94a3b8"), 3.0)
 	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 8, 0.34, 34.0, 90.0, 150.0, Color("#fbbf24"), 2.2)
+
+
+static func spawn_coin_burst(host: Node, world_pos: Vector2) -> void:
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 7, 0.26, 28.0, 76.0, 150.0, Color("#fbbf24"), 2.2)
+
+
+static func spawn_growth_burst(host: Node, world_pos: Vector2) -> void:
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 16, 0.42, 36.0, 108.0, 180.0, Color("#3ddc84"), 2.8)
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 10, 0.34, 30.0, 84.0, 180.0, Color("#fef08a"), 2.2)
+
+
+static func spawn_stomp_burst(host: Node, world_pos: Vector2) -> void:
+	_spawn_particles(host, world_pos, Vector2(0.0, -0.5), 10, 0.24, 34.0, 86.0, 150.0, Color("#3ddc84"), 2.4)
 
 
 static func spawn_miss_whiff(host: Node, world_pos: Vector2, dir_x: float = 1.0) -> void:

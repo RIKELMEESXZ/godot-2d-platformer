@@ -53,6 +53,8 @@ var _last_crystal_color_state: int = -1
 var _last_time_text: String = ""
 var _dash_bar_bg: ColorRect = null
 var _dash_bar_fill: ColorRect = null
+var _coin_label: Label = null
+var _last_coin_count: int = -1
 
 var _player: Node2D = null
 var _heart_full_atlas: AtlasTexture
@@ -87,7 +89,10 @@ func _ready() -> void:
 	if pm:
 		pm.lives_changed.connect(_on_lives_changed)
 		pm.crystals_changed.connect(_on_crystals_changed)
+		if not pm.coins_changed.is_connected(_on_coins_changed):
+			pm.coins_changed.connect(_on_coins_changed)
 		_update_lives_display(pm.lives)
+		_on_coins_changed(pm.coins)
 		var st := PortalTransition.current
 		var in_transition := st != null and st.is_transitioning
 		if not in_transition and not pm.is_journey_completed():
@@ -152,6 +157,12 @@ func _on_lives_changed(new_lives: int) -> void:
 func _on_crystals_changed(_total: int) -> void:
 	_crystal_pulse_timer = 0.35
 	_update_indicators(true)
+
+
+func _on_coins_changed(total_coins: int) -> void:
+	if is_instance_valid(_coin_label) and total_coins != _last_coin_count:
+		_last_coin_count = total_coins
+		_coin_label.text = "MOEDAS: %d" % total_coins
 
 
 func _update_lives_display(count: int) -> void:
@@ -241,6 +252,15 @@ func _create_dash_indicator() -> void:
 	_dash_bar_fill.size = Vector2(66.0, 1.0)
 	_dash_bar_fill.color = Color("#38bdf8")
 	_dash_bar_bg.add_child(_dash_bar_fill)
+
+	_coin_label = Label.new()
+	_coin_label.name = "CoinLabel"
+	_coin_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_coin_label.position = Vector2(82.0, 24.0)
+	_coin_label.add_theme_color_override("font_color", Color("#fbbf24"))
+	_coin_label.add_theme_font_size_override("font_size", 10)
+	_coin_label.text = "MOEDAS: 0"
+	root_ctrl.add_child(_coin_label)
 
 
 func _update_dash_indicator() -> void:

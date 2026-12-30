@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=4 uid="uid://bdv4lpvdggv3r"]
+[gd_scene load_steps=36 format=4 uid="uid://bdv4lpvdggv3r"]
 
 [ext_resource type="PackedScene" uid="uid://b7l4h8suro47" path="res://Scenes/character_body_2d.tscn" id="2_rgh2o"]
 [ext_resource type="PackedScene" uid="uid://csxsf5msxgv25" path="res://Scenes/spike.tscn" id="3_bmxlf"]
@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" uid="uid://c9e7crys4l2st9" path="res://Scenes/energy_crystal.tscn" id="23_cry"]
 [ext_resource type="PackedScene" path="res://Scenes/crumbling_platform.tscn" id="24_crumb"]
 [ext_resource type="PackedScene" path="res://Scenes/breakable_wall.tscn" id="25_bwall"]
+[ext_resource type="PackedScene" path="res://Scenes/coin.tscn" id="26_coin"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pbw6q"]
 size = Vector2(128, 27)
@@ -273,6 +274,46 @@ position = Vector2(650, 310)
 [node name="BreakableWall1" parent="." instance=ExtResource("25_bwall")]
 position = Vector2(22, 256)
 secret_id = "secret_stage_1"
+
+[node name="Coin1" parent="." instance=ExtResource("26_coin")]
+position = Vector2(128, 254)
+coin_id = "s1_coin_1"
+
+[node name="Coin2" parent="." instance=ExtResource("26_coin")]
+position = Vector2(152, 254)
+coin_id = "s1_coin_2"
+
+[node name="Coin3" parent="." instance=ExtResource("26_coin")]
+position = Vector2(176, 254)
+coin_id = "s1_coin_3"
+
+[node name="Coin4" parent="." instance=ExtResource("26_coin")]
+position = Vector2(342, 206)
+coin_id = "s1_coin_4"
+
+[node name="Coin5" parent="." instance=ExtResource("26_coin")]
+position = Vector2(368, 206)
+coin_id = "s1_coin_5"
+
+[node name="Coin6" parent="." instance=ExtResource("26_coin")]
+position = Vector2(460, 198)
+coin_id = "s1_coin_6"
+
+[node name="Coin7" parent="." instance=ExtResource("26_coin")]
+position = Vector2(650, 290)
+coin_id = "s1_coin_7"
+
+[node name="Coin8" parent="." instance=ExtResource("26_coin")]
+position = Vector2(960, 414)
+coin_id = "s1_coin_8"
+
+[node name="Coin9" parent="." instance=ExtResource("26_coin")]
+position = Vector2(1460, 926)
+coin_id = "s1_coin_9"
+
+[node name="Coin10" parent="." instance=ExtResource("26_coin")]
+position = Vector2(2280, 862)
+coin_id = "s1_coin_10"
 
 [node name="FinishAre" type="Area2D" parent="."]
 collision_layer = 0

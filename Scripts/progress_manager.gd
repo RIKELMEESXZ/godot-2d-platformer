@@ -8,6 +8,8 @@ signal checkpoint_activated(checkpoint_id: String, stage_id: String)
 signal stage_completed(stage_id: String)
 signal journey_completed(run_data: Dictionary)
 signal crystals_changed(total_collected: int)
+signal coins_changed(total_coins: int)
+signal extra_life_earned(new_lives: int)
 signal achievement_unlocked(achievement_id: String, title: String)
 
 const SAVE_PATH: String = "user://save_progress.json"
@@ -20,8 +22,10 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.16.0"
+const GAME_VERSION: String = "1.17.0"
 const MAX_LIVES: int = 5
+const COINS_PER_EXTRA_LIFE: int = 100
+const COINS_FOR_GROWTH: int = 15
 
 
 static func get_display_version() -> String:
@@ -83,6 +87,10 @@ var respawn_position: Vector2 = Vector2(49.0, 264.0)
 var activated_checkpoints: Array[String] = ["stage_1_start"]
 var completed_stages: Array[String] = []
 var collected_crystals: Array[String] = []
+var coins: int = 0
+var stage_coins_earned: int = 0
+var collected_coin_ids: Array[String] = []
+var is_player_grown: bool = false
 var has_saved_progress: bool = false
 
 # Cronometro geral e por fase de speedrun (referencia temporal monotonica em milissegundos)
@@ -103,6 +111,11 @@ var last_known_rank: int = 0
 var pending_submission: Dictionary = {}
 var unlocked_achievements: Array[String] = []
 var unlocked_stages_ever: Array[String] = ["stage_1"]
+var unlocked_worlds: Array[String] = ["world_1", "world_2"]
+var completed_world_stages: Array[String] = []
+var world_best_times_ms: Dictionary = {}
+var world_badges: Array[String] = []
+var total_coins_lifetime: int = 0
 var secrets_found: Array[String] = []
 var best_boss_rematch_ms: int = 0
 
@@ -484,6 +497,10 @@ func reset_in_memory() -> void:
 	activated_checkpoints = [current_checkpoint_id]
 	completed_stages = []
 	collected_crystals = []
+	coins = 0
+	stage_coins_earned = 0
+	collected_coin_ids = []
+	is_player_grown = false
 	current_run_id = generate_uuid_v4()
 	journey_elapsed_ms = 0
 	stage_times_ms = {
@@ -562,6 +579,111 @@ func get_total_collected_crystals() -> int:
 	return collected_crystals.size()
 
 
+func is_coin_collected(coin_id: String) -> bool:
+	return not coin_id.is_empty() and coin_id in collected_coin_ids
+
+
+func collect_coin(coin_id: String = "", value: int = 1, collector: Node = null) -> Dictionary:
+	var amount := maxi(1, value)
+	if not coin_id.is_empty():
+		if coin_id in collected_coin_ids:
+			return {"collected": false, "extra_lives": 0, "grew": false}
+		collected_coin_ids.append(coin_id)
+
+	coins += amount
+	stage_coins_earned += amount
+	total_coins_lifetime += amount
+
+	var gained_lives := 0
+	var grew := false
+
+	# 100 moedas = +1 vida extra na campanha oficial (NUNCA concede vidas extras em Revanche/Treino)
+	if not is_practice_mode():
+		while coins >= COINS_PER_EXTRA_LIFE:
+			coins -= COINS_PER_EXTRA_LIFE
+			if lives < MAX_LIVES:
+				lives = clampi(lives + 1, 1, MAX_LIVES)
+				gained_lives += 1
+				lives_changed.emit(lives)
+			else:
+				if is_instance_valid(collector) and collector.has_method("try_grow"):
+					if collector.try_grow():
+						grew = true
+						is_player_grown = true
+			if is_instance_valid(collector):
+				CombatVFX.play_extra_life_sfx(collector)
+			extra_life_earned.emit(lives)
+
+	# Crescimento automatico ao atingir o limiar de moedas da fase
+	if not is_player_grown and stage_coins_earned >= COINS_FOR_GROWTH:
+		if is_instance_valid(collector) and collector.has_method("try_grow"):
+			if collector.try_grow():
+				grew = true
+				is_player_grown = true
+
+	if total_coins_lifetime >= 100:
+		award_world_badge("coin_tycoon")
+
+	coins_changed.emit(coins)
+	if not is_practice_mode():
+		save_progress()
+	save_profile()
+	return {"collected": true, "extra_lives": gained_lives, "grew": grew}
+
+
+func is_world_unlocked(world_id: String) -> bool:
+	return world_id in unlocked_worlds
+
+
+func unlock_world(world_id: String) -> void:
+	if world_id.is_empty():
+		return
+	if world_id not in unlocked_worlds:
+		unlocked_worlds.append(world_id)
+		save_profile()
+
+
+func is_world_stage_completed(stage_key: String) -> bool:
+	return stage_key in completed_world_stages
+
+
+func is_world_stage_unlocked(world_id: String, stage_index: int) -> bool:
+	if not is_world_unlocked(world_id):
+		return false
+	if stage_index <= 1:
+		return true
+	var prev_key := "%s_%d" % [world_id, stage_index - 1]
+	return prev_key in completed_world_stages
+
+
+func complete_world_stage(stage_key: String, elapsed_ms: int = 0) -> void:
+	if stage_key.is_empty():
+		return
+	if stage_key not in completed_world_stages:
+		completed_world_stages.append(stage_key)
+	if elapsed_ms > 0:
+		var prev := int(world_best_times_ms.get(stage_key, 0))
+		if prev <= 0 or elapsed_ms < prev:
+			world_best_times_ms[stage_key] = elapsed_ms
+	if stage_key == "world_2_boss":
+		award_world_badge("lunar_conqueror")
+	save_profile()
+
+
+func award_world_badge(badge_id: String) -> bool:
+	if badge_id.is_empty() or badge_id in world_badges:
+		return false
+	world_badges.append(badge_id)
+	save_profile()
+	var titles := {
+		"lunar_conqueror": "CONQUISTADOR LUNAR",
+		"coin_tycoon": "COLECIONADOR DE MOEDAS",
+		"secret_traveler": "VIAJANTE DE PORTAIS",
+	}
+	_show_achievement_toast(str(titles.get(badge_id, badge_id.to_upper())))
+	return true
+
+
 func is_checkpoint_activated(checkpoint_id: String) -> bool:
 	return checkpoint_id in activated_checkpoints
 
@@ -595,7 +717,7 @@ func activate_checkpoint(checkpoint_id: String, stage_id: String, spawn_pos: Vec
 	return true
 
 
-func handle_player_death(player: Node) -> bool:
+func handle_player_death(player: Node, source_pos: Vector2 = Vector2.INF, allow_growth_absorb: bool = true) -> bool:
 	var active_scene := get_tree().current_scene if get_tree() else null
 	if active_scene != null and active_scene.has_method("handle_special_stage_death"):
 		active_scene.handle_special_stage_death(player)
@@ -604,6 +726,20 @@ func handle_player_death(player: Node) -> bool:
 		return false
 	if is_instance_valid(player) and player.has_method("is_invulnerable") and player.is_invulnerable():
 		return false
+
+	# 1. Bloqueio ativo pelo Escudo frontal do protagonista (sem invulnerabilidade permanente)
+	if source_pos != Vector2.INF and is_instance_valid(player) and player.has_method("is_shield_blocking_from"):
+		if player.is_shield_blocking_from(source_pos):
+			player.on_shield_blocked()
+			return false
+
+	# 2. Protecao da Forma Ampliada: absorve 1 impacto e reverte para Forma Normal sem perder vida
+	if allow_growth_absorb and is_instance_valid(player) and player.has_method("absorb_hit_with_growth"):
+		if player.get("is_grown") == true:
+			player.absorb_hit_with_growth()
+			is_player_grown = false
+			save_progress()
+			return false
 
 	_death_locked = true
 	lives = clampi(lives - 1, 0, MAX_LIVES)
@@ -832,6 +968,11 @@ func save_profile(custom_path: String = PROFILE_PATH) -> bool:
 		"pending_submission": pending_submission.duplicate(true),
 		"unlocked_achievements": unlocked_achievements.duplicate(),
 		"unlocked_stages_ever": unlocked_stages_ever.duplicate(),
+		"unlocked_worlds": unlocked_worlds.duplicate(),
+		"completed_world_stages": completed_world_stages.duplicate(),
+		"world_best_times_ms": world_best_times_ms.duplicate(true),
+		"world_badges": world_badges.duplicate(),
+		"total_coins_lifetime": maxi(0, total_coins_lifetime),
 		"secrets_found": secrets_found.duplicate(),
 		"best_boss_rematch_ms": maxi(0, best_boss_rematch_ms),
 	}
@@ -893,6 +1034,30 @@ func load_profile(custom_path: String = PROFILE_PATH) -> bool:
 			if not sc_str.is_empty() and sc_str not in secrets_found:
 				secrets_found.append(sc_str)
 	best_boss_rematch_ms = maxi(0, int(dict.get("best_boss_rematch_ms", 0)))
+	unlocked_worlds = ["world_1", "world_2"]
+	var raw_uw = dict.get("unlocked_worlds", [])
+	if typeof(raw_uw) == TYPE_ARRAY:
+		for w in raw_uw:
+			var ws := str(w).strip_edges()
+			if not ws.is_empty() and ws not in unlocked_worlds:
+				unlocked_worlds.append(ws)
+	completed_world_stages = []
+	var raw_cws = dict.get("completed_world_stages", [])
+	if typeof(raw_cws) == TYPE_ARRAY:
+		for k in raw_cws:
+			var ks := str(k).strip_edges()
+			if not ks.is_empty() and ks not in completed_world_stages:
+				completed_world_stages.append(ks)
+	var raw_wbt = dict.get("world_best_times_ms", {})
+	world_best_times_ms = raw_wbt.duplicate(true) if typeof(raw_wbt) == TYPE_DICTIONARY else {}
+	world_badges = []
+	var raw_wb = dict.get("world_badges", [])
+	if typeof(raw_wb) == TYPE_ARRAY:
+		for b in raw_wb:
+			var bs := str(b).strip_edges()
+			if not bs.is_empty() and bs not in world_badges:
+				world_badges.append(bs)
+	total_coins_lifetime = maxi(0, int(dict.get("total_coins_lifetime", 0)))
 	return true
 
 
@@ -916,6 +1081,9 @@ func build_save_data() -> Dictionary:
 		"activated_checkpoints": activated_checkpoints.duplicate(),
 		"completed_stages": completed_stages.duplicate(),
 		"collected_crystals": collected_crystals.duplicate(),
+		"coins": maxi(0, coins),
+		"collected_coin_ids": collected_coin_ids.duplicate(),
+		"is_player_grown": is_player_grown,
 		"lives": clampi(lives, 0, MAX_LIVES),
 		"journey_elapsed_ms": maxi(0, journey_elapsed_ms),
 		"stage_times_ms": {
@@ -1013,6 +1181,17 @@ func load_progress(custom_path: String = SAVE_PATH) -> bool:
 			var cid_str := str(cid).strip_edges()
 			if not cid_str.is_empty() and cid_str not in collected_crystals:
 				collected_crystals.append(cid_str)
+
+	coins = maxi(0, int(dict.get("coins", 0)))
+	collected_coin_ids = []
+	var raw_cids = dict.get("collected_coin_ids", [])
+	if typeof(raw_cids) == TYPE_ARRAY:
+		for cn in raw_cids:
+			var cn_str := str(cn).strip_edges()
+			if not cn_str.is_empty() and cn_str not in collected_coin_ids:
+				collected_coin_ids.append(cn_str)
+	is_player_grown = bool(dict.get("is_player_grown", false))
+	coins_changed.emit(coins)
 
 	_death_locked = false
 	_timer_running = false
