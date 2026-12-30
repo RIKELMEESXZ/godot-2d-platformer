@@ -16,6 +16,13 @@ const WINDOW_PRESETS: Array[Dictionary] = [
 	{"label": "1920x1080 (FHD)", "size": Vector2i(1920, 1080)},
 ]
 
+const MUSIC_PRESETS: Array[Dictionary] = [
+	{"label": "ALTO", "db": 0.0, "muted": false},
+	{"label": "MÉDIO", "db": -6.0, "muted": false},
+	{"label": "BAIXO", "db": -12.0, "muted": false},
+	{"label": "MUDO", "db": -80.0, "muted": true},
+]
+
 const QUALITY_PRESETS: Array[Dictionary] = [
 	{"label": "AUTO", "key": "auto"},
 	{"label": "ALTO", "key": "high"},
@@ -23,6 +30,7 @@ const QUALITY_PRESETS: Array[Dictionary] = [
 ]
 
 static var audio_preset_index: int = 0
+static var music_preset_index: int = 0
 static var window_preset_index: int = 1 # Padrao 1280x720 (HD) conforme project.godot
 static var quality_preset_index: int = 0 # 0=AUTO, 1=ALTO, 2=LEVE
 static var haptic_enabled: bool = true
@@ -106,6 +114,45 @@ static func toggle_vsync() -> bool:
 		return true
 
 
+static func ensure_audio_buses() -> void:
+	if AudioServer.get_bus_index("Music") < 0:
+		var idx := AudioServer.bus_count
+		AudioServer.add_bus(idx)
+		AudioServer.set_bus_name(idx, "Music")
+		AudioServer.set_bus_send(idx, "Master")
+	if AudioServer.get_bus_index("SFX") < 0:
+		var sidx := AudioServer.bus_count
+		AudioServer.add_bus(sidx)
+		AudioServer.set_bus_name(sidx, "SFX")
+		AudioServer.set_bus_send(sidx, "Master")
+
+
+static func get_music_preset_label() -> String:
+	return str(MUSIC_PRESETS[clampi(music_preset_index, 0, MUSIC_PRESETS.size() - 1)]["label"])
+
+
+static func is_music_muted() -> bool:
+	return bool(MUSIC_PRESETS[clampi(music_preset_index, 0, MUSIC_PRESETS.size() - 1)]["muted"])
+
+
+static func apply_music_preset(idx: int, persist: bool = true, custom_path: String = SETTINGS_PATH) -> void:
+	ensure_audio_buses()
+	music_preset_index = clampi(idx, 0, MUSIC_PRESETS.size() - 1)
+	var preset: Dictionary = MUSIC_PRESETS[music_preset_index]
+	var music_idx := AudioServer.get_bus_index("Music")
+	if music_idx >= 0:
+		AudioServer.set_bus_mute(music_idx, bool(preset["muted"]))
+		AudioServer.set_bus_volume_db(music_idx, float(preset["db"]))
+	if persist:
+		save_audio_settings(custom_path)
+
+
+static func cycle_music_preset(custom_path: String = SETTINGS_PATH) -> String:
+	var next_idx := (music_preset_index + 1) % MUSIC_PRESETS.size()
+	apply_music_preset(next_idx, true, custom_path)
+	return get_music_preset_label()
+
+
 static func get_audio_preset_label() -> String:
 	return AUDIO_PRESETS[clampi(audio_preset_index, 0, AUDIO_PRESETS.size() - 1)]["label"]
 
@@ -179,6 +226,7 @@ static func save_audio_settings(custom_path: String = SETTINGS_PATH) -> bool:
 	var data := {
 		"version": 2,
 		"audio_preset_index": clampi(audio_preset_index, 0, AUDIO_PRESETS.size() - 1),
+		"music_preset_index": clampi(music_preset_index, 0, MUSIC_PRESETS.size() - 1),
 		"quality_preset_index": clampi(quality_preset_index, 0, QUALITY_PRESETS.size() - 1),
 		"haptic_enabled": haptic_enabled,
 	}
@@ -214,6 +262,7 @@ static func load_audio_settings(custom_path: String = SETTINGS_PATH) -> bool:
 
 	if raw_text.is_empty():
 		apply_audio_preset(0, false)
+		apply_music_preset(0, false)
 		quality_preset_index = 0
 		haptic_enabled = true
 		return false
@@ -221,6 +270,7 @@ static func load_audio_settings(custom_path: String = SETTINGS_PATH) -> bool:
 	var json := JSON.new()
 	if json.parse(raw_text) != OK or typeof(json.data) != TYPE_DICTIONARY:
 		apply_audio_preset(0, false)
+		apply_music_preset(0, false)
 		quality_preset_index = 0
 		haptic_enabled = true
 		return false
@@ -228,6 +278,8 @@ static func load_audio_settings(custom_path: String = SETTINGS_PATH) -> bool:
 	var dict: Dictionary = json.data
 	var loaded_idx := clampi(int(dict.get("audio_preset_index", 0)), 0, AUDIO_PRESETS.size() - 1)
 	apply_audio_preset(loaded_idx, false)
+	var loaded_music_idx := clampi(int(dict.get("music_preset_index", 0)), 0, MUSIC_PRESETS.size() - 1)
+	apply_music_preset(loaded_music_idx, false)
 	quality_preset_index = clampi(int(dict.get("quality_preset_index", 0)), 0, QUALITY_PRESETS.size() - 1)
 	haptic_enabled = bool(dict.get("haptic_enabled", true))
 	return true

@@ -505,6 +505,7 @@ func _trigger_phase_shift(new_phase: int) -> void:
 		anim.play("phase_shift")
 	# IMPORTANTE: Mudanca de fase NUNCA reseta _projectile_cooldown (regra global 3.0s)
 	CombatVFX.play_boss_phase_sfx(self)
+	MusicManager.set_boss_phase_intensity(new_phase)
 	CombatVFX.spawn_boss_phase_burst(self, global_position, Color("#fb7185") if new_phase == 2 else Color("#7dd3fc"))
 	var pl := _find_player()
 	if is_instance_valid(pl) and pl.has_method("add_camera_shake"):

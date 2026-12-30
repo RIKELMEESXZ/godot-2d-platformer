@@ -328,8 +328,8 @@ func _setup_snow_and_music() -> void:
 		var snow := CPUParticles2D.new()
 		snow.name = "ChristmasSnowParticles"
 		snow.z_index = 2
-		var is_mob := OS.has_feature("web") and DisplayServer.is_touchscreen_available()
-		snow.amount = 24 if is_mob else 38
+		var is_mob := GameSettings.is_low_perf_mode()
+		snow.amount = 18 if is_mob else 38
 		snow.lifetime = 4.6
 		snow.preprocess = 2.0
 		snow.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
@@ -351,12 +351,14 @@ func _setup_snow_and_music() -> void:
 			music_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			music_stream.loop_begin = 0
 			music_stream.loop_end = int(music_stream.data.size() / 2)
+			GameSettings.ensure_audio_buses()
 			_music_player = AudioStreamPlayer.new()
 			_music_player.name = "ChristmasMusicPlayer"
 			_music_player.stream = music_stream
+			_music_player.bus = "Music"
 			_music_player.volume_db = -12.0
 			add_child(_music_player)
-			if not GameSettings.is_audio_muted():
+			if not GameSettings.is_audio_muted() and not GameSettings.is_music_muted():
 				_music_player.play()
 
 
