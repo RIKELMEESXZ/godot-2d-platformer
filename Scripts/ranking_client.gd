@@ -16,6 +16,11 @@ const RANKING_ENDPOINT: String = "/functions/v1/get-ranking"
 
 const LOCAL_RANKING_PATH: String = "user://local_ranking.json"
 const WEB_LOCAL_RANKING_KEY: String = "android_cavern_ranking_v1"
+const SYNC_QUEUE_PATH: String = "user://ranking_sync_queue.json"
+const WEB_SYNC_QUEUE_KEY: String = "android_cavern_sync_queue_v1"
+
+const VALID_CATEGORIES: Array[String] = ["campaign", "world", "stage", "boss", "procedural"]
+const VALID_DIFFICULTIES: Array[String] = ["explorador", "normal", "veterano"]
 
 # Recorde inicial de demonstracao calculado pela media aritmetica de 10 execucoes automatizadas
 # da campanha completa (tests/run_10_campaign_benchmark.gd): F1=1014ms, F2=864ms, F3=26352ms, TOTAL=28230ms.
@@ -184,10 +189,28 @@ static func normalize_entry(raw: Dictionary) -> Dictionary:
 		total_ms = DEMO_BENCHMARK_TOTAL_MS
 	total_ms = maxi(0, total_ms)
 
+	var cat := str(raw.get("category", "campaign")).strip_edges().to_lower()
+	if cat not in VALID_CATEGORIES:
+		cat = "campaign"
+	var scope := str(raw.get("scope_id", "all")).strip_edges()
+	if scope.is_empty():
+		scope = "all"
+	var diff := str(raw.get("difficulty", "normal")).strip_edges().to_lower()
+	if diff not in VALID_DIFFICULTIES:
+		diff = "normal"
+	var rec_type := "demo_benchmark" if is_demo else str(raw.get("record_type", "competitive")).strip_edges().to_lower()
+	if rec_type != "demo_benchmark":
+		rec_type = "competitive"
+
 	return {
 		"run_id": run_id,
 		"player_id": str(raw.get("player_id", "")),
 		"nickname": str(raw.get("nickname", "---")),
+		"category": cat,
+		"scope_id": scope,
+		"difficulty": diff,
+		"record_type": rec_type,
+		"game_version": str(raw.get("game_version", GameProgress.GAME_VERSION)),
 		"stage_1_time_ms": s1_ms,
 		"stage_2_time_ms": s2_ms,
 		"stage_3_time_ms": s3_ms,
@@ -203,6 +226,11 @@ static func build_demo_benchmark_entry() -> Dictionary:
 		"run_id": DEMO_BENCHMARK_RUN_ID,
 		"player_id": DEMO_BENCHMARK_PLAYER_ID,
 		"nickname": DEMO_BENCHMARK_NICKNAME,
+		"category": "campaign",
+		"scope_id": "all",
+		"difficulty": "normal",
+		"record_type": "demo_benchmark",
+		"game_version": "1.17.1",
 		"stage_1_time_ms": DEMO_BENCHMARK_S1_MS,
 		"stage_2_time_ms": DEMO_BENCHMARK_S2_MS,
 		"stage_3_time_ms": DEMO_BENCHMARK_S3_MS,
@@ -210,6 +238,104 @@ static func build_demo_benchmark_entry() -> Dictionary:
 		"completed_at": "2026-12-30T00:00:00Z",
 		"is_demo_benchmark": true,
 	}
+
+
+static func filter_entries(entries: Array, category_filter: String = "all", difficulty_filter: String = "all", competitive_only: bool = false) -> Array:
+	var out: Array = []
+	for item in entries:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var norm := normalize_entry(item)
+		if not is_valid_ranking_entry(norm):
+			continue
+		if competitive_only and bool(norm.get("is_demo_benchmark", false)):
+			continue
+		if category_filter != "all" and str(norm.get("category", "campaign")) != category_filter:
+			continue
+		if difficulty_filter != "all" and str(norm.get("difficulty", "normal")) != difficulty_filter:
+			continue
+		out.append(norm)
+	for i in range(out.size()):
+		out[i]["rank"] = i + 1
+	return out
+
+
+func record_category_run(category: String, scope_id: String, nickname: String, player_id: String, time_ms: int, difficulty: String = "", custom_path: String = LOCAL_RANKING_PATH) -> Dictionary:
+	if category not in VALID_CATEGORIES or time_ms < MIN_VALID_TIME_MS or time_ms > MAX_VALID_TIME_MS:
+		return {"status": "rejected", "error": "TEMPO OU CATEGORIA INVÁLIDOS."}
+	var nick_c := validate_nickname(nickname if not nickname.is_empty() else "EXPLORADOR")
+	var safe_nick := str(nick_c["sanitized"]) if bool(nick_c["valid"]) else "EXPLORADOR"
+	var diff_key := difficulty if difficulty in VALID_DIFFICULTIES else GameSettings.get_difficulty_key()
+	var run_dict := {
+		"run_id": GameProgress.generate_uuid_v4(),
+		"player_id": player_id if player_id.length() >= 8 else GameProgress.generate_uuid_v4(),
+		"nickname": safe_nick,
+		"category": category,
+		"scope_id": scope_id if not scope_id.is_empty() else "all",
+		"difficulty": diff_key,
+		"record_type": "competitive",
+		"game_version": GameProgress.GAME_VERSION,
+		"completion_time_ms": time_ms,
+		"completed_at": Time.get_datetime_string_from_system(true, true) + "Z",
+		"is_demo_benchmark": false,
+	}
+	var res := record_local_run(run_dict, custom_path)
+	if str(res.get("status", "")) == "ok" and not is_configured():
+		enqueue_offline_run(run_dict)
+	return res
+
+
+func load_sync_queue(custom_path: String = SYNC_QUEUE_PATH) -> Array:
+	var raw_text := ""
+	if FileAccess.file_exists(custom_path):
+		var file := FileAccess.open(custom_path, FileAccess.READ)
+		if file != null:
+			raw_text = file.get_as_text()
+			file.close()
+	if raw_text.is_empty() and OS.has_feature("web") and custom_path == SYNC_QUEUE_PATH:
+		var res = JavaScriptBridge.eval("(() => { try { return window.localStorage.getItem('%s') || ''; } catch (e) { return ''; } })()" % WEB_SYNC_QUEUE_KEY)
+		raw_text = str(res) if res != null else ""
+	if raw_text.is_empty():
+		return []
+	var json := JSON.new()
+	if json.parse(raw_text) != OK or typeof(json.data) != TYPE_ARRAY:
+		return []
+	return json.data
+
+
+func save_sync_queue(queue: Array, custom_path: String = SYNC_QUEUE_PATH) -> bool:
+	var txt := JSON.stringify(queue)
+	var file := FileAccess.open(custom_path, FileAccess.WRITE)
+	if file != null:
+		file.store_string(txt)
+		file.close()
+	if OS.has_feature("web") and custom_path == SYNC_QUEUE_PATH:
+		JavaScriptBridge.eval("try { window.localStorage.setItem('%s', %s); } catch (e) {}" % [WEB_SYNC_QUEUE_KEY, JSON.stringify(txt)])
+	return true
+
+
+func enqueue_offline_run(run_data: Dictionary, custom_path: String = SYNC_QUEUE_PATH) -> bool:
+	var norm := normalize_entry(run_data)
+	if not is_valid_ranking_entry(norm):
+		return false
+	var q := load_sync_queue(custom_path)
+	var rid := str(norm.get("run_id", ""))
+	for existing in q:
+		if typeof(existing) == TYPE_DICTIONARY and str(existing.get("run_id", "")) == rid:
+			return false
+	q.append(norm)
+	return save_sync_queue(q, custom_path)
+
+
+func get_pending_sync_count(custom_path: String = SYNC_QUEUE_PATH) -> int:
+	return load_sync_queue(custom_path).size()
+
+
+func get_server_status_text() -> String:
+	var q_count := get_pending_sync_count()
+	if is_configured():
+		return "SERVIDOR GLOBAL ONLINE (SUPABASE)" + ((" | FILA: %d" % q_count) if q_count > 0 else "")
+	return "MODO LOCAL OFFLINE (AGUARDANDO CREDENCIAIS SUPABASE | FILA SYNC: %d)" % q_count
 
 
 func ensure_demo_benchmark_seeded(custom_path: String = LOCAL_RANKING_PATH) -> bool:
@@ -423,6 +549,8 @@ func submit_run(run_data: Dictionary) -> void:
 
 	if not is_configured():
 		var local_res := record_local_run(sanitized_run)
+		if str(local_res.get("status", "")) == "ok":
+			enqueue_offline_run(sanitized_run)
 		var pm := GameProgress.ensure(get_tree())
 		if pm:
 			pm.mark_run_submitted(

@@ -140,6 +140,18 @@ custom_minimum_size = Vector2(156, 0)
 layout_mode = 2
 text = "AUTO"
 
+[node name="DifficultyLbl" type="Label" parent="UI/Center/Panel/Content/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+text = "DIFICULDADE"
+
+[node name="DifficultyBtn" type="Button" parent="UI/Center/Panel/Content/Grid"]
+custom_minimum_size = Vector2(156, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.85, 0.36, 1)
+text = "NORMAL"
+
 [node name="FullscreenLbl" type="Label" parent="UI/Center/Panel/Content/Grid"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -198,6 +210,7 @@ text = "VOLTAR"
 [connection signal="pressed" from="UI/Center/Panel/Content/Grid/AudioBtn" to="." method="_on_audio_btn_pressed"]
 [connection signal="pressed" from="UI/Center/Panel/Content/Grid/MusicBtn" to="." method="_on_music_btn_pressed"]
 [connection signal="pressed" from="UI/Center/Panel/Content/Grid/QualityBtn" to="." method="_on_quality_btn_pressed"]
+[connection signal="pressed" from="UI/Center/Panel/Content/Grid/DifficultyBtn" to="." method="_on_difficulty_btn_pressed"]
 [connection signal="pressed" from="UI/Center/Panel/Content/Grid/FullscreenBtn" to="." method="_on_fullscreen_btn_pressed"]
 [connection signal="pressed" from="UI/Center/Panel/Content/Grid/WindowSizeBtn" to="." method="_on_window_size_btn_pressed"]
 [connection signal="pressed" from="UI/Center/Panel/Content/Grid/ScaleModeBtn" to="." method="_on_scale_mode_btn_pressed"]

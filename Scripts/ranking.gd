@@ -21,6 +21,11 @@ const STAGE3_COLOR := Color("#d8b4fe")
 var compact_mode: bool = false
 var _cached_entries: Array = []
 var _cached_player_entry: Dictionary = {}
+var _category_filter: String = "all"
+var _difficulty_filter: String = "all"
+var _competitive_only: bool = false
+var _server_lbl: Label = null
+var _diff_filter_btn: Button = null
 
 
 func _ready() -> void:
@@ -36,6 +41,7 @@ func _ready() -> void:
 
 	if get_viewport() and not get_viewport().size_changed.is_connected(_on_viewport_resized):
 		get_viewport().size_changed.connect(_on_viewport_resized)
+	_build_filter_bar()
 	_update_layout_mode()
 
 	if back_btn:
@@ -128,13 +134,75 @@ func _render_entries(entries: Array) -> void:
 	_clear_rows()
 	var pm := GameProgress.ensure(get_tree())
 	var local_pid := pm.player_id if pm else ""
-	var max_rows := mini(entries.size(), 100)
+	var filtered := OnlineRanking.filter_entries(entries, _category_filter, _difficulty_filter, _competitive_only)
+	if _server_lbl and OnlineRanking.current:
+		_server_lbl.text = OnlineRanking.current.get_server_status_text()
+	if filtered.is_empty():
+		if status_label:
+			status_label.visible = true
+			status_label.add_theme_color_override("font_color", MUTED_COLOR)
+			status_label.text = "NENHUM REGISTRO NESTE FILTRO AINDA."
+		return
+	if status_label:
+		status_label.visible = false
+	var max_rows := mini(filtered.size(), 100)
 	for i in range(max_rows):
-		var item = entries[i]
+		var item = filtered[i]
 		if typeof(item) == TYPE_DICTIONARY:
 			var norm := OnlineRanking.normalize_entry(item)
 			if OnlineRanking.is_valid_ranking_entry(norm):
 				_add_ranking_row(norm, local_pid)
+
+
+func _build_filter_bar() -> void:
+	var content := get_node_or_null("UI/Margin/Panel/Content") as VBoxContainer
+	if content == null or content.get_node_or_null("FilterBar") != null:
+		return
+	var bar := HBoxContainer.new()
+	bar.name = "FilterBar"
+	bar.add_theme_constant_override("separation", 4)
+	content.add_child(bar)
+	content.move_child(bar, 1)
+
+	var cats: Array[Array] = [
+		["TODOS", "all", false],
+		["COMPETITIVO", "campaign", true],
+		["MUNDOS", "world", false],
+		["CHEFES", "boss", false],
+		["SEED", "procedural", false],
+	]
+	for cfg: Array in cats:
+		var b := Button.new()
+		b.text = str(cfg[0])
+		b.pressed.connect(func() -> void:
+			_category_filter = str(cfg[1])
+			_competitive_only = bool(cfg[2])
+			_render_entries(_cached_entries)
+		)
+		bar.add_child(b)
+
+	_diff_filter_btn = Button.new()
+	_diff_filter_btn.text = "DIF: TODAS"
+	_diff_filter_btn.add_theme_color_override("font_color", GOLD_COLOR)
+	_diff_filter_btn.pressed.connect(_cycle_difficulty_filter)
+	bar.add_child(_diff_filter_btn)
+
+	_server_lbl = Label.new()
+	_server_lbl.name = "ServerStatusLabel"
+	_server_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_server_lbl.add_theme_color_override("font_color", MUTED_COLOR)
+	_server_lbl.text = OnlineRanking.current.get_server_status_text() if OnlineRanking.current else "MODO LOCAL"
+	content.add_child(_server_lbl)
+	content.move_child(_server_lbl, 2)
+
+
+func _cycle_difficulty_filter() -> void:
+	var order: Array[String] = ["all", "explorador", "normal", "veterano"]
+	var idx := order.find(_difficulty_filter)
+	_difficulty_filter = order[(idx + 1) % order.size()]
+	if _diff_filter_btn:
+		_diff_filter_btn.text = "DIF: %s" % ("TODAS" if _difficulty_filter == "all" else _difficulty_filter.to_upper())
+	_render_entries(_cached_entries)
 
 
 func _add_ranking_row(entry: Dictionary, local_pid: String) -> void:

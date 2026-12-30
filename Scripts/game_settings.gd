@@ -29,10 +29,44 @@ const QUALITY_PRESETS: Array[Dictionary] = [
 	{"label": "LEVE", "key": "low"},
 ]
 
+const DIFFICULTY_PRESETS: Array[Dictionary] = [
+	{
+		"label": "EXPLORADOR",
+		"key": "explorador",
+		"enemy_speed": 0.85,
+		"shield_mult": 1.25,
+		"invuln_mult": 1.20,
+		"kyra_regen": 1.20,
+		"xp_mult": 0.90,
+		"gem_mult": 0.90,
+	},
+	{
+		"label": "NORMAL",
+		"key": "normal",
+		"enemy_speed": 1.0,
+		"shield_mult": 1.0,
+		"invuln_mult": 1.0,
+		"kyra_regen": 1.0,
+		"xp_mult": 1.0,
+		"gem_mult": 1.0,
+	},
+	{
+		"label": "VETERANO",
+		"key": "veterano",
+		"enemy_speed": 1.18,
+		"shield_mult": 0.85,
+		"invuln_mult": 0.78,
+		"kyra_regen": 0.95,
+		"xp_mult": 1.35,
+		"gem_mult": 1.40,
+	},
+]
+
 static var audio_preset_index: int = 0
 static var music_preset_index: int = 0
 static var window_preset_index: int = 1 # Padrao 1280x720 (HD) conforme project.godot
 static var quality_preset_index: int = 0 # 0=AUTO, 1=ALTO, 2=LEVE
+static var difficulty_index: int = 1 # 0=EXPLORADOR, 1=NORMAL, 2=VETERANO
 static var haptic_enabled: bool = true
 
 
@@ -215,6 +249,54 @@ static func cycle_quality_preset(custom_path: String = SETTINGS_PATH) -> String:
 	return get_quality_preset_label()
 
 
+static func get_difficulty_dict() -> Dictionary:
+	return DIFFICULTY_PRESETS[clampi(difficulty_index, 0, DIFFICULTY_PRESETS.size() - 1)]
+
+
+static func get_difficulty_key() -> String:
+	return str(get_difficulty_dict()["key"])
+
+
+static func get_difficulty_label() -> String:
+	return str(get_difficulty_dict()["label"])
+
+
+static func apply_difficulty(idx: int, persist: bool = true, custom_path: String = SETTINGS_PATH) -> void:
+	difficulty_index = clampi(idx, 0, DIFFICULTY_PRESETS.size() - 1)
+	if persist:
+		save_audio_settings(custom_path)
+
+
+static func cycle_difficulty(custom_path: String = SETTINGS_PATH) -> String:
+	var next_idx := (difficulty_index + 1) % DIFFICULTY_PRESETS.size()
+	apply_difficulty(next_idx, true, custom_path)
+	return get_difficulty_label()
+
+
+static func get_difficulty_enemy_speed_mult() -> float:
+	return float(get_difficulty_dict()["enemy_speed"])
+
+
+static func get_difficulty_shield_mult() -> float:
+	return float(get_difficulty_dict()["shield_mult"])
+
+
+static func get_difficulty_invuln_mult() -> float:
+	return float(get_difficulty_dict()["invuln_mult"])
+
+
+static func get_difficulty_kyra_regen_mult() -> float:
+	return float(get_difficulty_dict()["kyra_regen"])
+
+
+static func get_difficulty_xp_mult() -> float:
+	return float(get_difficulty_dict()["xp_mult"])
+
+
+static func get_difficulty_gem_mult() -> float:
+	return float(get_difficulty_dict()["gem_mult"])
+
+
 static func trigger_haptic(duration_ms: int = 12) -> void:
 	if not haptic_enabled or duration_ms <= 0:
 		return
@@ -228,6 +310,7 @@ static func save_audio_settings(custom_path: String = SETTINGS_PATH) -> bool:
 		"audio_preset_index": clampi(audio_preset_index, 0, AUDIO_PRESETS.size() - 1),
 		"music_preset_index": clampi(music_preset_index, 0, MUSIC_PRESETS.size() - 1),
 		"quality_preset_index": clampi(quality_preset_index, 0, QUALITY_PRESETS.size() - 1),
+		"difficulty_index": clampi(difficulty_index, 0, DIFFICULTY_PRESETS.size() - 1),
 		"haptic_enabled": haptic_enabled,
 	}
 	var json_text := JSON.stringify(data, "\t")
@@ -281,5 +364,6 @@ static func load_audio_settings(custom_path: String = SETTINGS_PATH) -> bool:
 	var loaded_music_idx := clampi(int(dict.get("music_preset_index", 0)), 0, MUSIC_PRESETS.size() - 1)
 	apply_music_preset(loaded_music_idx, false)
 	quality_preset_index = clampi(int(dict.get("quality_preset_index", 0)), 0, QUALITY_PRESETS.size() - 1)
+	difficulty_index = clampi(int(dict.get("difficulty_index", 1)), 0, DIFFICULTY_PRESETS.size() - 1)
 	haptic_enabled = bool(dict.get("haptic_enabled", true))
 	return true
