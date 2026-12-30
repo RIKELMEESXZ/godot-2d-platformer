@@ -28,10 +28,11 @@ func _run() -> void:
 	var pm := GameProgress.ensure(self)
 	var rc := OnlineRanking.ensure(self)
 
-	# 1. Fonte unica de versao (v1.16.0)
+	# 1. Fonte unica de versao sincronizada com project.godot
 	var cfg_ver := str(ProjectSettings.get_setting("application/config/version", ""))
-	_check(GameProgress.GAME_VERSION == "1.16.0" and GameProgress.get_display_version() == "v1.16.0",
-		"Constante unica GameProgress.GAME_VERSION = 1.16.0 (display=%s)" % GameProgress.get_display_version())
+	var expected_display := "v" + cfg_ver
+	_check(not GameProgress.GAME_VERSION.is_empty() and GameProgress.get_display_version() == expected_display,
+		"Constante unica GameProgress.GAME_VERSION sincronizada (display=%s)" % GameProgress.get_display_version())
 	_check(cfg_ver == GameProgress.GAME_VERSION,
 		"project.godot application/config/version sincronizado com GAME_VERSION (%s)" % cfg_ver)
 
@@ -51,8 +52,8 @@ func _run() -> void:
 	var cr := current_scene
 	_check(cr.developer_value.text == "RK7 TTS",
 		"Secao Desenvolvedor exibe exatamente 'RK7 TTS' (got='%s')" % cr.developer_value.text)
-	_check(cr.version_value.text == "v1.16.0" and cr.version_value.text == GameProgress.get_display_version(),
-		"Tela de Creditos exibe versao oficial 'v1.16.0' da fonte unica (got='%s')" % cr.version_value.text)
+	_check(cr.version_value.text == expected_display and cr.version_value.text == GameProgress.get_display_version(),
+		"Tela de Creditos exibe versao oficial '%s' da fonte unica (got='%s')" % [expected_display, cr.version_value.text])
 	var all_blank: bool = (
 		cr.name_slot_1.text == ""
 		and cr.name_slot_2.text == ""
