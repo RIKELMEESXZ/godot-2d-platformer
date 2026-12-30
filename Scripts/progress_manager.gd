@@ -180,6 +180,26 @@ func _ready() -> void:
 	load_progress()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		# Android nativo: persistir carteira/skins/mascotes e pausar fase ativa ao suspender app
+		pause_journey_timer()
+		save_profile()
+		save_progress()
+		if OS.has_feature("android"):
+			var tree := get_tree()
+			if tree != null and not tree.paused and tree.current_scene != null:
+				var pm_node := tree.current_scene.get_node_or_null("PauseMenu")
+				if pm_node != null and pm_node.has_method("pause_game"):
+					pm_node.call_deferred("pause_game")
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		# Botao/gesto Voltar nativo do Android mapeado para ui_cancel (voltar menu ou pausar gameplay)
+		var ev := InputEventAction.new()
+		ev.action = "ui_cancel"
+		ev.pressed = true
+		Input.parse_input_event(ev)
+
+
 func _process(_delta: float) -> void:
 	var tree := get_tree()
 	if tree == null or _timer_finished:

@@ -120,7 +120,7 @@ func is_visible_active() -> bool:
 func _detect_touch_device() -> bool:
 	if DisplayServer.is_touchscreen_available():
 		return true
-	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
+	if OS.has_feature("android") or OS.has_feature("ios") or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
 		return true
 	if OS.has_feature("web"):
 		return _check_web_touch_bridge()

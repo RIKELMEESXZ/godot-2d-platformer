@@ -89,7 +89,7 @@ static func cycle_window_preset() -> String:
 
 static func apply_window_preset(idx: int) -> void:
 	window_preset_index = clampi(idx, 0, WINDOW_PRESETS.size() - 1)
-	if is_web() or is_fullscreen():
+	if is_web() or is_fullscreen() or OS.has_feature("android") or OS.has_feature("ios"):
 		return
 	var target_size: Vector2i = WINDOW_PRESETS[window_preset_index]["size"]
 	DisplayServer.window_set_size(target_size)
@@ -200,7 +200,7 @@ static func cycle_audio_preset(custom_path: String = SETTINGS_PATH) -> String:
 static func is_mobile_web_touch() -> bool:
 	if DisplayServer.is_touchscreen_available():
 		return true
-	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
+	if OS.has_feature("android") or OS.has_feature("ios") or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
 		return true
 	if OS.has_feature("web"):
 		var js_expr := "(() => { try { if (window.__acTouchState && window.__acTouchState.check()) return 1; if ((navigator.maxTouchPoints || 0) > 0 || (navigator.msMaxTouchPoints || 0) > 0 || ('ontouchstart' in window)) return 1; if (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(any-pointer: coarse)').matches || window.matchMedia('(hover: none) and (any-hover: none)').matches)) return 1; return 0; } catch (e) { return 0; } })()"

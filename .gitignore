@@ -17,6 +17,17 @@ build/
 *.aab
 *.wasm
 
+# Chaves, assinaturas e credenciais Android (NUNCA versionar!)
+*.keystore
+*.jks
+*.p12
+*.pem
+key.properties
+keystore.properties
+android_signing*
+*release-key*
+*.credentials*
+
 # Traduções geradas automaticamente a partir de CSV
 *.translation
 
