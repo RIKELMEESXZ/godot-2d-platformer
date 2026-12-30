@@ -27,11 +27,17 @@ Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte 
 
 ---
 
-## Novidades — Etapa 14 (Modernização Visual)
+## Novidades — Etapa 15 (Evolução de Gameplay, Áudio Dinâmico e Desafios)
 
-Atualizamos o protagonista, todos os inimigos e o chefe final para o novo visual em sprites 2D renderizados a partir de modelos 3D, trazendo uma aparência mais moderna ao jogo sem abandonar a jogabilidade clássica 2D.
+- **Dash Energético & Sobrecarga de Cristais:** novo impulso horizontal (`Shift` / `C` no teclado ou botão virtual `⚡` no touchscreen) com rastro luminoso, invulnerabilidade tática e barra de recarga integrada à HUD. Os **24 Cristais Energéticos** agora aceleram a recarga do Dash (de `0,85 s` até `0,55 s`) e, a partir de 4 cristais, desbloqueiam o **Golpe Sobrecarregado** logo após o Dash (dano ampliado contra inimigos comuns, preservando exatamente o balanceamento de `9 HP` do chefe final).
+- **Trilha Sonora Dinâmica por Bioma & `AudioManager`:** 5 composições chiptune originais em loop para Menu Principal, Caverna Azul, Gruta Carmesim, Profundezas Subterrâneas e Batalha do Senhor do Santuário (com escalonamento dinâmico de intensidade nas fases do chefe), além de mixer independente de **Música** e **Efeitos** em `Opções`.
+- **Novo Inimigo 3D (*Sentinela Escudada*) e Elementos Interativos:** patrulheiro blindado (`3 HP`) que bloqueia golpes frontais com escudo energético (exigindo saltar por cima ou usar o Dash para acertar o núcleo nas costas), **Plataformas Frágeis** que tremem, desabam e regeneram, e **Paredes Rachadas Secretas** quebráveis pela espada nas 3 fases.
+- **Seleção de Fases, Revanche do Chefe & 8 Conquistas Persistentes (`Scenes/stage_select.tscn`):** tela `DESAFIOS` no Menu Principal permitindo rejogar fases desbloqueadas, enfrentar o Senhor do Santuário em modo **Revanche** com recorde próprio (isolado da campanha e do ranking principal) e desbloquear **8 medalhas persistentes** com notificações *toast* in-game.
+- **Otimização Mobile/Web & Modo de Qualidade Visual:** detecção mobile cross-browser unificada, preset **Qualidade Visual** (`AUTO` / `ALTO` / `LEVE`) nas Opções, HUD com contagem O(1) sem alocação por frame, pools seguros de SFX/partículas para WebAudio e feedback háptico opcional no mobile.
 
-Também rebalanceamos o **Senhor do Santuário** (`9` HP distribuídos nas 3 fases, proporção visual `1:3` na arena e travessia por salto nos dois sentidos) e lançamos a **Fase Especial de Natal**, acessível diretamente pelo menu principal com neve, presentes, cristais e trilha natalina em chiptune — sem alterar o progresso ou o ranking da campanha.
+| Desafios, Revanche e 8 Conquistas | Sentinela Escudada 3D e Plataforma Frágil |
+| :---: | :---: |
+| ![Desafios e Conquistas](docs/images/desafios_conquistas.png) | ![Sentinela Escudada 3D na Fase 2](docs/images/sentinela_escudada_3d.png) |
 
 ---
 
@@ -92,10 +98,13 @@ Acessível diretamente pelo botão **`FASE DE NATAL`** no Menu Principal — mes
 - Versão modernizada do **mascote verde do Android** (pré-renderizada em 3D para sprites 2D com materiais metálicos, contorno nítido e transparência preservada em `pastas/modern_chars/android_3d_sheet.png`) com animações completas (`idle`, `walk`, `jump`, `fall`, `attack`, `hurt` e `death`).
 - Movimentação responsiva com aceleração, fricção, **Coyote Time**, **Jump Buffer** e **altura variável de pulo**, efeito sonoro de salto e leve tremor de câmera em impactos, preservando exatamente a física e a caixa de colisão originais.
 - **Sistema de Combate Corpo a Corpo (`Scripts/character_body_2d.gd` e `Scripts/combat_vfx.gd`):** golpe direcional com efeito de corte 3D (`android_slash_3d.png`) acionado por `X` ou pelo botão virtual `⚔` (no chão ou durante o salto), com recarga de `0,30s`, proteção contra dano duplicado no mesmo ataque, faíscas de impacto e efeitos sonoros retrô.
+- **Dash Energético e Sobrecarga de Cristais:** impulso horizontal (`Shift` / `C` ou botão `⚡`) com rastro luminoso, esquiva tática e recarga reduzida conforme os cristais coletados (`0,85s` até `0,55s`), armando o **Golpe Sobrecarregado** (`2` de dano em inimigos comuns) a partir de 4 cristais.
 - Breve **invulnerabilidade visual pós-respawn** ao retornar a um checkpoint.
 
 ### Inimigos, Sistema de Vida e Obstáculos
-- **Sprites 3D Modernizados (`pastas/modern_chars/`):** todos os 4 tipos de inimigos comuns e o chefe final possuem sprites 2D gerados a partir de modelos 3D com silhuetas distintas, sombreamento consistente e animações dedicadas (`walk`/`fly`, `attack`/`shoot`, `hurt` e `death`).
+- **Sprites 3D Modernizados (`pastas/modern_chars/`):** todos os 5 tipos de inimigos comuns e o chefe final possuem sprites 2D gerados a partir de modelos 3D com silhuetas distintas, sombreamento consistente e animações dedicadas (`walk`/`fly`, `attack`/`shoot`/`block`, `hurt` e `death`).
+- **Sentinela Escudada (`Scenes/shielded_sentinel.tscn`):** inimigo blindado (`3` HP) com escudo frontal energético que bloqueia ataques de frente e exige saltar por cima ou usar o Dash para atingir o núcleo vulnerável nas costas.
+- **Plataformas Frágeis (`Scenes/crumbling_platform.tscn`) e Paredes Secretas (`Scenes/breakable_wall.tscn`):** plataformas que tremem ao pisar, desabam e regeneram após `2,8s`, além de paredes rachadas quebráveis por golpes de espada.
 - **Sistema Unificado de Vida e Barra Visual (`Scripts/enemy_health.gd` e `Scenes/enemy_health_bar.tscn`):** todos os inimigos comuns possuem vida configurável (`2` pontos de vida), barra visual compacta acima do sprite exibida ao receber dano, animações de impacto/derrota e partículas ao serem derrotados.
 - **Patrulheiro Terrestre (`Scenes/ground_patroller.tscn`):** patrulha plataformas detectando bordas e obstáculos, com detecção de proximidade do jogador.
 - **Inimigo Voador (`Scenes/flying_enemy.tscn`):** movimentação aérea suave em patrulha com aproximação controlada quando o jogador entra no alcance.
@@ -129,10 +138,10 @@ Acessível diretamente pelo botão **`FASE DE NATAL`** no Menu Principal — mes
 | :---: | :---: |
 | ![Tela de Pausa](docs/images/tela_pausa.png) | ![Controles touchscreen no celular](docs/images/controles_touchscreen_mobile.png) |
 
-- **Menu Principal (`Scenes/MainMenu.tscn`):** cenário subterrâneo com paralaxe, cristais e protagonista 3D animado; exibe `CONTINUAR` + `NOVO JOGO` (com confirmação) quando há progresso salvo, além de **`FASE DE NATAL`** (acesso direto à fase temática independente), `RANKING`, `OPÇÕES`, `CRÉDITOS` e `SAIR` *(oculto na Web)*.
-- **HUD Dinâmica (`Scenes/hud.tscn`):** independente da câmera (`CanvasLayer`), adapta sua paleta à região atual (`Caverna Azul`, `Gruta Carmesim` ou `Profundezas Subterrâneas`) exibindo vidas, nome da fase, cristais energéticos coletados (`X/8`), inimigos derrotados e cronômetro.
+- **Menu Principal (`Scenes/MainMenu.tscn`):** cenário subterrâneo com paralaxe, cristais e protagonista 3D animado; exibe `CONTINUAR` + `NOVO JOGO` (com confirmação) quando há progresso salvo, além de **`FASE DE NATAL`** (acesso direto à fase temática independente), **`DESAFIOS`** (Seleção de Fases, Revanche do Chefe e 8 Conquistas), `RANKING`, `OPÇÕES`, `CRÉDITOS` e `SAIR` *(oculto na Web)*.
+- **HUD Dinâmica (`Scenes/hud.tscn`):** independente da câmera (`CanvasLayer`), adapta sua paleta à região atual (`Caverna Azul`, `Gruta Carmesim` ou `Profundezas Subterrâneas`) exibindo vidas, barra de energia do Dash, nome da fase, cristais energéticos coletados (`X/8`), inimigos derrotados (contagem O(1)) e cronômetro.
 - **Tela de Pausa (`Scenes/pause_menu.tscn`):** ativada por `Esc` ou pelo botão `||`, interrompe jogabilidade, dano e cronômetro mantendo a HUD visível, com `CONTINUAR`, `REINICIAR FASE` (preservando vidas e checkpoint atual) e `MENU PRINCIPAL`.
-- **Tela de Opções (`Scenes/options_menu.tscn`):** ajustes reais e persistentes de **Áudio (Efeitos)** (`ALTO`, `MÉDIO` e `MUDO`, salvos no Desktop e na Web), modo de tela (Janela / Tela Cheia), tamanho de janela (`1x`, HD, Full HD), escala pixel art (Inteira / Proporcional) e V-Sync.
+- **Tela de Opções (`Scenes/options_menu.tscn`):** ajustes reais e persistentes de **Áudio (Efeitos)** (`ALTO`, `MÉDIO`, `MUDO`), **Música (Trilha)** (`ALTO`, `MÉDIO`, `BAIXO`, `MUDO`), **Qualidade Visual** (`AUTO`, `ALTO`, `LEVE` para otimização mobile/Web), modo de tela (Janela / Tela Cheia), tamanho de janela (`1x`, HD, Full HD), escala pixel art (Inteira / Proporcional) e V-Sync.
 
 ### Sistema de Ranking por Fase (Speedrun)
 
@@ -157,6 +166,7 @@ O jogo conta com a arquitetura completa de **cronômetro individual por fase e r
 | Mover para a direita | `→` (Seta Direita) ou `D` |
 | Pular *(altura variável)* | `Z` ou `↑` (Seta para Cima) |
 | Atacar | `X` |
+| Dash Energético *(esquiva + sobrecarga)* | `Shift` ou `C` |
 | Mirar ataque (cima / baixo no ar) | `↑` / `↓` |
 | Pausar / Continuar | `Esc` |
 
@@ -168,6 +178,7 @@ Os controles virtuais em pixel art aparecem automaticamente em dispositivos com 
 | :---: | --- | --- |
 | `←` / `→` | Canto inferior esquerdo | Movimentação contínua para esquerda e direita |
 | `⚔` | Canto inferior direito (interno) | Atacar *(mesma ação `attack` do teclado)* |
+| `⚡` | Acima do botão de pulo | Dash Energético *(mesma ação `dash` do teclado)* |
 | `↑` | Canto inferior direito (externo) | Pular *(suporta altura variável, Jump Buffer e Coyote Time)* |
 | `\|\|` | Canto superior direito (abaixo da HUD) | Pausar e retomar a partida |
 
