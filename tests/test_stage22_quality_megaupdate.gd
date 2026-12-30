@@ -53,26 +53,26 @@ func _run() -> void:
 	prog.reset_progression(true)
 	pwm.reset_for_new_journey()
 
-	# 1. Versao oficial v1.22.0 sincronizada em project.godot e GameProgress
+	# 1. Versao oficial sincronizada em project.godot e GameProgress
 	var cfg_ver: String = str(ProjectSettings.get_setting("application/config/version", ""))
-	_check(GameProgress.GAME_VERSION == "1.22.0" and cfg_ver == "1.22.0",
-		"1. Versao oficial v1.22.0 sincronizada em project.godot e GameProgress")
+	_check(GameProgress.GAME_VERSION == cfg_ver and not cfg_ver.is_empty(),
+		"1. Versao oficial sincronizada em project.godot e GameProgress (%s)" % cfg_ver)
 
-	# 2. Creditos exibem RK7 TTS e v1.22.0
+	# 2. Creditos exibem RK7 TTS e versao sincronizada
 	await _goto("res://Scenes/titlescream.tscn")
 	var cred_text := ""
 	for n: Node in current_scene.find_children("*", "Label", true, false):
 		cred_text += " " + (n as Label).text
-	_check(cred_text.contains("RK7 TTS") and cred_text.contains("v1.22.0"),
-		"2. Tela de Creditos exibe RK7 TTS e v1.22.0 sincronizados")
+	_check(cred_text.contains("RK7 TTS") and cred_text.contains(GameProgress.get_display_version()),
+		"2. Tela de Creditos exibe RK7 TTS e versao sincronizada (%s)" % GameProgress.get_display_version())
 
-	# 3. Mascote Kyra DESATIVADO por padrao no Menu Principal + persistencia ON/OFF
+	# 3. Mascote Kyra DESATIVADA por padrao no Menu Principal + persistencia ON/OFF
 	await _goto("res://Scenes/MainMenu.tscn")
 	var k_btn := current_scene.get_node_or_null("UI/Margin/Layout/BrandArea/KyraToggleRow/KyraToggleBtn") as Button
 	var mp := current_scene.get_node_or_null("UI/Margin/Layout/MenuPanel") as Control
 	var cp := current_scene.get_node_or_null("UI/CommandsMargin/CommandsPanel") as Control
-	_check(not GameSettings.is_kyra_enabled() and k_btn != null and k_btn.text == "MASCOTE KYRA: DESATIVADO",
-		"3. Menu Principal inicia com MASCOTE KYRA: DESATIVADO por padrao")
+	_check(not GameSettings.is_kyra_enabled() and k_btn != null and k_btn.text == "MASCOTE KYRA: DESATIVADA",
+		"3. Menu Principal inicia com MASCOTE KYRA: DESATIVADA por padrao")
 
 	_check(mp != null and cp != null and not mp.get_global_rect().intersects(cp.get_global_rect()) and not k_btn.get_global_rect().intersects(mp.get_global_rect()),
 		"4. Layout do Menu Principal sem sobreposicao entre KyraToggleBtn, MenuPanel e CommandsPanel")
@@ -214,14 +214,13 @@ func _run() -> void:
 	_check(lumen_behind and lumen_no_auto,
 		"12. Anciao Lumen atras (esquerda) do protagonista (npc.x=%.0f < player.x=%.0f), virado a direita, sem bloqueio" % [npc_lumen.global_position.x if npc_lumen else -1.0, player.global_position.x])
 
-	# 13. Bau e Portal Secreto/Desafio elevados em plataformas naturais de pedra (fora do corredor principal)
+	# 13. Portais elevados em plataformas naturais de pedra (fora do corredor principal, 0 baus na Etapa 23)
 	var sp_lunar := current_scene.get_node_or_null("SecretPortalLunar") as Node2D
 	var ch_portal := exp_layer.get_node_or_null("Portal_challenge_cavern_precision") as Node2D if exp_layer else null
-	var chest1 := exp_layer.get_node_or_null("Chest_chest_w1_common") as Node2D if exp_layer else null
 	var no_old_runic := exp_layer.find_children("SecretRunicLedge*", "", true, false).is_empty() if exp_layer else false
 	var nat_rocks := exp_layer.find_children("NaturalRockLedge*", "", true, false).size() if exp_layer else 0
-	_check(no_old_runic and nat_rocks >= 5 and sp_lunar != null and sp_lunar.global_position.y < 210.0 and ch_portal != null and ch_portal.global_position.y < 220.0 and chest1 != null and chest1.global_position.y < 190.0,
-		"13. Portais e Baus reposicionados em plataformas naturais 2.5D elevadas (%d rochas naturais, 0 caixas artificiais)" % nat_rocks)
+	_check(no_old_runic and nat_rocks >= 4 and sp_lunar != null and sp_lunar.global_position.y < 210.0 and ch_portal != null and ch_portal.global_position.y < 220.0,
+		"13. Portais reposicionados em plataformas naturais 2.5D elevadas (%d rochas naturais, 0 caixas artificiais)" % nat_rocks)
 
 	# 14. Atmosfera 2.5D + sombras de contato + camera suave ativa + captura AFTER Fase 1 + benchmark de desempenho
 	var atm := current_scene.get_node_or_null("BiomeAtmosphere25D")

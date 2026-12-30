@@ -39,8 +39,8 @@ func _run() -> void:
 	var cfg_ver: String = str(ProjectSettings.get_setting("application/config/version", ""))
 	_check(GameProgress.GAME_VERSION == cfg_ver and not cfg_ver.is_empty(),
 		"0a. Versao oficial sincronizada (%s)" % cfg_ver)
-	_check(PowerupCatalog.POWERUPS.size() == 6 and ExplorationCatalog.QUESTS.size() == 12,
-		"0b. Catalogo completo: 6 power-ups originais e 12 missoes integradas")
+	_check(PowerupCatalog.POWERUPS.size() == 6 and ExplorationCatalog.QUESTS.size() == 10,
+		"0b. Catalogo completo: 6 power-ups originais e 10 missoes ativas concluiveis")
 
 	GameSettings.set_kyra_enabled(true, false)
 	pm.clear_save_file()
@@ -49,14 +49,14 @@ func _run() -> void:
 	pm.pause_journey_timer()
 	em.reset_exploration(true)
 
-	# 1. Fase 1: PowerupLayer, PowerupHUD, blocos destrutiveis e portao de evolucao anexados sem alterar inimigos/cristais
+	# 1. Fase 1: PowerupHUD ativa sem blocos/pickups artificiais (Etapa 23) preservando 6 inimigos e 8 cristais
 	await _goto("res://Scenes/Main.tscn")
 	var player := current_scene.get_node("CharacterBody2D") as CharacterBody2D
 	var pet := current_scene.get_node_or_null("KyraPet") as PetController
 	var pu_layer := current_scene.get_node_or_null("PowerupLayer")
 	var pu_hud := current_scene.get_node_or_null("PowerupHUD")
-	_check(pu_layer != null and pu_hud != null and get_nodes_in_group("enemy").size() == 6 and get_nodes_in_group("crystal").size() == 8,
-		"1. PowerupLayer e PowerupHUD ativos na Fase 1 preservando 6 inimigos e 8 cristais")
+	_check(pu_layer == null and pu_hud != null and get_nodes_in_group("enemy").size() == 6 and get_nodes_in_group("crystal").size() == 8,
+		"1. PowerupHUD ativa na Fase 1 sem blocos artificiais preservando 6 inimigos e 8 cristais")
 
 	# 2. Evolucao por moedas: 15 moedas evolui Kyra mantendo protagonista NORMAL; 25 -> AMPLIADA; 50 -> ESPIRITUAL; 75 -> Bonus
 	var feet_y_before: float = player.global_position.y
@@ -71,10 +71,9 @@ func _run() -> void:
 	_check(absf(player.global_position.y - feet_y_before) < 2.0 and not player.test_move(player.global_transform, Vector2.ZERO),
 		"2c. Crescimento ancora nos pes sem deslocar colisao ou prender em paredes/chao")
 
-	# Portao de Evolucao (AMPLIADA) abre automaticamente
-	var gate1 := pu_layer.get_node_or_null("Gate_gate_w1_amp") as EvolutionGate
-	_check(gate1 != null and gate1.try_unlock(),
-		"2d. Portao de Evolucao (AMPLIADA) desbloqueia corretamente na Forma Ampliada")
+	# Etapa 23: Portoes de Evolucao artificiais removidos das fases; validar que nenhum EvolutionGate polui a fase
+	_check(get_nodes_in_group("evolution_gate").is_empty(),
+		"2d. Nenhum Portao de Evolucao artificial presente na fase (Etapa 23)")
 
 	pm.collect_coin("s20_c50", 25, player)
 	_check(pwm.hero_form_tier == PowerupCatalog.HERO_FORM_SPIRITUAL and player.hero_form_tier == 2,
@@ -110,8 +109,8 @@ func _run() -> void:
 		"4d. Essencia da Kyra acelera recarga (%.2fx) e regeneracao espiritual da Kyra (%.2fx)" % [pwm.get_kyra_cooldown_scale(), pwm.get_kyra_passive_regen_scale()])
 
 	pwm.activate_powerup("SHIELD_CRYSTAL", player)
-	_check(pwm.has_powerup("SHIELD_CRYSTAL") and em.is_quest_completed("q_powerup_collector"),
-		"4e. Cristal de Protecao ativo e missao 'MESTRE DOS POWER-UPS' concluida")
+	_check(pwm.has_powerup("SHIELD_CRYSTAL"),
+		"4e. Cristal de Protecao ativo corretamente via sistema interno de power-ups")
 
 	if capture:
 		player.global_position = Vector2(180.0, 264.0)
@@ -120,11 +119,9 @@ func _run() -> void:
 			await physics_frame
 		root.get_texture().get_image().save_png(SHOT_DIR + "/stage20_spiritual_powerups.png")
 
-	# 5. Bloco Destrutivel libera Power-Up ao ser quebrado
-	var blk := pu_layer.get_node_or_null("Block_blk_w1_1") as DestructibleRewardBlock
-	_check(blk != null and blk.shatter(player), "5. Bloco Destrutivel quebra e libera power-up de recompensa")
-	for _f: int in range(4):
-		await process_frame
+	# 5. Etapa 23: Blocos destrutiveis de poderes removidos das fases (zero blocos artificiais)
+	_check(get_nodes_in_group("destructible_reward_block").is_empty(),
+		"5. Ausencia de blocos destrutiveis de poderes artificiais na fase (Etapa 23)")
 
 	# 6. Hierarquia de protecao de impacto: Cristal de Protecao -> Forma Espiritual -> Forma Ampliada -> Vida
 	pm.lives = 5
@@ -161,14 +158,14 @@ func _run() -> void:
 	_check(load_ok and pwm.hero_form_tier == PowerupCatalog.HERO_FORM_AMPLIFIED and pwm.hero_evo_coins == 32,
 		"8. Persistencia salva e restaura hero_form_tier=%d e hero_evo_coins=%d" % [pwm.hero_form_tier, pwm.hero_evo_coins])
 
-	# 9. Presenca nos Mundos 2, 3 e 4 (PowerupLayer + PowerupHUD + compatibilidade fisica)
+	# 9. Presenca nos Mundos 2, 3 e 4 (PowerupHUD limpa + compatibilidade fisica sem blocos artificiais)
 	for w_scene: String in ["res://Scenes/world2_stage1.tscn", "res://Scenes/world3_stage1.tscn", "res://Scenes/world4_stage1.tscn"]:
 		await _goto(w_scene)
 		var wl := current_scene.get_node_or_null("PowerupLayer")
 		var wh := current_scene.get_node_or_null("PowerupHUD")
 		var wp := current_scene.get_node_or_null("CharacterBody2D")
-		_check(wl != null and wh != null and wp != null and wp.get("hero_form_tier") == PowerupCatalog.HERO_FORM_AMPLIFIED,
-			"9. %s integra PowerupLayer, PowerupHUD e preserva Forma Ampliada" % w_scene.get_file())
+		_check(wl == null and wh != null and wp != null and wp.get("hero_form_tier") == PowerupCatalog.HERO_FORM_AMPLIFIED,
+			"9. %s integra PowerupHUD sem blocos artificiais e preserva Forma Ampliada" % w_scene.get_file())
 
 	# 10. Verificar que Fase de Natal preserva seu pulo 2x/4x intacto e controles touchscreen sem sobreposicao
 	await _goto("res://Scenes/Main.tscn")

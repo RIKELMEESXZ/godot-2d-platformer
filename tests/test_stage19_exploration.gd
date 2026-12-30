@@ -85,12 +85,11 @@ func _run() -> void:
 		await process_frame
 	_check(not player.input_locked, "2d. Fechar DialogBox devolve controle total ao protagonista")
 
-	# 3. Kyra sentido secreto (!), Segredo 1, Bau Comum (sem farming duplicado) e Reliquia 1 (independente de cristais)
+	# 3. Kyra sentido secreto (!), Segredo 1, Reliquia 1 (sem baus na Etapa 23)
 	var secret1 := exp_layer.get_node_or_null("Secret_secret_w1_1") as SecretZone
-	var chest1 := exp_layer.get_node_or_null("Chest_chest_w1_common") as TreasureChest
 	var relic1 := exp_layer.get_node_or_null("Relic_relic_w1_prism") as RelicPickup
-	_check(secret1 != null and chest1 != null and relic1 != null,
-		"3a. Area secreta, Bau Comum e Reliquia Prisma Ancestral presentes na Fase 1")
+	_check(secret1 != null and relic1 != null and get_nodes_in_group("treasure_chest").is_empty(),
+		"3a. Area secreta e Reliquia Prisma Ancestral presentes na Fase 1 (0 baus - Etapa 23)")
 	player.global_position = secret1.global_position + Vector2(-40.0, 0.0)
 	pet.global_position = secret1.global_position + Vector2(-28.0, 0.0)
 	for _f: int in range(4):
@@ -101,27 +100,23 @@ func _run() -> void:
 	_check(sec_ok and not sec_dup and em.is_secret_discovered("secret_w1_1"),
 		"3c. Descoberta de area secreta funciona e nao dispara duplicado")
 
-	var coins_before_chest: int = pm.coins
-	var c1_res := chest1.open_chest()
-	var c1_dup := chest1.open_chest()
-	_check(bool(c1_res.get("opened", false)) and not bool(c1_dup.get("opened", true)) and pm.coins > coins_before_chest,
-		"3d. Bau Comum abre com recompensa equilibrada e bloqueia farming infinito")
+	_check(exp_layer.get_node_or_null("Chest_chest_w1_common") == null,
+		"3d. Bau Comum removido da Fase 1 conforme Etapa 23")
 
 	var crystals_before: int = pm.get_total_collected_crystals()
 	var rel_ok := relic1.collect()
 	_check(rel_ok and em.is_relic_collected("relic_w1_prism") and pm.get_total_collected_crystals() == crystals_before,
 		"3e. Reliquia coletada no inventario sem interferir nos 24 Cristais Energeticos")
 
-	# 4. Mundo 1 - Fase 2 (Gruta Carmesim): Barreira Espiritual quebravel pela Kyra + Bau Espiritual + Selo
+	# 4. Mundo 1 - Fase 2 (Gruta Carmesim): Barreira Espiritual quebravel pela Kyra + Selo (0 baus)
 	await _goto("res://Scenes/stage_2_crimson.tscn")
 	var player2 := current_scene.get_node("CharacterBody2D") as CharacterBody2D
 	var pet2 := current_scene.get_node_or_null("KyraPet") as PetController
 	var exp2 := current_scene.get_node_or_null("ExplorationLayer")
 	var barrier1 := exp2.get_node_or_null("Barrier_barrier_w1") as SpiritBarrier
-	var chest_sp := exp2.get_node_or_null("Chest_chest_w1_spiritual") as TreasureChest
 	var relic2 := exp2.get_node_or_null("Relic_relic_w1_seal") as RelicPickup
-	_check(barrier1 != null and chest_sp != null and relic2 != null,
-		"4a. Fase 2 possui Barreira Espiritual, Bau Espiritual e Reliquia Selo das Profundezas")
+	_check(barrier1 != null and relic2 != null and get_nodes_in_group("treasure_chest").is_empty(),
+		"4a. Fase 2 possui Barreira Espiritual e Reliquia Selo das Profundezas (0 baus)")
 	player2.global_position = barrier1.global_position + Vector2(-46.0, -4.0)
 	pet2.global_position = barrier1.global_position + Vector2(-28.0, -10.0)
 	for _f: int in range(6):
@@ -135,30 +130,24 @@ func _run() -> void:
 		await physics_frame
 	_check(em.is_barrier_broken("barrier_w1"),
 		"4b. Habilidade espiritual da Kyra (Onda de Choque) rompe a Barreira Espiritual e persiste estado")
-	var sp_res := chest_sp.open_chest()
-	_check(bool(sp_res.get("opened", false)) and float(sp_res.get("energy", 0.0)) >= 60.0,
-		"4c. Bau Espiritual reage a proximidade da Kyra com bonus de energia (%.0f)" % float(sp_res.get("energy", 0.0)))
+	_check(exp2.get_node_or_null("Chest_chest_w1_spiritual") == null,
+		"4c. Bau Espiritual removido da Fase 2 conforme Etapa 23")
 	relic2.collect()
 
-	# 5. Mundos 2, 3 e 4: presenca real de NPCs, Segredos, Baus Raro/Lendario, Reliquias e Portais
+	# 5. Mundos 2, 3 e 4: presenca real de NPCs, Segredos, Reliquias e Portais (0 baus)
 	await _goto("res://Scenes/world2_stage1.tscn")
 	var exp_w2 := current_scene.get_node_or_null("ExplorationLayer")
 	var npc_lyra := exp_w2.get_node_or_null("NPC_npc_lyra") as ExplorerNPC
-	var chest_rare := exp_w2.get_node_or_null("Chest_chest_w2_rare") as TreasureChest
-	_check(npc_lyra != null and chest_rare != null and exp_w2.get_node_or_null("Portal_challenge_lunar_combat") != null,
-		"5a. Mundo 2 (Lunar) contem NPC Lyra, Bau Raro, Reliquia e Portal de Combate Orbital")
+	_check(npc_lyra != null and get_nodes_in_group("treasure_chest").is_empty() and exp_w2.get_node_or_null("Portal_challenge_lunar_combat") != null,
+		"5a. Mundo 2 (Lunar) contem NPC Lyra, Reliquia e Portal de Combate Orbital (0 baus)")
 	em.record_npc_talk("npc_lyra")
-	chest_rare.open_chest()
 
 	await _goto("res://Scenes/world3_stage2.tscn")
 	var exp_w3 := current_scene.get_node_or_null("ExplorationLayer")
-	var chest_leg := exp_w3.get_node_or_null("Chest_chest_w3_legendary") as TreasureChest
-	_check(chest_leg != null and exp_w3.get_node_or_null("Barrier_barrier_w3") != null,
-		"5b. Mundo 3 (Nucleo) contem Barreira Espiritual e Bau Lendario")
-	pm.lives = 4
-	var leg_res := chest_leg.open_chest()
-	_check(bool(leg_res.get("opened", false)) and bool(leg_res.get("extra_life", false)) and pm.lives == 5,
-		"5c. Bau Lendario concede recompensa maxima incluindo +1 vida extra respeitando teto de 5")
+	_check(get_nodes_in_group("treasure_chest").is_empty() and exp_w3.get_node_or_null("Barrier_barrier_w3") != null,
+		"5b. Mundo 3 (Nucleo) contem Barreira Espiritual e Reliquia (0 baus)")
+	_check(exp_w3.get_node_or_null("Relic_relic_w3_anvil") != null,
+		"5c. Reliquia Runa da Forja presente sobre a ponte vulcanica original do Mundo 3")
 
 	await _goto("res://Scenes/world4_stage1.tscn")
 	var exp_w4 := current_scene.get_node_or_null("ExplorationLayer")
@@ -222,7 +211,7 @@ func _run() -> void:
 	em.completed_challenges.clear()
 	em.completed_quests.clear()
 	var loaded := em.load_exploration()
-	_check(loaded and em.get_overall_completion_percent() == pct_before and em.is_relic_collected("relic_w1_prism") and em.is_chest_opened("chest_w1_common") and em.is_challenge_completed("challenge_cavern_precision"),
+	_check(loaded and em.get_overall_completion_percent() == pct_before and em.is_relic_collected("relic_w1_prism") and em.is_secret_discovered("secret_w1_1") and em.is_challenge_completed("challenge_cavern_precision"),
 		"8. Persistencia retrocompativel salva e restaura integralmente progresso de exploracao (%d%%)" % pct_before)
 
 	# 9. ExplorationJournal: 3 abas (Missoes, Reliquias, Mapa e Desafios) + WorldSelect progresso
