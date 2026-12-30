@@ -1,0 +1,139 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://Scripts/aquatic_stage.gd" id="1_aq"]
+[ext_resource type="PackedScene" uid="uid://b7l4h8suro47" path="res://Scenes/character_body_2d.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://d6p4u5e2pmenu" path="res://Scenes/pause_menu.tscn" id="3_pause"]
+[ext_resource type="PackedScene" uid="uid://c7t0uchctrls8" path="res://Scenes/touch_controls.tscn" id="4_touch"]
+[ext_resource type="Texture2D" path="res://pastas/aquatic/bg_aquatic_sky.png" id="5_sky"]
+[ext_resource type="Texture2D" path="res://pastas/aquatic/bg_aquatic_far.png" id="6_far"]
+[ext_resource type="Theme" uid="uid://d2u8n4t3uithm" path="res://pastas/ui/underground_theme.tres" id="7_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aq_panel"]
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+bg_color = Color(0.02, 0.11, 0.18, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.02, 0.71, 0.83, 0.92)
+
+[node name="World4Stage1" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_aq")
+stage_index = 1
+stage_key = "world_4_1"
+stage_title = "4-1 RECIFE SUBMERSO"
+next_scene_path = "res://Scenes/world4_stage2.tscn"
+
+[node name="AmbientTint" type="CanvasModulate" parent="."]
+color = Color(0.84, 0.96, 1.0, 1.0)
+
+[node name="BG" type="ParallaxBackground" parent="."]
+
+[node name="LayerSky" type="ParallaxLayer" parent="BG"]
+motion_scale = Vector2(0.05, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="BG/LayerSky"]
+scale = Vector2(2, 2)
+texture = ExtResource("5_sky")
+centered = false
+
+[node name="LayerFar" type="ParallaxLayer" parent="BG"]
+motion_scale = Vector2(0.22, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="BG/LayerFar"]
+scale = Vector2(2, 2)
+texture = ExtResource("6_far")
+centered = false
+
+[node name="CharacterBody2D" parent="." instance=ExtResource("2_player")]
+position = Vector2(68, 200)
+scale = Vector2(2, 2)
+slide_on_ceiling = false
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
+limit_left = 0
+limit_top = -16
+limit_right = 1952
+limit_bottom = 352
+
+[node name="AquaticHUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Root" type="Control" parent="AquaticHUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("7_theme")
+
+[node name="Margin" type="MarginContainer" parent="AquaticHUD/Root"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 26.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+
+[node name="TopBar" type="HBoxContainer" parent="AquaticHUD/Root/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LeftPanel" type="PanelContainer" parent="AquaticHUD/Root/Margin/TopBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_aq_panel")
+
+[node name="LeftContent" type="HBoxContainer" parent="AquaticHUD/Root/Margin/TopBar/LeftPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="StageLabel" type="Label" parent="AquaticHUD/Root/Margin/TopBar/LeftPanel/LeftContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.40, 0.91, 0.98, 1)
+text = "4-1 RECIFE SUBMERSO"
+
+[node name="LivesLabel" type="Label" parent="AquaticHUD/Root/Margin/TopBar/LeftPanel/LeftContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.44, 0.52, 1)
+text = "VIDAS: 5"
+
+[node name="Spacer" type="Control" parent="AquaticHUD/Root/Margin/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="RightPanel" type="PanelContainer" parent="AquaticHUD/Root/Margin/TopBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_aq_panel")
+
+[node name="RightContent" type="HBoxContainer" parent="AquaticHUD/Root/Margin/TopBar/RightPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="CoinsLabel" type="Label" parent="AquaticHUD/Root/Margin/TopBar/RightPanel/RightContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.88, 0.28, 1)
+text = "MOEDAS: 0"
+
+[node name="TimeLabel" type="Label" parent="AquaticHUD/Root/Margin/TopBar/RightPanel/RightContent"]
+layout_mode = 2
+text = "00:00.000"
+
+[node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
+
+[node name="TouchControls" parent="." instance=ExtResource("4_touch")]
