@@ -413,16 +413,16 @@ func _show_achievement_toast(title: String) -> void:
 	style.content_margin_top = 4.0
 	style.content_margin_bottom = 4.0
 	panel.add_theme_stylebox_override("panel", style)
-	panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	panel.offset_left = -125.0
-	panel.offset_right = 125.0
-	panel.offset_top = -34.0
-	panel.offset_bottom = -10.0
+	panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	panel.offset_left = -128.0
+	panel.offset_right = 128.0
+	panel.offset_top = 34.0
+	panel.offset_bottom = 54.0
 	layer.add_child(panel)
 
 	var lbl := Label.new()
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lbl.text = "★ CONQUISTA: %s" % title
+	lbl.text = "[+] CONQUISTA: %s" % title
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.add_theme_color_override("font_color", Color("#fef08a"))
 	lbl.add_theme_font_size_override("font_size", 10)

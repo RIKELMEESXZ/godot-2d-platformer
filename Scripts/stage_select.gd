@@ -65,7 +65,7 @@ func _refresh_ui() -> void:
 		var title: String = str(item["title"])
 		var unlocked := pm.is_achievement_unlocked(aid)
 		var lbl := Label.new()
-		lbl.text = ("★ " + title) if unlocked else ("○ " + title)
+		lbl.text = ("[+] " + title) if unlocked else ("[ ] " + title)
 		lbl.add_theme_color_override("font_color", Color("#3ddc84") if unlocked else Color("#64748b"))
 		ach_list.add_child(lbl)
 
