@@ -133,7 +133,7 @@ func _build_world_cards() -> void:
 			ab.disabled = not unlocked
 			ab.text = "CHEFE+" if boss_done else "CHEFE"
 			ab.add_theme_color_override("font_color", Color("#3ddc84") if boss_done else Color("#fbbf24"))
-			ab.pressed.connect(_launch_stage.bind(wid, a_key, a_scene))
+			ab.pressed.connect(_launch_stage.bind(wid, a_key, a_scene, boss_done))
 			btn_row.add_child(ab)
 
 		var status := Label.new()
@@ -163,12 +163,15 @@ func _count_world_seals(pm: GameProgress) -> int:
 	return c
 
 
-func _launch_stage(world_id: String, stage_key: String, scene_path: String) -> void:
+func _launch_stage(world_id: String, stage_key: String, scene_path: String, is_boss_plus: bool = false) -> void:
 	GameSettings.trigger_haptic_event("menu")
 	var pm := GameProgress.ensure(get_tree())
+	if pm:
+		pm.set_boss_plus_active(is_boss_plus)
+		pm.reset_world_lives(world_id)
 	if world_id == "world_1" and pm:
 		if stage_key == "stage_3_boss":
-			get_tree().change_scene_to_file(pm.start_boss_rematch("world_1"))
+			get_tree().change_scene_to_file(pm.start_boss_rematch("world_1", is_boss_plus))
 			return
 		get_tree().change_scene_to_file(pm.start_practice_stage(stage_key))
 		return

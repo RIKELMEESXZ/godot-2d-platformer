@@ -57,6 +57,7 @@ func _ready() -> void:
 
 	if boss and boss_hud:
 		boss_hud.bind_boss(boss)
+		BossPlusController.attach_if_enabled(self, boss, boss_hud)
 	if boss and not boss.boss_defeated.is_connected(_on_boss_defeated):
 		boss.boss_defeated.connect(_on_boss_defeated)
 

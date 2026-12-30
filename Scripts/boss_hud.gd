@@ -14,6 +14,8 @@ var current_hp: int = 9
 var displayed_ratio: float = 1.0
 var lag_ratio: float = 1.0
 var _boss_name: String = "SENHOR DO SANTUÁRIO"
+var is_boss_plus: bool = false
+var mascot_regen_active: bool = false
 
 var _banner_timer: float = 0.0
 var _flash_timer: float = 0.0
@@ -78,6 +80,27 @@ func show_banner(msg: String, col: Color = Color("#d8b4fe"), duration: float = 1
 	banner_label.add_theme_color_override("font_color", col)
 	banner_label.modulate.a = 1.0
 	_banner_timer = duration
+
+
+func set_boss_plus_badge(enabled: bool, with_mascot_regen: bool = false) -> void:
+	is_boss_plus = enabled
+	mascot_regen_active = enabled and with_mascot_regen
+	if name_label:
+		if is_boss_plus:
+			name_label.text = ("%s [CHEFE+ REGEN]" % _boss_name) if mascot_regen_active else ("%s [CHEFE+]" % _boss_name)
+		else:
+			name_label.text = _boss_name
+	if is_boss_plus:
+		var msg := "CHEFE+ ATIVO (2X HP | REGEN COM MASCOTE)" if mascot_regen_active else "CHEFE+ ATIVO (2X HP)"
+		show_banner(msg, Color("#fbbf24"), 2.1)
+
+
+func set_fractional_hp(exact_hp: float, maximum: int) -> void:
+	max_hp = maxi(1, maximum)
+	displayed_ratio = clampf(exact_hp / float(max_hp), 0.0, 1.0)
+	if displayed_ratio > lag_ratio:
+		lag_ratio = displayed_ratio
+	_refresh_bars()
 
 
 func _on_boss_health_updated(cur: int, maximum: int) -> void:

@@ -94,9 +94,10 @@ func _refresh_ui() -> void:
 
 	var arena: Dictionary = w_info.get("arena", {})
 	var boss_name := str(arena.get("label", "CHEFE")).replace("ARENA: ", "")
+	var boss_plus_ready := pm.is_world_boss_defeated(selected_world_id)
 	if boss_btn:
 		boss_btn.disabled = not unlocked
-		boss_btn.text = "REVANCHE: %s" % boss_name
+		boss_btn.text = ("CHEFE+: %s" % boss_name) if boss_plus_ready else ("REVANCHE: %s" % boss_name)
 
 	var ch := ExplorationCatalog.get_challenge_for_world(selected_world_id)
 	if special_challenge_btn:
@@ -198,7 +199,8 @@ func _on_boss_rematch_btn_pressed() -> void:
 	GameSettings.trigger_haptic_event("menu")
 	var pm := GameProgress.ensure(get_tree())
 	if pm:
-		get_tree().change_scene_to_file(pm.start_boss_rematch(selected_world_id))
+		var use_boss_plus := pm.is_world_boss_defeated(selected_world_id)
+		get_tree().change_scene_to_file(pm.start_boss_rematch(selected_world_id, use_boss_plus))
 
 
 func _on_special_challenge_btn_pressed() -> void:

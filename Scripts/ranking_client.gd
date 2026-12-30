@@ -17,7 +17,7 @@ const RANKING_ENDPOINT: String = "/functions/v1/get-ranking"
 const LOCAL_RANKING_PATH: String = "user://local_ranking.json"
 const WEB_LOCAL_RANKING_KEY: String = "android_cavern_ranking_v1"
 
-# Registro oficial de demonstracao manual (Rikelme Moreira — 00:43 + 00:31 + 01:08 = 02:22 / 142000 ms)
+# Registros oficiais de referencia inicial (Rikelme Moreira 02:22.000 e Mr. Magoo 02:22.500)
 const DEMO_BENCHMARK_RUN_ID: String = "demo-benchmark-rikelme-moreira-manual-v1"
 const DEMO_LEGACY_RUN_ID: String = "demo-benchmark-rikelme-moreira-10runs-v1"
 const DEMO_BENCHMARK_PLAYER_ID: String = "demo-benchmark-player-0001"
@@ -27,6 +27,15 @@ const DEMO_BENCHMARK_S2_MS: int = 31000
 const DEMO_BENCHMARK_S3_MS: int = 68000
 const DEMO_BENCHMARK_TOTAL_MS: int = DEMO_BENCHMARK_S1_MS + DEMO_BENCHMARK_S2_MS + DEMO_BENCHMARK_S3_MS
 const DEMO_BENCHMARK_DATE_ISO: String = "2026-12-30T12:00:00Z"
+
+const DEMO_MAGOO_RUN_ID: String = "demo-benchmark-mr-magoo-manual-v1"
+const DEMO_MAGOO_PLAYER_ID: String = "demo-benchmark-player-0002"
+const DEMO_MAGOO_NICKNAME: String = "Mr. Magoo"
+const DEMO_MAGOO_S1_MS: int = 43000
+const DEMO_MAGOO_S2_MS: int = 31000
+const DEMO_MAGOO_S3_MS: int = 68500
+const DEMO_MAGOO_TOTAL_MS: int = DEMO_MAGOO_S1_MS + DEMO_MAGOO_S2_MS + DEMO_MAGOO_S3_MS
+const DEMO_MAGOO_DATE_ISO: String = "2026-12-30T12:00:00Z"
 
 const NICKNAME_MIN_LEN: int = 3
 const NICKNAME_MAX_LEN: int = 16
@@ -152,8 +161,10 @@ static func normalize_entry(raw: Dictionary) -> Dictionary:
 	var has_s1 := raw.has("stage_1_time_ms") and int(raw.get("stage_1_time_ms", -1)) >= 0
 	var has_s2 := raw.has("stage_2_time_ms") and int(raw.get("stage_2_time_ms", -1)) >= 0
 	var has_s3 := raw.has("stage_3_time_ms") and int(raw.get("stage_3_time_ms", -1)) >= 0
+	var rid := str(raw.get("run_id", ""))
+	var is_seed := bool(raw.get("is_demo_benchmark", false)) or bool(raw.get("is_manual_seed", false)) or rid == DEMO_BENCHMARK_RUN_ID or rid == DEMO_MAGOO_RUN_ID
 	return {
-		"run_id": str(raw.get("run_id", "")),
+		"run_id": rid,
 		"player_id": str(raw.get("player_id", "")),
 		"nickname": str(raw.get("nickname", "---")),
 		"stage_1_time_ms": int(raw["stage_1_time_ms"]) if has_s1 else -1,
@@ -162,7 +173,8 @@ static func normalize_entry(raw: Dictionary) -> Dictionary:
 		"completion_time_ms": total_ms,
 		"completed_at": str(raw.get("completed_at", "")),
 		"rank": int(raw.get("rank", 0)),
-		"is_demo_benchmark": bool(raw.get("is_demo_benchmark", false)) or str(raw.get("run_id", "")) == DEMO_BENCHMARK_RUN_ID,
+		"is_demo_benchmark": is_seed,
+		"is_manual_seed": is_seed,
 	}
 
 
@@ -177,13 +189,30 @@ static func build_demo_benchmark_entry() -> Dictionary:
 		"completion_time_ms": DEMO_BENCHMARK_TOTAL_MS,
 		"completed_at": DEMO_BENCHMARK_DATE_ISO,
 		"is_demo_benchmark": true,
+		"is_manual_seed": true,
+	}
+
+
+static func build_magoo_benchmark_entry() -> Dictionary:
+	return {
+		"run_id": DEMO_MAGOO_RUN_ID,
+		"player_id": DEMO_MAGOO_PLAYER_ID,
+		"nickname": DEMO_MAGOO_NICKNAME,
+		"stage_1_time_ms": DEMO_MAGOO_S1_MS,
+		"stage_2_time_ms": DEMO_MAGOO_S2_MS,
+		"stage_3_time_ms": DEMO_MAGOO_S3_MS,
+		"completion_time_ms": DEMO_MAGOO_TOTAL_MS,
+		"completed_at": DEMO_MAGOO_DATE_ISO,
+		"is_demo_benchmark": true,
+		"is_manual_seed": true,
 	}
 
 
 func ensure_demo_benchmark_seeded(custom_path: String = LOCAL_RANKING_PATH) -> bool:
 	var entries := load_local_ranking(custom_path)
 	var filtered: Array = []
-	var has_exact_demo := false
+	var has_rikelme := false
+	var has_magoo := false
 	var changed := false
 
 	for item in entries:
@@ -195,16 +224,16 @@ func ensure_demo_benchmark_seeded(custom_path: String = LOCAL_RANKING_PATH) -> b
 		var tot := int(item.get("completion_time_ms", 0))
 		var is_demo := bool(item.get("is_demo_benchmark", false))
 
-		# Substitui entradas demo legadas (10runs/28230ms) ou tempo zerado de Rikelme sem apagar jogadores legitimos
+		# Substitui entradas demo legadas ou tempo zerado sem apagar jogadores legitimos
 		if rid == DEMO_LEGACY_RUN_ID or (is_demo and pid == DEMO_BENCHMARK_PLAYER_ID and rid != DEMO_BENCHMARK_RUN_ID) or (nick_low == "rikelme" and tot <= 0):
 			changed = true
 			continue
 
 		if rid == DEMO_BENCHMARK_RUN_ID:
-			if has_exact_demo:
+			if has_rikelme:
 				changed = true
 				continue
-			has_exact_demo = true
+			has_rikelme = true
 			if int(item.get("stage_1_time_ms", -1)) != DEMO_BENCHMARK_S1_MS or int(item.get("stage_2_time_ms", -1)) != DEMO_BENCHMARK_S2_MS or int(item.get("stage_3_time_ms", -1)) != DEMO_BENCHMARK_S3_MS or tot != DEMO_BENCHMARK_TOTAL_MS or str(item.get("completed_at", "")) != DEMO_BENCHMARK_DATE_ISO:
 				filtered.append(build_demo_benchmark_entry())
 				changed = true
@@ -212,10 +241,25 @@ func ensure_demo_benchmark_seeded(custom_path: String = LOCAL_RANKING_PATH) -> b
 				filtered.append(item)
 			continue
 
+		if rid == DEMO_MAGOO_RUN_ID:
+			if has_magoo:
+				changed = true
+				continue
+			has_magoo = true
+			if int(item.get("stage_1_time_ms", -1)) != DEMO_MAGOO_S1_MS or int(item.get("stage_2_time_ms", -1)) != DEMO_MAGOO_S2_MS or int(item.get("stage_3_time_ms", -1)) != DEMO_MAGOO_S3_MS or tot != DEMO_MAGOO_TOTAL_MS or str(item.get("completed_at", "")) != DEMO_MAGOO_DATE_ISO:
+				filtered.append(build_magoo_benchmark_entry())
+				changed = true
+			else:
+				filtered.append(item)
+			continue
+
 		filtered.append(item)
 
-	if not has_exact_demo:
+	if not has_rikelme:
 		filtered.append(build_demo_benchmark_entry())
+		changed = true
+	if not has_magoo:
+		filtered.append(build_magoo_benchmark_entry())
 		changed = true
 
 	if changed:

@@ -57,6 +57,14 @@ func apply_damage(amount: int, attack_id: int = -1) -> bool:
 	return true
 
 
+func heal(amount: int) -> bool:
+	if is_dead or amount <= 0 or current_health >= max_health:
+		return false
+	current_health = mini(max_health, current_health + amount)
+	health_changed.emit(current_health, max_health)
+	return true
+
+
 func get_ratio() -> float:
 	if max_health <= 0:
 		return 0.0
