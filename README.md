@@ -27,6 +27,36 @@ Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte 
 
 ---
 
+## Novidades — Etapa 17.1 (`v1.17.1` — 4 Mundos Completos, 12 Fases + 4 Arenas, Pulo 2×/4× no Natal, Painel de Comandos e Benchmark Inicial)
+
+- **Todos os 4 Mundos 100% Jogáveis (12 Fases Normais + 4 Arenas de Chefes + Fase Especial de Natal + Fase Aleatória 4-Biomas):**
+  - **Mundo 1 — Cavernas Subterrâneas:** Fases `1-1`, `1-2`, `1-3` + Arena do **Senhor do Santuário** (`9 HP`).
+  - **Mundo 2 — Superfície Lunar (`0,56x` gravidade):** Fases `2-1`, `2-2`, `2-3` + Arena do **Guardião Orbital** (`9 HP`, selo `CONQUISTADOR LUNAR`).
+  - **Mundo 3 — Núcleo da Terra *(NOVO)*:** Fases `3-1 Cavernas de Lava`, `3-2 Forja Vulcânica`, `3-3 Coração Magmático` com gêiseres de lava periódicos, pontes frágeis, 3 inimigos 3D originais (*Magma Crawler*, *Ember Wisp* e *Obsidian Golem*), trilha vulcânica exclusiva e Arena do chefe **Titã Magmático** (`9 HP`, 3 fases, selo `SENHOR DO MAGMA`).
+  - **Mundo 4 — Reino Aquático *(NOVO)*:** Fases `4-1 Recife Submerso`, `4-2 Ruínas Afundadas`, `4-3 Fossa Abissal` com física subaquática de flutuabilidade e nado livre (`water_mode`, `0,24x` gravidade, mergulho com `S`/`↓`), 3 inimigos aquáticos 3D originais (*Abyssal Jelly*, *Coral Crab* e *Trench Stalker*), trilha oceânica exclusiva e Arena do chefe **Leviatã Abissal** (`9 HP`, 3 fases, selo `MESTRE DOS ABISMOS`).
+- **Ajuste Exclusivo do Pulo na Fase Especial de Natal (`Scenes/stage_christmas.tscn`):** clique/toque rápido alcança **~2× a altura padrão** (`70,2 px` vs `33,9 px` na Fase 1, `2,07×`) e segurar o botão de pulo alcança **~4× a altura padrão** (`139,6 px`, `4,11×`), facilitando alcançar todos os presentes elevados no teclado e no touchscreen sem alterar a física das demais fases.
+- **Painel Visual de Comandos no Menu Inicial (`Scenes/MainMenu.tscn`):** barra inferior integrada ao estilo retrô exibindo os mapeamentos reais do projeto para **Teclado** (`A/D/Setas`, `W/S`, `Espaço/Z`, `X`, `V/K`, `Shift/C`) e **Celular** (D-Pad 4 direções, Espada, Escudo, Pulo e Dash), sem sobrepor os botões do menu.
+- **Primeiro Colocado Inicial no Ranking (`Rikelme Moreira [DEMO 10X]`):** registro inicial de demonstração persistente e idempotente (nunca duplica nem apaga corridas reais), calculado pela média aritmética real de **10 execuções automatizadas completas** da campanha (`tests/run_10_campaign_benchmark.gd` → `00:28.230`: `F1=1014ms`, `F2=864ms`, `F3=26352ms`), claramente identificado como benchmark de demonstração.
+- **Portais Secretos Conectando os 4 Mundos & Geração Procedural 4-Biomas:** portais animados ligando Caverna ↔ Lua ↔ Núcleo ↔ Reino Aquático preservando moedas e cristais, e `ProceduralStage` gerando fases determinísticas com dificuldade progressiva em **Caverna, Lunar, Núcleo e Aquático**.
+
+| Menu Principal com Painel de Comandos (`v1.17.1`) | Seleção dos 4 Mundos Jogáveis (12 Fases + 4 Arenas) |
+| :---: | :---: |
+| ![Menu Principal com Comandos](docs/images/stage17_1_main_menu_commands.png) | ![Seleção dos 4 Mundos](docs/images/stage17_1_world_select_4worlds.png) |
+
+| Mundo 3 — Núcleo da Terra (`3-1 Cavernas de Lava`) | Arena Vulcânica — Chefe Titã Magmático |
+| :---: | :---: |
+| ![Mundo 3 Núcleo da Terra](docs/images/stage17_1_world3_core.png) | ![Chefe Titã Magmático](docs/images/stage17_1_world3_boss.png) |
+
+| Mundo 4 — Reino Aquático (`4-1 Recife Submerso`) | Arena Submersa — Chefe Leviatã Abissal |
+| :---: | :---: |
+| ![Mundo 4 Reino Aquático](docs/images/stage17_1_world4_aquatic.png) | ![Chefe Leviatã Abissal](docs/images/stage17_1_world4_boss.png) |
+
+| Ranking com Recorde Inicial de Demonstração (`10x`) | Pulo Especial 2×/4× na Fase de Natal |
+| :---: | :---: |
+| ![Ranking Demo Rikelme Moreira](docs/images/stage17_1_ranking_demo.png) | ![Pulo Especial Fase de Natal](docs/images/stage17_1_christmas_jump.png) |
+
+---
+
 ## Novidades — Etapa 17 (`v1.17.0` — Expansão Multimundos, Superfície Lunar, Moedas, Crescimento, Escudo, Stomp, D-Pad e Procedural)
 
 - **Sistema Multimundos e Seleção de Mundos (`Scenes/world_select.tscn` + `Scripts/world_registry.gd`):** novo botão **`MUNDOS`** no Menu Principal reunindo os mundos da aventura:
@@ -206,7 +236,8 @@ O jogo conta com a arquitetura completa de **cronômetro individual por fase e r
 | --- | --- |
 | Mover para a esquerda | `←` (Seta Esquerda) ou `A` |
 | Mover para a direita | `→` (Seta Direita) ou `D` |
-| Pular *(altura variável)* | `Z` ou `↑` (Seta para Cima) |
+| Pular *(altura variável; 2×/4× na Fase de Natal; nadar na Água)* | `Espaço`, `Z` ou `↑` / `W` |
+| Cima / Baixo *(mirar ataque, portais secretos e mergulho na Água)* | `W` / `↑` e `S` / `↓` |
 | Atacar (Espada) | `X` |
 | Defender (Escudo Frontal) | `V` ou `K` |
 | Dash Energético *(esquiva + sobrecarga)* | `Shift` ou `C` |
@@ -273,7 +304,7 @@ Os controles virtuais em pixel art aparecem automaticamente em dispositivos com 
 ## Créditos e Licenças
 
 - **Desenvolvedor:** **RK7 TTS**
-- **Versão atual:** `v1.17.0` *(exibida diretamente na tela **CRÉDITOS** dentro do jogo via `GameProgress.GAME_VERSION`)*
+- **Versão atual:** `v1.17.1` *(exibida diretamente na tela **CRÉDITOS** dentro do jogo via `GameProgress.GAME_VERSION`)*
 - A tela de créditos interna (`Scenes/titlescream.tscn`) está organizada para futuras atribuições de equipe/colaboradores, preservando o recurso original `pastas/letras.png` no repositório.
 
 ### Atribuição do Mascote Android (CC BY 3.0)
