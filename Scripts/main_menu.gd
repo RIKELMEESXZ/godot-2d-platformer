@@ -8,6 +8,7 @@ extends Control
 @onready var start_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/START_btn
 @onready var new_game_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/new_game_btn
 @onready var sair_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/sair_btn
+@onready var commands_panel: PanelContainer = $UI/CommandsMargin/CommandsPanel
 @onready var confirm_overlay: Control = $ConfirmNewGameOverlay
 @onready var confirm_yes_btn: Button = $ConfirmNewGameOverlay/Center/Panel/Content/Actions/ConfirmYesBtn
 @onready var confirm_no_btn: Button = $ConfirmNewGameOverlay/Center/Panel/Content/Actions/ConfirmNoBtn

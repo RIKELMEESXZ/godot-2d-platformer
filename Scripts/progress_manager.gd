@@ -22,7 +22,7 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.17.0"
+const GAME_VERSION: String = "1.17.1"
 const MAX_LIVES: int = 5
 const COINS_PER_EXTRA_LIFE: int = 100
 const COINS_FOR_GROWTH: int = 15
@@ -667,6 +667,10 @@ func complete_world_stage(stage_key: String, elapsed_ms: int = 0) -> void:
 			world_best_times_ms[stage_key] = elapsed_ms
 	if stage_key == "world_2_boss":
 		award_world_badge("lunar_conqueror")
+	elif stage_key == "world_3_boss":
+		award_world_badge("core_master")
+	elif stage_key == "world_4_boss":
+		award_world_badge("abyss_master")
 	save_profile()
 
 
@@ -677,6 +681,8 @@ func award_world_badge(badge_id: String) -> bool:
 	save_profile()
 	var titles := {
 		"lunar_conqueror": "CONQUISTADOR LUNAR",
+		"core_master": "SENHOR DO MAGMA",
+		"abyss_master": "MESTRE DOS ABISMOS",
 		"coin_tycoon": "COLECIONADOR DE MOEDAS",
 		"secret_traveler": "VIAJANTE DE PORTAIS",
 	}
