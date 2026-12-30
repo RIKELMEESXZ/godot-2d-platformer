@@ -1,7 +1,7 @@
 # ANDROID CAVERN — CONTEXTO PERMANENTE DO PROJETO
 
 **Documento oficial de memória e regras permanentes do projeto.**  
-**Última atualização:** 30/12/2026 — Versão **`v1.25.3`** (Simplificação do Menu Secreto do Desenvolvedor por senha fixa validada via hash SHA-256 sobre a base `v1.25.2`).
+**Última atualização:** 30/12/2026 — Versão **`v1.25.3`** (Menu Secreto do Desenvolvedor Simplificado por hash SHA-256 + Modernização da Página Oficial no GitHub e distribuição permanente `Android_Cavern.apk`).
 
 - **Engine:** Godot 4.8 (GDScript, GL Compatibility Web + Desktop)
 - **Desenvolvedores:** `RK7 TTS & MR. MAGOO`
@@ -50,4 +50,5 @@
   - **Balanceamento `CHEFE+` (`Scripts/boss_plus_controller.gd`):** exclusivamente em `CHEFE+`, dobra a vida dos 4 chefes (`9 → 18 HP`) e ativa regeneração gradual contínua (`1 HP` a cada `10s`) **apenas quando houver mascote ativo** (Kyra, Ignis, Boreal ou Astral); `0` regeneração jogando solo (`MASCOTE: NENHUM`); chefes normais da campanha seguem com `9 HP`.
   - **Ranking (`Scripts/ranking_client.gd`, `Scripts/ranking.gd`):** remoção do rótulo visual `[DEMO]` (metadado interno mantido), preservação de **Rikelme Moreira** (`02:22.000` — `00:43.0 / 00:31.0 / 01:08.0`) e inclusão de **Mr. Magoo** (`02:22.500` — `00:43.0 / 00:31.0 / 01:08.5`, `500 ms` atrás), mantendo ordenação dinâmica e exibição clara de milissegundos.
   - **Novo Conjunto de Ícones Android (`pastas/ui/icons/`):** clássico `192×192`, adaptativo foreground/background `432×432`, monocromático Android 13+ `432×432` e Play Store `512×512`.
+  - **Apresentação Oficial no GitHub e Web (`docs/images/` + `web/index_shell.html`):** banner horizontal oficial (`banner_official.png`), Social Preview (`social_preview.png`), galeria real atualizada dos 4 mundos + 4 arenas + Natal + 6 skins + 4 mascotes + D-Pad 8 direções, link permanente `releases/latest/download/Android_Cavern.apk` na Release mais recente e botão discreto de download APK na página Web (sem sobrepor canvas ou controles).
 - **Preservação Integral:** Fase Especial de Natal (`2×/4×`), 4 Desafios com Portais de Retorno, Exploração, Vibração Mobile calibrada e cooldown global `>= 3.0s` de projéteis inimigos.

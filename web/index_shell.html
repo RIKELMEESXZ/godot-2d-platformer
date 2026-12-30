@@ -65,12 +65,25 @@ html, body {
 	outline: none;
 }
 
-#fullscreen-btn {
+#web-utility-bar {
 	position: fixed;
 	left: 50%;
 	bottom: 8px;
 	transform: translateX(-50%);
 	z-index: 20;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+
+#web-utility-bar.fs-compact {
+	flex-direction: column;
+	gap: 5px;
+}
+
+#fullscreen-btn,
+#apk-download-btn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -82,12 +95,19 @@ html, body {
 	color: var(--accent-cyan);
 	font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 	letter-spacing: 0.06em;
+	text-decoration: none;
 	cursor: pointer;
-	opacity: 0.80;
+	opacity: 0.82;
 	transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-#fullscreen-btn.fs-compact {
+#apk-download-btn {
+	border-color: rgba(61, 220, 132, 0.65);
+	color: var(--accent-green);
+}
+
+#web-utility-bar.fs-compact #fullscreen-btn,
+#web-utility-bar.fs-compact #apk-download-btn {
 	width: 26px;
 	height: 26px;
 	min-height: 26px;
@@ -96,19 +116,22 @@ html, body {
 	opacity: 0.86;
 }
 
-#fullscreen-btn .fs-icon {
+#fullscreen-btn .fs-icon,
+#apk-download-btn .fs-icon {
 	width: 14px;
 	height: 14px;
 	display: block;
 	flex-shrink: 0;
 }
 
-#fullscreen-btn.fs-compact .fs-label {
+#web-utility-bar.fs-compact .fs-label {
 	display: none;
 }
 
 #fullscreen-btn:hover,
-#fullscreen-btn:focus-visible {
+#fullscreen-btn:focus-visible,
+#apk-download-btn:hover,
+#apk-download-btn:focus-visible {
 	opacity: 1;
 	border-color: var(--accent-green);
 	color: var(--accent-green);
@@ -306,12 +329,20 @@ html, body {
 		</canvas>
 	</div>
 
-	<button id="fullscreen-btn" type="button" title="Alternar tela cheia" aria-label="Tela cheia" hidden>
-		<svg class="fs-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-			<path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/>
-		</svg>
-		<span class="fs-label">TELA CHEIA</span>
-	</button>
+	<div id="web-utility-bar" hidden>
+		<button id="fullscreen-btn" type="button" title="Alternar tela cheia" aria-label="Tela cheia">
+			<svg class="fs-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+				<path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/>
+			</svg>
+			<span class="fs-label">TELA CHEIA</span>
+		</button>
+		<a id="apk-download-btn" href="https://github.com/RIKELMEESXZ/godot-2d-platformer/releases/latest/download/Android_Cavern.apk" target="_blank" rel="noopener noreferrer" title="Baixar APK Android (última versão)" aria-label="Baixar APK Android">
+			<svg class="fs-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+				<path d="M8 2v8M4.5 7.5L8 11l3.5-3.5M2.5 13.5h11"/>
+			</svg>
+			<span class="fs-label">BAIXAR APK</span>
+		</a>
+	</div>
 
 	<div id="ac-nick-modal" role="dialog" aria-modal="true" aria-labelledby="ac-nick-title">
 		<form id="ac-nick-form" class="ac-nick-card" autocomplete="off">
@@ -536,6 +567,7 @@ const engine = new Engine(GODOT_CONFIG);
 
 (function () {
 	const canvas = document.getElementById('canvas');
+	const utilityBar = document.getElementById('web-utility-bar');
 	const fullscreenBtn = document.getElementById('fullscreen-btn');
 	const statusOverlay = document.getElementById('status');
 	const progressWrap = document.getElementById('status-progress-wrap');
@@ -553,8 +585,11 @@ const engine = new Engine(GODOT_CONFIG);
 		if (mode === 'hidden') {
 			statusOverlay.remove();
 			initializing = false;
-			if (document.fullscreenEnabled && fullscreenBtn) {
-				fullscreenBtn.hidden = false;
+			if (utilityBar) {
+				utilityBar.hidden = false;
+				if (!document.fullscreenEnabled && fullscreenBtn) {
+					fullscreenBtn.hidden = true;
+				}
 				updateFullscreenPlacement();
 			}
 			canvas.focus();
@@ -604,7 +639,7 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 
 	function updateFullscreenPlacement() {
-		if (!fullscreenBtn) return;
+		if (!utilityBar) return;
 		const w = window.innerWidth || document.documentElement.clientWidth || 0;
 		const h = window.innerHeight || document.documentElement.clientHeight || 0;
 		if (w <= 0 || h <= 0) return;
@@ -617,28 +652,28 @@ const engine = new Engine(GODOT_CONFIG);
 
 		if (gutterBottom >= 32) {
 			// Margem inferior dedicada disponivel (ex: 1280x720, 1920x1080, 720x1280, 1024x768)
-			fullscreenBtn.classList.remove('fs-compact');
-			fullscreenBtn.style.left = '50%';
-			fullscreenBtn.style.right = 'auto';
-			fullscreenBtn.style.top = 'auto';
-			fullscreenBtn.style.bottom = Math.max(4, Math.floor((gutterBottom - 26) / 2)) + 'px';
-			fullscreenBtn.style.transform = 'translateX(-50%)';
+			utilityBar.classList.remove('fs-compact');
+			utilityBar.style.left = '50%';
+			utilityBar.style.right = 'auto';
+			utilityBar.style.top = 'auto';
+			utilityBar.style.bottom = Math.max(4, Math.floor((gutterBottom - 26) / 2)) + 'px';
+			utilityBar.style.transform = 'translateX(-50%)';
 		} else if (gutterRight >= 28) {
-			// Tela larga >= 2:1 (ex: mobile 844x390, 1680x720): posicionar icone compacto na faixa lateral direita fora do canvas
-			fullscreenBtn.classList.add('fs-compact');
-			fullscreenBtn.style.left = 'auto';
-			fullscreenBtn.style.right = Math.max(2, Math.floor((gutterRight - 26) / 2)) + 'px';
-			fullscreenBtn.style.top = '50%';
-			fullscreenBtn.style.bottom = 'auto';
-			fullscreenBtn.style.transform = 'translateY(-50%)';
+			// Tela larga >= 2:1 (ex: mobile 844x390, 1680x720): posicionar icones compactos na faixa lateral direita fora do canvas
+			utilityBar.classList.add('fs-compact');
+			utilityBar.style.left = 'auto';
+			utilityBar.style.right = Math.max(2, Math.floor((gutterRight - 26) / 2)) + 'px';
+			utilityBar.style.top = '50%';
+			utilityBar.style.bottom = 'auto';
+			utilityBar.style.transform = 'translateY(-50%)';
 		} else {
 			// Proporcao exata 2:1 sem faixas: ancora discreta no centro da borda direita (longe da HUD, VOLTAR e touch)
-			fullscreenBtn.classList.add('fs-compact');
-			fullscreenBtn.style.left = 'auto';
-			fullscreenBtn.style.right = '4px';
-			fullscreenBtn.style.top = '50%';
-			fullscreenBtn.style.bottom = 'auto';
-			fullscreenBtn.style.transform = 'translateY(-50%)';
+			utilityBar.classList.add('fs-compact');
+			utilityBar.style.left = 'auto';
+			utilityBar.style.right = '4px';
+			utilityBar.style.top = '50%';
+			utilityBar.style.bottom = 'auto';
+			utilityBar.style.transform = 'translateY(-50%)';
 		}
 	}
 
@@ -649,7 +684,7 @@ const engine = new Engine(GODOT_CONFIG);
 		const gameH = gameW / 2;
 		const gameLeft = (w - gameW) / 2;
 		const gameTop = (h - gameH) / 2;
-		const r = fullscreenBtn ? fullscreenBtn.getBoundingClientRect() : null;
+		const r = utilityBar ? utilityBar.getBoundingClientRect() : null;
 		const overlapsGame = Boolean(
 			r && r.width > 0 && r.height > 0 &&
 			r.left < gameLeft + gameW - 1 && r.right > gameLeft + 1 &&
@@ -659,7 +694,7 @@ const engine = new Engine(GODOT_CONFIG);
 			viewport: { w: w, h: h },
 			gameRect: { left: gameLeft, top: gameTop, width: gameW, height: gameH },
 			btnRect: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null,
-			compact: Boolean(fullscreenBtn && fullscreenBtn.classList.contains('fs-compact')),
+			compact: Boolean(utilityBar && utilityBar.classList.contains('fs-compact')),
 			overlapsGame: overlapsGame,
 		};
 	};
