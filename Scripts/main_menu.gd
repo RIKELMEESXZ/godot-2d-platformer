@@ -106,6 +106,11 @@ func _start_fresh_game() -> void:
 	get_tree().change_scene_to_file(target_scene)
 
 
+func _on_christmas_btn_pressed() -> void:
+	# Acesso direto e independente a Fase Especial de Natal sem alterar o progresso da campanha
+	get_tree().change_scene_to_file("res://Scenes/stage_christmas.tscn")
+
+
 func _on_ranking_btn_pressed() -> void:
 	get_tree().change_scene_to_file("res://Scenes/ranking.tscn")
 

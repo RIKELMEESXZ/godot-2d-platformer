@@ -405,6 +405,10 @@ func activate_checkpoint(checkpoint_id: String, stage_id: String, spawn_pos: Vec
 
 
 func handle_player_death(player: Node) -> bool:
+	var active_scene := get_tree().current_scene if get_tree() else null
+	if active_scene != null and active_scene.has_method("handle_special_stage_death"):
+		active_scene.handle_special_stage_death(player)
+		return true
 	if get_tree().paused or _death_locked:
 		return false
 	if is_instance_valid(player) and player.has_method("is_invulnerable") and player.is_invulnerable():

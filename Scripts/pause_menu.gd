@@ -45,6 +45,11 @@ func _on_resume_btn_pressed() -> void:
 
 func _on_restart_btn_pressed() -> void:
 	overlay.visible = false
+	var cur := get_tree().current_scene
+	if cur != null and cur.get("is_special_stage") == true:
+		get_tree().paused = false
+		get_tree().reload_current_scene()
+		return
 	var pm := GameProgress.ensure(get_tree())
 	if pm:
 		pm.restart_current_stage()
@@ -56,8 +61,10 @@ func _on_restart_btn_pressed() -> void:
 func _on_menu_btn_pressed() -> void:
 	get_tree().paused = false
 	overlay.visible = false
-	var pm := GameProgress.ensure(get_tree())
-	if pm:
-		pm.pause_journey_timer()
-		pm.save_progress()
+	var cur := get_tree().current_scene
+	if cur == null or cur.get("is_special_stage") != true:
+		var pm := GameProgress.ensure(get_tree())
+		if pm:
+			pm.pause_journey_timer()
+			pm.save_progress()
 	get_tree().change_scene_to_file("res://Scenes/MainMenu.tscn")

@@ -1,0 +1,242 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Scripts/stage_christmas.gd" id="1_xmasgd"]
+[ext_resource type="PackedScene" uid="uid://b7l4h8suro47" path="res://Scenes/character_body_2d.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://d6p4u5e2pmenu" path="res://Scenes/pause_menu.tscn" id="3_pause"]
+[ext_resource type="PackedScene" uid="uid://c7t0uchctrls8" path="res://Scenes/touch_controls.tscn" id="4_touch"]
+[ext_resource type="Texture2D" path="res://pastas/christmas/bg_xmas_sky.png" id="5_sky"]
+[ext_resource type="Texture2D" path="res://pastas/christmas/bg_xmas_far.png" id="6_far"]
+[ext_resource type="Texture2D" path="res://pastas/christmas/bg_xmas_mid.png" id="7_mid"]
+[ext_resource type="Theme" uid="uid://d2u8n4t3uithm" path="res://pastas/ui/underground_theme.tres" id="8_theme"]
+[ext_resource type="FontFile" uid="uid://mjaa6r55rihv" path="res://pastas/ui/ui_font_large.fnt" id="9_flarge"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xmas_panel"]
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+bg_color = Color(0.05, 0.12, 0.24, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.86, 0.24, 0.28, 0.92)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_victory"]
+content_margin_left = 16.0
+content_margin_top = 14.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+bg_color = Color(0.04, 0.09, 0.19, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.98, 0.78, 0.22, 0.95)
+
+[node name="StageChristmas" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_xmasgd")
+
+[node name="AmbientTint" type="CanvasModulate" parent="."]
+color = Color(0.90, 0.95, 1.0, 1.0)
+
+[node name="BG" type="ParallaxBackground" parent="."]
+
+[node name="LayerSky" type="ParallaxLayer" parent="BG"]
+motion_scale = Vector2(0.05, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="BG/LayerSky"]
+scale = Vector2(2, 2)
+texture = ExtResource("5_sky")
+centered = false
+
+[node name="LayerFar" type="ParallaxLayer" parent="BG"]
+motion_scale = Vector2(0.16, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="BG/LayerFar"]
+scale = Vector2(2, 2)
+texture = ExtResource("6_far")
+centered = false
+
+[node name="LayerMid" type="ParallaxLayer" parent="BG"]
+motion_scale = Vector2(0.36, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="BG/LayerMid"]
+scale = Vector2(2, 2)
+texture = ExtResource("7_mid")
+centered = false
+
+[node name="CharacterBody2D" parent="." instance=ExtResource("2_player")]
+position = Vector2(72, 240)
+scale = Vector2(2, 2)
+slide_on_ceiling = false
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
+limit_left = 0
+limit_top = -32
+limit_right = 1952
+limit_bottom = 352
+
+[node name="ChristmasHUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Root" type="Control" parent="ChristmasHUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("8_theme")
+
+[node name="Margin" type="MarginContainer" parent="ChristmasHUD/Root"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 26.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+
+[node name="TopBar" type="HBoxContainer" parent="ChristmasHUD/Root/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LeftPanel" type="PanelContainer" parent="ChristmasHUD/Root/Margin/TopBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_xmas_panel")
+
+[node name="LeftContent" type="HBoxContainer" parent="ChristmasHUD/Root/Margin/TopBar/LeftPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="ChristmasHUD/Root/Margin/TopBar/LeftPanel/LeftContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.85, 0.35, 1)
+text = "FASE DE NATAL"
+
+[node name="LivesLabel" type="Label" parent="ChristmasHUD/Root/Margin/TopBar/LeftPanel/LeftContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.44, 0.52, 1)
+text = "VIDAS: 5"
+
+[node name="Spacer" type="Control" parent="ChristmasHUD/Root/Margin/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="RightPanel" type="PanelContainer" parent="ChristmasHUD/Root/Margin/TopBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_xmas_panel")
+
+[node name="RightContent" type="HBoxContainer" parent="ChristmasHUD/Root/Margin/TopBar/RightPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="GiftLabel" type="Label" parent="ChristmasHUD/Root/Margin/TopBar/RightPanel/RightContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.78, 0.32, 1)
+text = "PRESENTES 0/6"
+
+[node name="CrystalLabel" type="Label" parent="ChristmasHUD/Root/Margin/TopBar/RightPanel/RightContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.49, 0.85, 1, 1)
+text = "CRISTAIS 0/6"
+
+[node name="TimeLabel" type="Label" parent="ChristmasHUD/Root/Margin/TopBar/RightPanel/RightContent"]
+layout_mode = 2
+text = "00:00.000"
+
+[node name="VictoryOverlay" type="Control" parent="ChristmasHUD"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("8_theme")
+
+[node name="Dim" type="ColorRect" parent="ChristmasHUD/VictoryOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.05, 0.12, 0.78)
+
+[node name="Center" type="CenterContainer" parent="ChristmasHUD/VictoryOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="ChristmasHUD/VictoryOverlay/Center"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_victory")
+
+[node name="Content" type="VBoxContainer" parent="ChristmasHUD/VictoryOverlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="ChristmasHUD/VictoryOverlay/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.84, 0.34, 1)
+theme_override_fonts/font = ExtResource("9_flarge")
+theme_override_font_sizes/font_size = 16
+text = "FELIZ NATAL!"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="ChristmasHUD/VictoryOverlay/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.49, 0.88, 1, 1)
+text = "FASE ESPECIAL DE NATAL CONCLUÍDA!"
+horizontal_alignment = 1
+
+[node name="StatsLabel" type="Label" parent="ChristmasHUD/VictoryOverlay/Center/Panel/Content"]
+layout_mode = 2
+text = "PRESENTES: 0/6   |   CRISTAIS: 0/6"
+horizontal_alignment = 1
+
+[node name="Note" type="Label" parent="ChristmasHUD/VictoryOverlay/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.76, 0.86, 0.9)
+text = "PROGRESSO DA CAMPANHA E RANKING PRESERVADOS"
+horizontal_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="ChristmasHUD/VictoryOverlay/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ReplayBtn" type="Button" parent="ChristmasHUD/VictoryOverlay/Center/Panel/Content/Actions"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "JOGAR NOVAMENTE"
+
+[node name="MenuBtn" type="Button" parent="ChristmasHUD/VictoryOverlay/Center/Panel/Content/Actions"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "MENU PRINCIPAL"
+
+[node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
+
+[node name="TouchControls" parent="." instance=ExtResource("4_touch")]
+
+[connection signal="pressed" from="ChristmasHUD/VictoryOverlay/Center/Panel/Content/Actions/ReplayBtn" to="." method="_on_replay_btn_pressed"]
+[connection signal="pressed" from="ChristmasHUD/VictoryOverlay/Center/Panel/Content/Actions/MenuBtn" to="." method="_on_menu_btn_pressed"]
