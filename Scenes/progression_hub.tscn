@@ -1,0 +1,154 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Scripts/progression/progression_hub.gd" id="1_ph"]
+[ext_resource type="Theme" uid="uid://d2u8n4t3uithm" path="res://pastas/ui/underground_theme.tres" id="2_theme"]
+[ext_resource type="FontFile" uid="uid://mjaa6r55rihv" path="res://pastas/ui/ui_font_large.fnt" id="3_flarge"]
+[ext_resource type="Texture2D" uid="uid://dokv282gub287" path="res://pastas/underground/bg_cavern_far.png" id="4_far"]
+[ext_resource type="Texture2D" uid="uid://c4bhmatnxt12w" path="res://pastas/underground/bg_cavern_mid.png" id="5_mid"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prog_panel"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.025, 0.052, 0.11, 0.90)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.24, 0.56, 0.82, 0.90)
+
+[node name="ProgressionHub" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_ph")
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+
+[node name="LayerFar" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.16, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/LayerFar"]
+scale = Vector2(2, 2)
+texture = ExtResource("4_far")
+centered = false
+
+[node name="LayerMid" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.36, 0)
+motion_mirroring = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/LayerMid"]
+modulate = Color(0.85, 0.9, 1, 0.55)
+scale = Vector2(2, 2)
+texture = ExtResource("5_mid")
+centered = false
+
+[node name="UI" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="RootVBox" type="VBoxContainer" parent="UI/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="HeaderRow" type="HBoxContainer" parent="UI/Margin/RootVBox"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="UI/Margin/RootVBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.49, 0.83, 0.99, 1)
+theme_override_fonts/font = ExtResource("3_flarge")
+theme_override_font_sizes/font_size = 16
+text = "PROGRESSO"
+
+[node name="Spacer" type="Control" parent="UI/Margin/RootVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SummaryLabel" type="Label" parent="UI/Margin/RootVBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.88, 0.28, 1)
+text = "NV.1 | KYRA NV.1 | SP: 1 | GEMAS: 25"
+vertical_alignment = 1
+
+[node name="TabRow" type="HBoxContainer" parent="UI/Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="TabSkillsBtn" type="Button" parent="UI/Margin/RootVBox/TabRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "HABILIDADES"
+
+[node name="TabInvBtn" type="Button" parent="UI/Margin/RootVBox/TabRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "INVENTÁRIO"
+
+[node name="TabShopBtn" type="Button" parent="UI/Margin/RootVBox/TabRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "LOJA"
+
+[node name="TabStatusBtn" type="Button" parent="UI/Margin/RootVBox/TabRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "STATUS E XP"
+
+[node name="ContentPanel" type="PanelContainer" parent="UI/Margin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_prog_panel")
+
+[node name="ContentScroll" type="ScrollContainer" parent="UI/Margin/RootVBox/ContentPanel"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ContentHost" type="VBoxContainer" parent="UI/Margin/RootVBox/ContentPanel/ContentScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="BottomRow" type="HBoxContainer" parent="UI/Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FeedbackLabel" type="Label" parent="UI/Margin/RootVBox/BottomRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.58, 0.64, 0.72, 1)
+text = "EVOLUA HABILIDADES, EQUIPE ITENS E USE GEMAS NA LOJA."
+
+[node name="BackBtn" type="Button" parent="UI/Margin/RootVBox/BottomRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+text = "VOLTAR"
+
+[connection signal="pressed" from="UI/Margin/RootVBox/TabRow/TabSkillsBtn" to="." method="_on_tab_skills_pressed"]
+[connection signal="pressed" from="UI/Margin/RootVBox/TabRow/TabInvBtn" to="." method="_on_tab_inv_pressed"]
+[connection signal="pressed" from="UI/Margin/RootVBox/TabRow/TabShopBtn" to="." method="_on_tab_shop_pressed"]
+[connection signal="pressed" from="UI/Margin/RootVBox/TabRow/TabStatusBtn" to="." method="_on_tab_status_pressed"]
+[connection signal="pressed" from="UI/Margin/RootVBox/BottomRow/BackBtn" to="." method="_on_back_btn_pressed"]
