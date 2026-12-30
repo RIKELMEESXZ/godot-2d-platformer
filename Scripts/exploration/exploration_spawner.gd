@@ -13,31 +13,31 @@ static func attach_to_stage(stage: Node, _player: CharacterBody2D) -> void:
 	container.name = "ExplorationLayer"
 	stage.call_deferred("add_child", container)
 
+	# Etapa 23:
+	# - TODOS os baus removidos das fases (zero colisoes invisiveis, zero plataformas exclusivas de baus).
+	# - Anciao/Exploradores mantidos ATRAS (a esquerda) do protagonista, virados para a direita, sem bloqueio.
+	# - Portais secretos e de desafio mantidos elevados em 2 saltos naturais (dy=32px), fora do corredor principal.
+	# - Reliquias e areas secretas posicionadas sobre o terreno/rotas naturais existentes (sem plataformas artificiais extras).
 	match path:
 		"res://Scenes/Main.tscn":
-			# Etapa 22: Anciao Lumen atras (a esquerda) do protagonista (spawn x=92, chao y=272), virado para direita
+			# Mundo 1 - Fase 1 (Caverna Azul): Anciao Lumen atras do protagonista (spawn x=92, chao y=272)
 			_add_npc(container, "npc_lumen", Vector2(50.0, 272.0))
-			# Escalonamento natural em 2 saltos para Portal Desafio (fora do corredor principal, 100% alcancavel solo)
+			# Escalonamento natural em 2 saltos para Portal Desafio 1 (fora do corredor principal, 100% solo)
 			_add_natural_stone_platform(container, Vector2(268.0, 240.0), 58.0, "cavern")
 			_add_natural_stone_platform(container, Vector2(332.0, 208.0), 74.0, "cavern")
 			_add_portal(container, "challenge_cavern_precision", path, Vector2(332.0, 202.0))
-			# Alcova rochosa elevada para Bau Comum e Reliquia (1 salto a partir da plataforma do portal)
-			_add_natural_stone_platform(container, Vector2(414.0, 178.0), 92.0, "cavern")
-			_add_secret(container, "secret_w1_1", Vector2(408.0, 160.0), Color("#38bdf8"))
-			_add_chest(container, "chest_w1_common", "COMMON", Vector2(400.0, 172.0))
-			_add_relic(container, "relic_w1_prism", Vector2(436.0, 158.0))
 			# Escalonamento natural em 2 saltos para SecretPortalLunar (em (524, 188) sobre deck (524, 208))
 			_add_natural_stone_platform(container, Vector2(476.0, 240.0), 52.0, "cavern")
-			_add_natural_stone_platform(container, Vector2(524.0, 208.0), 68.0, "cavern")
+			_add_natural_stone_platform(container, Vector2(524.0, 208.0), 76.0, "cavern")
+			# Segredo 1 e Reliquia Prisma Ancestral integrados ao plato do portal (sem plataforma artificial extra)
+			_add_secret(container, "secret_w1_1", Vector2(548.0, 186.0), Color("#38bdf8"))
+			_add_relic(container, "relic_w1_prism", Vector2(552.0, 190.0))
 
 		"res://Scenes/stage_2_crimson.tscn":
-			# Mundo 1 - Fase 2 (Gruta Carmesim): Alcova rochosa elevada com degrau intermediario natural
-			_add_natural_stone_platform(container, Vector2(248.0, 282.0), 56.0, "crimson")
-			_add_natural_stone_platform(container, Vector2(342.0, 252.0), 132.0, "crimson")
-			_add_barrier(container, "barrier_w1", Vector2(292.0, 244.0))
-			_add_secret(container, "secret_w1_2", Vector2(354.0, 224.0), Color("#c084fc"))
-			_add_chest(container, "chest_w1_spiritual", "SPIRITUAL", Vector2(350.0, 244.0))
-			_add_relic(container, "relic_w1_seal", Vector2(384.0, 224.0))
+			# Mundo 1 - Fase 2 (Gruta Carmesim): Segredo 2, Barreira Espiritual e Reliquia no piso natural (zero caixas/baus)
+			_add_barrier(container, "barrier_w1", Vector2(316.0, 304.0))
+			_add_secret(container, "secret_w1_2", Vector2(356.0, 286.0), Color("#c084fc"))
+			_add_relic(container, "relic_w1_seal", Vector2(364.0, 290.0))
 
 		"res://Scenes/world2_stage1.tscn":
 			# Mundo 2 - Fase 1 (Superficie Lunar): Astronoma Lyra atras do protagonista (spawn x=96, chao y=272)
@@ -46,20 +46,15 @@ static func attach_to_stage(stage: Node, _player: CharacterBody2D) -> void:
 			_add_natural_stone_platform(container, Vector2(268.0, 240.0), 58.0, "lunar")
 			_add_natural_stone_platform(container, Vector2(332.0, 208.0), 74.0, "lunar")
 			_add_portal(container, "challenge_lunar_combat", path, Vector2(332.0, 202.0))
-			# Alcova elevada natural lunar para Bau Raro e Reliquia 3
-			_add_natural_stone_platform(container, Vector2(540.0, 178.0), 108.0, "lunar")
-			_add_secret(container, "secret_w2_1", Vector2(534.0, 158.0), Color("#c084fc"))
-			_add_chest(container, "chest_w2_rare", "RARE", Vector2(526.0, 172.0))
-			_add_relic(container, "relic_w2_fragment", Vector2(564.0, 158.0))
+			# Segredo Lunar e Reliquia 3 sobre a ponte lunar original da fase (tile cols 33..40, y=192)
+			_add_secret(container, "secret_w2_1", Vector2(584.0, 168.0), Color("#c084fc"))
+			_add_relic(container, "relic_w2_fragment", Vector2(592.0, 174.0))
 
 		"res://Scenes/world2_stage2.tscn":
-			# Mundo 2 - Fase 2: Cofre Orbital elevado com degrau intermediario
-			_add_natural_stone_platform(container, Vector2(226.0, 238.0), 58.0, "lunar")
-			_add_natural_stone_platform(container, Vector2(328.0, 206.0), 138.0, "lunar")
-			_add_barrier(container, "barrier_w2", Vector2(276.0, 198.0))
-			_add_secret(container, "secret_w2_2", Vector2(342.0, 178.0), Color("#c084fc"))
-			_add_chest(container, "chest_w2_spiritual", "SPIRITUAL", Vector2(338.0, 198.0))
-			_add_relic(container, "relic_w2_astrolabe", Vector2(374.0, 178.0))
+			# Mundo 2 - Fase 2: Segredo 2, Barreira e Reliquia sobre a ponte orbital original (cols 28..33, y=192)
+			_add_barrier(container, "barrier_w2", Vector2(458.0, 184.0))
+			_add_secret(container, "secret_w2_2", Vector2(494.0, 168.0), Color("#c084fc"))
+			_add_relic(container, "relic_w2_astrolabe", Vector2(504.0, 174.0))
 
 		"res://Scenes/world3_stage1.tscn":
 			# Mundo 3 - Fase 1 (Nucleo da Terra): Ferreiro Ignis atras do protagonista (spawn x=96, chao y=272)
@@ -68,20 +63,15 @@ static func attach_to_stage(stage: Node, _player: CharacterBody2D) -> void:
 			_add_natural_stone_platform(container, Vector2(268.0, 240.0), 58.0, "core")
 			_add_natural_stone_platform(container, Vector2(332.0, 208.0), 74.0, "core")
 			_add_portal(container, "challenge_core_survival", path, Vector2(332.0, 202.0))
-			# Alcova vulcanica elevada para Bau Raro e Reliquia 5
-			_add_natural_stone_platform(container, Vector2(540.0, 180.0), 108.0, "core")
-			_add_secret(container, "secret_w3_1", Vector2(534.0, 160.0), Color("#f97316"))
-			_add_chest(container, "chest_w3_rare", "RARE", Vector2(526.0, 174.0))
-			_add_relic(container, "relic_w3_ember", Vector2(564.0, 160.0))
+			# Segredo e Reliquia 5 sobre a ponte vulcanica original (cols 31..37, y=224)
+			_add_secret(container, "secret_w3_1", Vector2(548.0, 200.0), Color("#f97316"))
+			_add_relic(container, "relic_w3_ember", Vector2(556.0, 206.0))
 
 		"res://Scenes/world3_stage2.tscn":
-			# Mundo 3 - Fase 2: Altar da Forja elevado
-			_add_natural_stone_platform(container, Vector2(226.0, 240.0), 58.0, "core")
-			_add_natural_stone_platform(container, Vector2(328.0, 208.0), 138.0, "core")
-			_add_barrier(container, "barrier_w3", Vector2(276.0, 200.0))
-			_add_secret(container, "secret_w3_2", Vector2(342.0, 180.0), Color("#fbbf24"))
-			_add_chest(container, "chest_w3_legendary", "LEGENDARY", Vector2(338.0, 200.0))
-			_add_relic(container, "relic_w3_anvil", Vector2(374.0, 180.0))
+			# Mundo 3 - Fase 2: Segredo, Barreira e Reliquia sobre a ponte de forja original (cols 27..32, y=224)
+			_add_barrier(container, "barrier_w3", Vector2(444.0, 216.0))
+			_add_secret(container, "secret_w3_2", Vector2(480.0, 200.0), Color("#fbbf24"))
+			_add_relic(container, "relic_w3_anvil", Vector2(490.0, 206.0))
 
 		"res://Scenes/world4_stage1.tscn":
 			# Mundo 4 - Fase 1 (Reino Aquatico): Oraculo Maris atras do protagonista (spawn x=96, chao y=288)
@@ -90,29 +80,19 @@ static func attach_to_stage(stage: Node, _player: CharacterBody2D) -> void:
 			_add_natural_stone_platform(container, Vector2(268.0, 256.0), 58.0, "aquatic")
 			_add_natural_stone_platform(container, Vector2(332.0, 224.0), 74.0, "aquatic")
 			_add_portal(container, "challenge_aquatic_kyra", path, Vector2(332.0, 218.0))
-			# Gruta Coral elevada para Bau Comum e Perola Abissal
-			_add_natural_stone_platform(container, Vector2(540.0, 174.0), 108.0, "aquatic")
-			_add_secret(container, "secret_w4_1", Vector2(534.0, 154.0), Color("#06b6d4"))
-			_add_chest(container, "chest_w4_common", "COMMON", Vector2(526.0, 168.0))
-			_add_relic(container, "relic_w4_pearl", Vector2(564.0, 154.0))
+			# Segredo e Reliquia 7 sobre o arco de recife original (cols 34..41, y=144)
+			_add_secret(container, "secret_w4_1", Vector2(600.0, 120.0), Color("#06b6d4"))
+			_add_relic(container, "relic_w4_pearl", Vector2(608.0, 126.0))
 
 		"res://Scenes/world4_stage2.tscn":
-			# Mundo 4 - Fase 2: Templo Abissal elevado
-			_add_natural_stone_platform(container, Vector2(328.0, 176.0), 138.0, "aquatic")
-			_add_barrier(container, "barrier_w4", Vector2(276.0, 168.0))
-			_add_secret(container, "secret_w4_2", Vector2(342.0, 148.0), Color("#06b6d4"))
-			_add_chest(container, "chest_w4_legendary", "LEGENDARY", Vector2(338.0, 168.0))
-			_add_relic(container, "relic_w4_trident", Vector2(374.0, 148.0))
-
-		"res://Scenes/stage_3_depths.tscn":
-			# Mundo 1 - Fase 3: Alcova elevada natural para Barreira Espiritual bonus
-			_add_natural_stone_platform(container, Vector2(262.0, 276.0), 54.0, "depths")
-			_add_natural_stone_platform(container, Vector2(342.0, 246.0), 108.0, "depths")
-			_add_barrier(container, "barrier_w1_bonus", Vector2(312.0, 238.0))
+			# Mundo 4 - Fase 2: Segredo, Barreira e Reliquia sobre as ruinas submersas originais (cols 25..33, y=192)
+			_add_barrier(container, "barrier_w4", Vector2(420.0, 184.0))
+			_add_secret(container, "secret_w4_2", Vector2(464.0, 168.0), Color("#06b6d4"))
+			_add_relic(container, "relic_w4_trident", Vector2(474.0, 174.0))
 
 
 static func add_two_step_portal_platforms(parent: Node, portal_pos: Vector2, biome: String) -> void:
-	# Helper reutilizavel por lunar/core/aquatic_stage para criar escada natural de 2 saltos ate um portal elevado
+	# Helper reutilizavel por lunar/core/aquatic_stage para criar escada natural de 2 saltos ate um portal secreto elevado
 	var deck_y: float = portal_pos.y + 18.0
 	var step1_pos := Vector2(portal_pos.x - 62.0, deck_y + 32.0)
 	var upper_pos := Vector2(portal_pos.x, deck_y)
@@ -134,7 +114,6 @@ static func _add_natural_stone_platform(parent: Node, pos: Vector2, width: float
 	col.one_way_collision = true
 	body.add_child(col)
 
-	# Paleta natural 2.5D especifica do bioma (chanfro iluminado, face rochosa, sombra inferior e detalhe organico)
 	var top_col := Color(0.28, 0.42, 0.60, 1.0)
 	var body_col := Color(0.11, 0.16, 0.27, 0.98)
 	var under_col := Color(0.05, 0.08, 0.14, 0.96)
@@ -167,42 +146,36 @@ static func _add_natural_stone_platform(parent: Node, pos: Vector2, width: float
 			rim_col = Color(0.16, 0.80, 0.88, 0.72)
 
 	var half_w := width * 0.5
-	# Sombra de profundidade 2.5D abaixo da plataforma
 	var drop := ColorRect.new()
 	drop.size = Vector2(width - 6.0, 5.0)
 	drop.position = Vector2(-half_w + 3.0, 6.0)
 	drop.color = Color(0.0, 0.0, 0.0, 0.34)
 	body.add_child(drop)
 
-	# Corpo principal da rocha
 	var base := ColorRect.new()
 	base.size = Vector2(width, 13.0)
 	base.position = Vector2(-half_w, -6.0)
 	base.color = body_col
 	body.add_child(base)
 
-	# Face inferior escurecida (espessura 2.5D)
 	var under := ColorRect.new()
 	under.size = Vector2(width - 4.0, 4.0)
 	under.position = Vector2(-half_w + 2.0, 4.0)
 	under.color = under_col
 	body.add_child(under)
 
-	# Chanfro superior iluminado
 	var top := ColorRect.new()
 	top.size = Vector2(width, 4.0)
 	top.position = Vector2(-half_w, -6.0)
 	top.color = top_col
 	body.add_child(top)
 
-	# Friso mineral sutil no topo
 	var rim := ColorRect.new()
 	rim.size = Vector2(width - 6.0, 1.0)
 	rim.position = Vector2(-half_w + 3.0, -6.0)
 	rim.color = rim_col
 	body.add_child(rim)
 
-	# Pedras/fissuras verticais sutis para visual organico (nunca caixa lisa)
 	var segs: int = maxi(2, int(width / 24.0))
 	for i: int in range(1, segs):
 		var seam := ColorRect.new()
@@ -239,15 +212,6 @@ static func _add_secret(parent: Node2D, secret_id: String, pos: Vector2, accent:
 	sz.accent_color = accent
 	sz.position = pos
 	parent.add_child(sz)
-
-
-static func _add_chest(parent: Node2D, chest_id: String, tier: String, pos: Vector2) -> void:
-	var ch := TreasureChest.new()
-	ch.name = "Chest_%s" % chest_id
-	ch.chest_id = chest_id
-	ch.tier = tier
-	ch.position = pos
-	parent.add_child(ch)
 
 
 static func _add_relic(parent: Node2D, relic_id: String, pos: Vector2) -> void:

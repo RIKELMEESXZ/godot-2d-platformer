@@ -58,11 +58,11 @@ func show_tab(tab_name: String) -> void:
 func _update_header() -> void:
 	var em := ExplorationManager.ensure(get_tree())
 	if summary_label and em:
-		summary_label.text = "TOTAL: %d PCT | SEG: %d/%d | REL: %d/%d | BAÚS: %d/%d" % [
+		summary_label.text = "TOTAL: %d PCT | SEG: %d/%d | REL: %d/%d | DESAFIOS: %d/%d" % [
 			em.get_overall_completion_percent(),
 			em.discovered_secrets.size(), ExplorationCatalog.SECRETS.size(),
 			em.collected_relics.size(), ExplorationCatalog.RELICS.size(),
-			em.opened_chests.size(), ExplorationCatalog.CHESTS.size(),
+			em.completed_challenges.size(), ExplorationCatalog.CHALLENGES.size(),
 		]
 
 
@@ -274,8 +274,7 @@ func _build_map_view() -> void:
 		vbox.add_child(stats1)
 
 		var stats2 := Label.new()
-		stats2.text = "BAÚS: %d/%d | GUIA: %d/%d | DESAFIO: %d/%d" % [
-			int(s["chests"]), int(s["chests_total"]),
+		stats2.text = "GUIA: %d/%d | DESAFIO: %d/%d" % [
 			int(s["npcs"]), int(s["npcs_total"]),
 			int(s["challenges"]), int(s["challenges_total"]),
 		]

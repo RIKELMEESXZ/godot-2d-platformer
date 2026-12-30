@@ -396,24 +396,23 @@ func _grant_reward(coins: int, energy: float, extra_life: bool) -> void:
 func get_world_summary(world_id: String) -> Dictionary:
 	var sec_ids := ExplorationCatalog.get_world_ids_for(ExplorationCatalog.SECRETS, world_id)
 	var rel_ids := ExplorationCatalog.get_world_ids_for(ExplorationCatalog.RELICS, world_id)
-	var chs_ids := ExplorationCatalog.get_world_ids_for(ExplorationCatalog.CHESTS, world_id)
 	var chl_ids := ExplorationCatalog.get_world_ids_for(ExplorationCatalog.CHALLENGES, world_id)
 	var npc_ids := ExplorationCatalog.get_world_ids_for(ExplorationCatalog.NPCS, world_id)
 
 	var sec_done: int = _count_in(sec_ids, discovered_secrets)
 	var rel_done: int = _count_in(rel_ids, collected_relics)
-	var chs_done: int = _count_in(chs_ids, opened_chests)
 	var chl_done: int = _count_in(chl_ids, completed_challenges)
 	var npc_done: int = _count_in(npc_ids, talked_npcs)
 
-	var total: int = sec_ids.size() + rel_ids.size() + chs_ids.size() + chl_ids.size() + npc_ids.size()
-	var done: int = sec_done + rel_done + chs_done + chl_done + npc_done
+	# Etapa 23: Baus removidos das fases; nao entram no denominador de 100% de exploracao (historico opened_chests preservado no save)
+	var total: int = sec_ids.size() + rel_ids.size() + chl_ids.size() + npc_ids.size()
+	var done: int = sec_done + rel_done + chl_done + npc_done
 	var pct: int = int(round((float(done) / maxf(1.0, float(total))) * 100.0))
 	return {
 		"world_id": world_id,
 		"secrets": sec_done, "secrets_total": sec_ids.size(),
 		"relics": rel_done, "relics_total": rel_ids.size(),
-		"chests": chs_done, "chests_total": chs_ids.size(),
+		"chests": 0, "chests_total": 0,
 		"challenges": chl_done, "challenges_total": chl_ids.size(),
 		"npcs": npc_done, "npcs_total": npc_ids.size(),
 		"done": done, "total": total, "percent": pct,

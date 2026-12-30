@@ -133,9 +133,9 @@ const NPCS: Array[Dictionary] = [
 		"challenge_id": "challenge_cavern_precision",
 		"lines": [
 			"BEM-VINDO ÀS CAVERNAS, EXPLORADOR! EU SOU O ANCIÃO LÚMEN.",
-			"AS RUNAS ANTIGAS ESCONDEM CÂMARAS SECRETAS E BAÚS ESQUECIDOS.",
-			"A RAPOSA KYRA SENTE SEGREDOS PRÓXIMOS E PODE QUEBRAR BARREIRAS RÚNICAS COM Q OU R!",
-			"ACEITE A MISSÃO DE EXPLORAÇÃO E ENFRENTE O PORTAL DE DESAFIO ADIANTE."
+			"AS RUNAS ANTIGAS ESCONDEM CÂMARAS SECRETAS E RELÍQUIAS RARAS.",
+			"QUANDO ATIVADA NO MENU, A RAPOSA KYRA SENTE SEGREDOS E ROMPE BARREIRAS RÚNICAS!",
+			"SIGA EM FRENTE PARA EXPLORAR AS CAVERNAS OU SUBA ATÉ O PORTAL DE DESAFIO."
 		],
 		"repeat_lines": [
 			"CONTINUE EXPLORANDO! USE A KYRA PERTO DE BARREIRAS ROXAS PARA LIBERAR RELÍQUIAS."
@@ -165,16 +165,16 @@ const NPCS: Array[Dictionary] = [
 		"name": "FERREIRO IGNIS",
 		"role": "MESTRE DA FORJA",
 		"npc_idx": 2,
-		"quest_id": "q_chest_raider",
+		"quest_id": "q_coin_vault",
 		"challenge_id": "challenge_core_survival",
 		"lines": [
-			"O CALOR DO NÚCLEO FORJOU TESOUROS INCRÍVEIS! EU SOU O FERREIRO IGNIS.",
-			"EXISTEM QUATRO TIPOS DE BAÚS: COMUM, RARO, ESPIRITUAL E LENDÁRIO.",
-			"OS BAÚS ESPIRITUAIS REAGEM À ENERGIA DA KYRA E OS LENDÁRIOS CONCEDEM VIDAS EXTRAS!",
+			"O CALOR DO NÚCLEO FORJOU SEGREDOS INCRÍVEIS! EU SOU O FERREIRO IGNIS.",
+			"ACUMULE MOEDAS PELAS FASES PARA EVOLUIR E CONQUISTAR VIDAS EXTRAS A CADA 100 MOEDAS.",
+			"AS RELÍQUIAS VULCÂNICAS REAGEM À ENERGIA DO NÚCLEO E FORTALECEM SUA JORNADA.",
 			"SE TIVER CORAGEM, ENTRE NO DESAFIO MAGMÁTICO CONTRA O TEMPO."
 		],
 		"repeat_lines": [
-			"CADA BAÚ SÓ PODE SER ABERTO UMA VEZ, MAS AS RECOMPENSAS FICAM SALVAS!"
+			"USE OS PORTAIS DE RETORNO NOS DESAFIOS SEMPRE QUE PRECISAR VOLTAR À FASE!"
 		],
 	},
 	{
@@ -331,17 +331,6 @@ const QUESTS: Array[Dictionary] = [
 		"extra_life": false,
 	},
 	{
-		"id": "q_chest_raider",
-		"category": "TESOURO",
-		"title": "EXPLORADOR DE BAÚS",
-		"desc": "ABRA 4 BAÚS DE TESOURO DIFERENTES.",
-		"goal": 4,
-		"auto_active": true,
-		"reward_coins": 40,
-		"reward_energy": 30.0,
-		"extra_life": false,
-	},
-	{
 		"id": "q_npc_chronicles",
 		"category": "ENCONTROS",
 		"title": "CRÔNICAS DOS MUNDOS",
@@ -371,17 +360,6 @@ const QUESTS: Array[Dictionary] = [
 		"goal": 1,
 		"auto_active": true,
 		"reward_coins": 30,
-		"reward_energy": 35.0,
-		"extra_life": false,
-	},
-	{
-		"id": "q_powerup_collector",
-		"category": "POWER-UPS",
-		"title": "MESTRE DOS POWER-UPS",
-		"desc": "COLETE 3 POWER-UPS PELOS MUNDOS.",
-		"goal": 3,
-		"auto_active": true,
-		"reward_coins": 35,
 		"reward_energy": 35.0,
 		"extra_life": false,
 	},
