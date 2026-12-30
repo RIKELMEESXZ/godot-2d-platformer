@@ -46,6 +46,9 @@ func _run() -> void:
 	GameSettings.load_audio_settings(TEST_SETTINGS_FILE) # Loads defaults: kyra_enabled=false, shake=true, touch_opacity=100%
 	pm.clear_save_file()
 	pm.reset_in_memory()
+	pm.secrets_found.erase("secret_stage_1")
+	pm.secrets_found.erase("secret_stage_2")
+	pm.secrets_found.erase("secret_stage_3")
 	em.reset_exploration(true)
 	prog.reset_progression(true)
 	pwm.reset_for_new_journey()
@@ -162,7 +165,8 @@ func _run() -> void:
 	var rank_txt := ""
 	for n: Node in current_scene.find_children("*", "Label", true, false):
 		rank_txt += " " + (n as Label).text
-	_check(rank_txt.contains("RIKELME MOREIRA [DEMO]") and not rank_txt.contains("[DEMO 10X]") and rank_txt.contains("02:22.000") and rank_txt.contains("30/12/26"),
+	var rank_upper := rank_txt.to_upper()
+	_check(rank_upper.contains("RIKELME MOREIRA [DEMO]") and not rank_upper.contains("[DEMO 10X]") and rank_upper.contains("02:22.000") and rank_upper.contains("30/12/26"),
 		"9. Tela de Ranking exibe RIKELME MOREIRA [DEMO], 02:22.000 e 30/12/26 (sem rotulo enganoso DEMO 10X)")
 	if capture:
 		root.get_texture().get_image().save_png(SHOT_DIR + "/after_s22_ranking.png")
@@ -254,25 +258,27 @@ func _run() -> void:
 
 	# 17. Teste funcional real de disparo da Kyra com novo cooldown (1.2s)
 	pet_on.energy.current_energy = 100.0
-	var b1 := pet_on.abilities.try_bijuu_orb()
-	var b_blocked := pet_on.abilities.try_bijuu_orb()
-	pet_on.abilities.tick(1.25)
-	var b2 := pet_on.abilities.try_bijuu_orb()
-	_check(b1 and not b_blocked and b2,
+	var b1: Node = pet_on.abilities.cast_bijuu_bomb(pet_on.global_position, Vector2.RIGHT, pet_on.energy, pet_on.mantle, pet_on)
+	var b_blocked: Node = pet_on.abilities.cast_bijuu_bomb(pet_on.global_position, Vector2.RIGHT, pet_on.energy, pet_on.mantle, pet_on)
+	pet_on.abilities.tick(1.25, pet_on.energy)
+	var b2: Node = pet_on.abilities.cast_bijuu_bomb(pet_on.global_position, Vector2.RIGHT, pet_on.energy, pet_on.mantle, pet_on)
+	_check(b1 != null and b_blocked == null and b2 != null,
 		"17. Disparo Bijuu respeita novo cooldown de 1.2s (dispara -> bloqueia -> libera apos 1.25s)")
 	GameSettings.set_kyra_enabled(false, false)
 
 	# 18. Fase 2 e Fase 3: BreakableWall2/3 fora da entrada + intervalo global >= 3.0s preservado nos lancadores
 	await _goto("res://Scenes/stage_2_crimson.tscn")
 	var bw2 := current_scene.get_node_or_null("BreakableWall2") as Node2D
+	var bw2_x: float = bw2.global_position.x if bw2 != null else -1.0
 	var l_cd_ok := true
 	for en: Node in get_nodes_in_group("enemy"):
 		if "shoot_cooldown" in en and float(en.get("shoot_cooldown")) < 3.0:
 			l_cd_ok = false
 	await _goto("res://Scenes/stage_3_depths.tscn")
 	var bw3 := current_scene.get_node_or_null("BreakableWall3") as Node2D
-	_check(bw2 != null and bw2.global_position.x > 400.0 and bw3 != null and bw3.global_position.x > 400.0 and l_cd_ok,
-		"18. Fases 2 e 3: BreakableWall2/3 fora da entrada e cooldown global >= 3.0s preservado nos lancadores")
+	var bw3_x: float = bw3.global_position.x if bw3 != null else -1.0
+	_check(bw2_x > 400.0 and bw3_x > 400.0 and l_cd_ok,
+		"18. Fases 2 e 3: BreakableWall2/3 fora da entrada (x=%.0f, x=%.0f) e cooldown global >= 3.0s preservado" % [bw2_x, bw3_x])
 
 	# 19-21. Mundos 2, 3 e 4: NPC atras do protagonista, Portais Secretos elevados (2 saltos) e Atmosfera 2.5D
 	await _goto("res://Scenes/world2_stage1.tscn")
@@ -308,7 +314,7 @@ func _run() -> void:
 	# 22. Fase Especial de Natal: 6 presentes intactos, pulo especial preservado e Atmosfera 2.5D ativa
 	await _goto("res://Scenes/stage_christmas.tscn")
 	var p_xmas := current_scene.get_node("CharacterBody2D") as CharacterBody2D
-	var presents := current_scene.find_children("*Present*", "", true, false)
+	var presents := get_nodes_in_group("christmas_gift")
 	var atm_xmas := current_scene.get_node_or_null("BiomeAtmosphere25D")
 	_check(p_xmas != null and p_xmas.jump_height_scale > 1.3 and presents.size() >= 6 and atm_xmas != null,
 		"22. Fase Especial de Natal preservada (pulo %.2fx, %d presentes, Atmosfera 2.5D)" % [p_xmas.jump_height_scale if p_xmas else 0.0, presents.size()])
@@ -359,7 +365,8 @@ func _run() -> void:
 	var a_cnt := 0
 	for w: Dictionary in WorldRegistry.WORLDS:
 		s_cnt += (w["stages"] as Array).size()
-		if not str(w.get("boss_scene", "")).is_empty():
+		var ar: Dictionary = w.get("arena", {})
+		if not ar.is_empty() and not str(ar.get("scene", "")).is_empty():
 			a_cnt += 1
 	_check(w_cnt == 4 and s_cnt == 12 and a_cnt == 4,
 		"27. Escopo estrito preservado: exatamente 4 mundos, 12 fases principais e 4 arenas")

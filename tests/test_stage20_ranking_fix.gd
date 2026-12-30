@@ -38,13 +38,14 @@ func _run() -> void:
 	if FileAccess.file_exists(TEST_RANKING_FILE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_RANKING_FILE))
 
-	# 1. Reproducao direta do bug original: F2 de Rikelme (864ms) nunca pode exibir "00:00"
+	# 1. Reproducao direta do bug original: tempos sub-segundo e valores oficiais de Rikelme nunca exibem "00:00"
 	var f1_str := GameProgress.format_time_short_ms(OnlineRanking.DEMO_BENCHMARK_S1_MS)
 	var f2_str := GameProgress.format_time_short_ms(OnlineRanking.DEMO_BENCHMARK_S2_MS)
 	var f3_str := GameProgress.format_time_short_ms(OnlineRanking.DEMO_BENCHMARK_S3_MS)
 	var tot_str := GameProgress.format_time_ms(OnlineRanking.DEMO_BENCHMARK_TOTAL_MS)
-	_check(f2_str != "00:00" and f2_str == "00:00.9" and f1_str == "00:01" and f3_str == "00:26" and tot_str == "00:28.230",
-		"1. Rikelme Moreira tempos exibidos sem zeramento: F1=%s F2=%s F3=%s TOTAL=%s" % [f1_str, f2_str, f3_str, tot_str])
+	var subsec_str := GameProgress.format_time_short_ms(864)
+	_check(subsec_str == "00:00.9" and f1_str == "00:43" and f2_str == "00:31" and f3_str == "01:08" and tot_str == "02:22.000",
+		"1. Rikelme Moreira tempos exibidos sem zeramento: F1=%s F2=%s F3=%s TOTAL=%s (subsec=%s)" % [f1_str, f2_str, f3_str, tot_str, subsec_str])
 	_check(GameProgress.format_time_short_ms(0) == "--:--" and GameProgress.format_time_short_ms(-100) == "--:--",
 		"2. Tempo zero ou negativo nunca formatado como 00:00 (%s)" % GameProgress.format_time_short_ms(0))
 
@@ -177,10 +178,10 @@ func _run() -> void:
 					found_zero_txt = true
 				if t.contains("Rikelme Moreira"):
 					found_rikelme = true
-				if t.contains("00:28.230"):
+				if t.contains("02:22.000"):
 					found_precise_total = true
 	_check(found_rikelme and found_precise_total and not found_zero_txt,
-		"12. Tela de Ranking exibe Rikelme Moreira com 00:28.230 e ZERO campos '00:00'")
+		"12. Tela de Ranking exibe Rikelme Moreira com 02:22.000 e ZERO campos '00:00'")
 	if root.size == Vector2i(1280, 720):
 		root.get_texture().get_image().save_png(SHOT_DIR + "/stage20_ranking_fixed.png")
 

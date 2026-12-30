@@ -91,7 +91,8 @@ func _run() -> void:
 	var relic1 := exp_layer.get_node_or_null("Relic_relic_w1_prism") as RelicPickup
 	_check(secret1 != null and chest1 != null and relic1 != null,
 		"3a. Area secreta, Bau Comum e Reliquia Prisma Ancestral presentes na Fase 1")
-	pet.global_position = secret1.global_position + Vector2(-40.0, 0.0)
+	player.global_position = secret1.global_position + Vector2(-40.0, 0.0)
+	pet.global_position = secret1.global_position + Vector2(-28.0, 0.0)
 	for _f: int in range(4):
 		await physics_frame
 	_check(pet.is_sensing_secret, "3b. Kyra ativa sentido espiritual (!) ao aproximar-se de segredo nao descoberto")

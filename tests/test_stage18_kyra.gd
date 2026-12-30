@@ -90,7 +90,7 @@ func _run() -> void:
 	pet.abilities.bijuu_cd = 0.0
 	var orb1 := pet.abilities.cast_bijuu_bomb(pet.global_position, Vector2.RIGHT, pet.energy, pet.mantle, pet)
 	var orb_dup := pet.abilities.cast_bijuu_bomb(pet.global_position, Vector2.RIGHT, pet.energy, pet.mantle, pet)
-	_check(orb1 != null and orb_dup == null and pet.energy.current_energy <= 80.5,
+	_check(orb1 != null and orb_dup == null and pet.energy.current_energy <= (100.0 - PetAbilities.BIJUU_COST + 0.5),
 		"5. Bomba Bijuu dispara projetil, consome energia e respeita recarga")
 
 	# TEST 6: Bomba Bijuu Sobrecarregada (custo superior + splash AoE + recarga)
@@ -98,8 +98,8 @@ func _run() -> void:
 	pet.abilities.super_cd = 0.0
 	var super_orb := pet.abilities.cast_super_bijuu(pet.global_position, Vector2.RIGHT, pet.energy, pet.mantle, pet)
 	var super_dup := pet.abilities.cast_super_bijuu(pet.global_position, Vector2.RIGHT, pet.energy, pet.mantle, pet)
-	_check(super_orb != null and super_dup == null and super_orb.is_super and super_orb.splash_radius > 50.0 and pet.energy.current_energy <= 55.5,
-		"6. Bomba Bijuu Sobrecarregada consome 45 energia, ativa AoE e respeita recarga")
+	_check(super_orb != null and super_dup == null and super_orb.is_super and super_orb.splash_radius > 50.0 and pet.energy.current_energy <= (100.0 - PetAbilities.SUPER_BIJUU_COST + 0.5),
+		"6. Bomba Bijuu Sobrecarregada consome energia, ativa AoE e respeita recarga")
 
 	# TEST 7: Ondas de choque (empurra inimigos, limpa projeteis, respeita recarga)
 	var b_test := preload("res://Scenes/bullet.tscn").instantiate()
