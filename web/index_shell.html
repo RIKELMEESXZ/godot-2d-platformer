@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 	<meta charset="utf-8">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 	<meta name="description" content="Android Cavern — Jogo de plataforma 2D em pixel art desenvolvido na Godot Engine 4.8.">
 	<title>Android Cavern</title>
@@ -523,6 +524,13 @@ window.__acNickBridge = (function () {
 	<script src="$GODOT_URL"></script>
 	<script>
 const GODOT_CONFIG = $GODOT_CONFIG;
+const __acPckName = (GODOT_CONFIG.executable || 'index') + '.pck';
+const __acPckSize = (GODOT_CONFIG.fileSizes && GODOT_CONFIG.fileSizes[__acPckName]) || 0;
+const __acBustedPack = __acPckName + '?v=1.24.1-' + __acPckSize;
+GODOT_CONFIG.mainPack = __acBustedPack;
+if (GODOT_CONFIG.fileSizes && __acPckSize > 0) {
+	GODOT_CONFIG.fileSizes[__acBustedPack] = __acPckSize;
+}
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 const engine = new Engine(GODOT_CONFIG);
 
