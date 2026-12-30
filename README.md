@@ -1,283 +1,118 @@
-<div align="center">
-
 # Android Cavern
 
-**Jogo de plataforma 2D subterrâneo com personagens 3D→2D e cenários modernos, desenvolvido na Godot Engine 4.8.**
+🎮 **Jogue diretamente no navegador (Desktop e Celular):**  
+👉 **https://rikelmeesxz.github.io/godot-2d-platformer/**
 
-[![Jogar no Navegador](https://img.shields.io/badge/▶_JOGAR_NO_NAVEGADOR-GitHub_Pages-3DDC84?style=for-the-badge)](https://rikelmeesxz.github.io/godot-2d-platformer/)
+**Versão atual:** `v1.24.0` — *Reconstrução Controlada dos Quatro Mundos*  
+**Engine:** Godot Engine 4.8 (GDScript) | **Desenvolvedor:** `RK7 TTS`
 
-![Godot 4.8](https://img.shields.io/badge/Godot%20Engine-4.8-478CBF?logo=godotengine&logoColor=white)
-![GDScript](https://img.shields.io/badge/Language-GDScript-355570)
-![Art Style](https://img.shields.io/badge/Art%20Style-2D%20Moderno%20%7C%203D%E2%86%922D-153460)
-![Platform](https://img.shields.io/badge/Platform-Desktop%20%7C%20Web%20%7C%20Mobile%20Touch-2ea44f)
-
-<br>
-
-![Android Cavern — Gameplay na Caverna Azul](docs/images/android_cavern_banner.png)
-
-</div>
+![Menu Principal — Android Cavern v1.24.0](docs/images/s24_main_menu.png)
 
 ---
 
-## Jogar Agora
+## Sobre o Jogo
 
-Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte a **teclado no computador** e **controles virtuais touchscreen em celulares e tablets**:
-
-- **Link oficial:** https://rikelmeesxz.github.io/godot-2d-platformer/
+**Android Cavern** é um jogo de plataforma 2D clássico com exploração, combate corpo a corpo, segredos, desafios opcionais e quatro mundos temáticos distintos — construído sobre a base limpa da `v1.17.0`, com cenários abertos, responsivos e sem poluição de blocos frágeis, baús ou obstáculos artificiais.
 
 ---
 
-## Novidades — Etapa 17 (`v1.17.0` — Expansão Multimundos, Superfície Lunar, Moedas, Crescimento, Escudo, Stomp, D-Pad e Procedural)
+## Os Quatro Mundos (12 Fases + 4 Arenas de Chefes)
 
-- **Sistema Multimundos e Seleção de Mundos (`Scenes/world_select.tscn` + `Scripts/world_registry.gd`):** novo botão **`MUNDOS`** no Menu Principal reunindo os mundos da aventura:
-  - **Mundo 1 — Cavernas Subterrâneas *(Completo: 3 fases + Arena do Senhor do Santuário)*:** preservado e enriquecido com moedas douradas, crescimento, escudo, pulo sobre inimigos e Portal Secreto.
-  - **Mundo 2 — Superfície Lunar *(Completo e 100% jogável: 3 fases + Arena Lunar)*:** baixa gravidade (`0,56x`), 3 fases exclusivas (**2-1 Crateras da Lua**, **2-2 Plataformas Orbitais** e **2-3 Cidadela Estelar**), 3 novos inimigos 3D originais (**Drone Lunar**, **Saltador Alienígena** e **Sentinela Cósmica**), 2 trilhas chiptune lunares exclusivas (`bgm_world2_lunar.wav` e `bgm_world2_boss.wav`) e o chefe exclusivo **Guardião Orbital (`9 HP`, 3 fases, intervalo global `>= 3,0s`)**, concedendo o selo **CONQUISTADOR LUNAR**.
-  - **Mundo 3 — Núcleo da Terra** e **Mundo 4 — Abismo Aquático:** planejados na arquitetura (`WorldRegistry`) e marcados de forma transparente como **`EM BREVE`** para as próximas subetapas (`17B` e `17C`), sem fases vazias ou incompletas.
-- **Economia de Moedas (`100 moedas = +1 vida extra`):** moedas douradas animadas (`Scenes/coin.tscn`), separadas dos **24 Cristais Energéticos**, com contador próprio na HUD, preservação de moedas excedentes ao ganhar vida extra e bloqueio de vidas extras em modo Treino/Revanche.
-- **Forma Ampliada (`NORMAL` → `AMPLIADO`):** ao acumular moedas na fase (`15` moedas) ou atingir o marco de 100 moedas já com 5 vidas, o protagonista cresce (`1,25×`) com verificação de segurança contra tetos baixos (`test_move`) e absorve **1 impacto** de inimigo/projétil (encolhendo com `1,0s` de invulnerabilidade sem perder vida).
-- **Sistema de Espada & Escudo + Pulo sobre Inimigos (*Stomp*):**
-  - **Escudo Frontal (`V` / `K` no teclado ou botão virtual no touchscreen):** bloqueia ataques e projéteis vindos da frente com barra de energia finita (`1,6s`), recarga gradual e *guard-break* (`1,2s`), sem invulnerabilidade permanente.
-  - **Stomp (Pulo sobre Inimigos):** cair sobre inimigos pisáveis (*Patrulheiro Clássico*, *Patrulheiro Terrestre*, *Voador*, *Drone Lunar*, *Saltador Alienígena*) aplica `1` de dano com quique (`-215 px/s`) sem ferir o jogador; inimigos blindados (*Sentinela Escudada*, *Atirador*, *Sentinela Cósmica*) e chefes bloqueiam o *stomp*.
-- **Controles Clássicos Reformulados (`Scenes/touch_controls.tscn`):** **D-Pad completo em 4 direções** (`↑`, `↓`, `←`, `→`) à esquerda e **Espada**, **Escudo**, **Pulo**, **Dash** e **Pausa** à direita, com multitoque real e zero sobreposição.
-- **Portais Secretos Animados (`Scenes/secret_portal.tscn`):** vórtice animado na Fase 1 conectando diretamente à Superfície Lunar (e portal de retorno em `2-1`), preservando moedas e cristais sem alterar o ranking oficial da campanha.
-- **Protótipo de Fase Aleatória com Seed (`Scenes/procedural_stage.tscn`):** gerador determinístico por seed numérica com módulos garantidamente completáveis nos biomas **Caverna** e **Lunar**, permitindo jogar a mesma seed ou sortear novas.
-- **Diagnóstico Técnico do Ranking Global ([docs/RANKING_GLOBAL_ANALISE.md](docs/RANKING_GLOBAL_ANALISE.md)):** análise completa explicando por que o GitHub Pages (estático) mantém o ranking local hoje e comparando Supabase (já estruturado em `supabase/`), Cloudflare Workers + D1, Firebase e API própria.
+| Mundo | Fases Principais | Chefe (9 HP, 3 Fases) | Destaque |
+|---|---|---|---|
+| **1 — Cavernas Subterrâneas** | 1-1 Caverna Azul, 1-2 Gruta Carmesim, 1-3 Profundezas | **Senhor do Santuário** | 24 Cristais Energéticos, passagens secretas e exploração clássica |
+| **2 — Superfície Lunar** | 2-1 Crateras da Lua, 2-2 Plataformas Orbitais, 2-3 Cidadela Estelar | **Guardião Orbital** | Baixa gravidade (`0.56×`), saltos amplos e inimigos espaciais |
+| **3 — Núcleo da Terra** | 3-1 Cavernas de Lava, 3-2 Forja Vulcânica, 3-3 Coração Magmático | **Titã Magmático** | Gêiseres vulcânicos, lava, pontes sólidas e golens de obsidiana |
+| **4 — Reino Aquático** | 4-1 Recife Submerso, 4-2 Ruínas Afundadas, 4-3 Fossa Abissal | **Leviatã Abissal** | Física subaquática (`0.24×`), nado livre e mergulho controlado |
 
-| Menu Principal (`v1.17.0` + `MUNDOS`) | Seleção de Mundos (Mundo 1 & 2 Jogáveis) |
-| :---: | :---: |
-| ![Menu Principal v1.17.0](docs/images/stage17_main_menu.png) | ![Seleção de Mundos](docs/images/stage17_world_select.png) |
-
-| Mundo 2 — Superfície Lunar (Baixa Gravidade) | Arena Lunar — Chefe Guardião Orbital |
-| :---: | :---: |
-| ![Mundo 2 Superfície Lunar](docs/images/stage17_world2_lunar.png) | ![Chefe Guardião Orbital](docs/images/stage17_world2_boss.png) |
-
-| Controles D-Pad 4-Direções + Escudo + Moedas | Protótipo de Fase Aleatória com Seed |
-| :---: | :---: |
-| ![Controles D-Pad e Escudo](docs/images/stage17_controls_dpad_shield.png) | ![Fase Procedural com Seed](docs/images/stage17_procedural.png) |
+### Conteúdos Especiais
+- **Fase Especial de Natal:** acessível diretamente pelo menu principal, independente da campanha e do ranking, com neve, 6 presentes, música natalina e pulo especial (`2×` toque rápido / `4×` segurar).
+- **Fases Procedurais por Seed:** gerador determinístico nos quatro biomas (Caverna, Lunar, Núcleo e Aquático).
+- **4 Desafios Opcionais:** salas de desafio próprias (1 por mundo), todas equipadas com **Portal de Retorno Inicial** (sair imediatamente sem recompensa) e **Portal de Retorno Final** (vitória sem duplicação).
 
 ---
 
-## Novidades — Etapa 16 (`v1.16.0` — Créditos, Versão Oficial e Polimento Mobile)
+## Galeria Real do Jogo (`v1.24.0`)
 
-- **Tela de Créditos Reformulada ([Scenes/titlescream.tscn](Scenes/titlescream.tscn)):** identidade retrô preservada exibindo **Desenvolvedor: `RK7 TTS`**, campos de nomes de equipe/colaboradores organizados em branco para preenchimento futuro, atribuição CC BY 3.0 do mascote Android e a **versão oficial `v1.16.0`** alimentada diretamente pela constante única `GameProgress.GAME_VERSION` (`project.godot` + `Scripts/progress_manager.gd`).
-- **Correção de Sobreposição Mobile no Shell Web (`web/index_shell.html`):** posicionamento geométrico responsivo do botão `TELA CHEIA`, que se posiciona automaticamente na faixa inferior em telas com margem vertical (`1280×720`, `1920×1080`, `720×1280`, `1024×768`) e muda para ícone compacto na faixa lateral direita fora do canvas em telas largas `>= 2:1` (como `844×390` e `1680×720`), eliminando a sobreposição sobre o botão `VOLTAR`.
-- **Isolamento Completo da Revanche do Senhor do Santuário:** iniciar, perder todas as vidas ou vencer a Revanche nunca desbloqueia a Fase 2 ou Fase 3, nunca apaga o save oficial e nunca altera o ranking da campanha — preservando o recorde próprio da Revanche e conquistas legítimas.
+| Seleção dos 4 Mundos | Menu de Desafios e Conquistas |
+|---|---|
+| ![Seleção de Mundos](docs/images/s24_world_select.png) | ![Desafios e Conquistas](docs/images/s24_challenges_menu.png) |
 
-| Tela de Créditos (`v1.16.0` — `RK7 TTS`) | Desafios com Isolamento da Revanche |
-| :---: | :---: |
-| ![Tela de Créditos v1.16.0](docs/images/tela_creditos.png) | ![Desafios e Conquistas](docs/images/desafios_conquistas.png) |
+| Menu de Exploração — Missões | Menu de Exploração — Mapa Visual |
+|---|---|
+| ![Exploração Missões](docs/images/s24_exploration_quests.png) | ![Exploração Mapa](docs/images/s24_exploration_map.png) |
 
----
+| Mundo 1 — Caverna Azul | Mundo 2 — Superfície Lunar |
+|---|---|
+| ![Fase 1 Caverna Azul](docs/images/s24_stage1_cavern.png) | ![Mundo 2 Lunar](docs/images/s24_world2_lunar.png) |
 
-## Novidades — Etapa 15 (Evolução de Gameplay, Áudio Dinâmico e Desafios)
+| Mundo 3 — Núcleo da Terra | Mundo 4 — Reino Aquático |
+|---|---|
+| ![Mundo 3 Núcleo](docs/images/s24_world3_core.png) | ![Mundo 4 Aquático](docs/images/s24_world4_aquatic.png) |
 
-- **Dash Energético & Sobrecarga de Cristais:** novo impulso horizontal (`Shift` / `C` no teclado ou botão virtual `⚡` no touchscreen) com rastro luminoso, invulnerabilidade tática e barra de recarga integrada à HUD. Os **24 Cristais Energéticos** agora aceleram a recarga do Dash (de `0,85 s` até `0,55 s`) e, a partir de 4 cristais, desbloqueiam o **Golpe Sobrecarregado** logo após o Dash (dano ampliado contra inimigos comuns, preservando exatamente o balanceamento de `9 HP` do chefe final).
-- **Trilha Sonora Dinâmica por Bioma & `AudioManager`:** 5 composições chiptune originais em loop para Menu Principal, Caverna Azul, Gruta Carmesim, Profundezas Subterrâneas e Batalha do Senhor do Santuário (com escalonamento dinâmico de intensidade nas fases do chefe), além de mixer independente de **Música** e **Efeitos** em `Opções`.
-- **Novo Inimigo 3D (*Sentinela Escudada*) e Elementos Interativos:** patrulheiro blindado (`3 HP`) que bloqueia golpes frontais com escudo energético (exigindo saltar por cima ou usar o Dash para acertar o núcleo nas costas), **Plataformas Frágeis** que tremem, desabam e regeneram, e **Paredes Rachadas Secretas** quebráveis pela espada nas 3 fases.
-- **Seleção de Fases, Revanche do Chefe & 8 Conquistas Persistentes (`Scenes/stage_select.tscn`):** tela `DESAFIOS` no Menu Principal permitindo rejogar fases desbloqueadas, enfrentar o Senhor do Santuário em modo **Revanche** com recorde próprio (isolado da campanha e do ranking principal) e desbloquear **8 medalhas persistentes** com notificações *toast* in-game.
-- **Otimização Mobile/Web & Modo de Qualidade Visual:** detecção mobile cross-browser unificada, preset **Qualidade Visual** (`AUTO` / `ALTO` / `LEVE`) nas Opções, HUD com contagem O(1) sem alocação por frame, pools seguros de SFX/partículas para WebAudio e feedback háptico opcional no mobile.
-
-| Desafios, Revanche e 8 Conquistas | Sentinela Escudada 3D e Plataforma Frágil |
-| :---: | :---: |
-| ![Desafios e Conquistas](docs/images/desafios_conquistas.png) | ![Sentinela Escudada 3D na Fase 2](docs/images/sentinela_escudada_3d.png) |
-
----
-
-## Sobre o Projeto
-
-**Android Cavern** é um jogo de plataforma 2D retrô-moderno inspirado na atmosfera das fases subterrâneas clássicas de *Super Mario World*. Você controla uma versão modernizada (renderizada em 3D para sprites 2D) do robô verde do Android em uma expedição contínua por **três regiões subterrâneas conectadas**, pela **Arena do Senhor do Santuário** e por uma **Fase Especial de Natal** independente, enfrentando obstáculos de precisão, inimigos, combate corpo a corpo, sistema de cinco vidas com checkpoints e cronômetro de speedrun por fase.
-
-O projeto combina cenários 2D modernos com personagens e inimigos pré-renderizados em 3D com iluminação PBR e contorno nítido em resolução interna preservada de `640 × 320` (filtro `Nearest` e `Pixel Snap`), paralaxe exclusiva por bioma, rochas estratificadas com bevels e sombras suaves de ambiente, reflexos luminosos, shaders leves compatíveis com WebGL 2.0, iluminação dinâmica (`PointLight2D` / `CanvasModulate`) e suporte completo para **Desktop** e **Web** (computadores e celulares).
-
----
-
-## As Três Regiões Subterrâneas
-
-A jornada avança progressivamente para níveis mais profundos do mundo subterrâneo, conectados por portais de transição dentro do próprio cenário (com bloqueio de progressão que impede pular fases antes de concluir a anterior):
-
-### 1. Fase 1 — Caverna Azul (`Scenes/Main.tscn`)
-Região introdutória modernizada com rochas estratificadas em tons safira, paralaxe exclusiva com cachoeiras subterrâneas ao fundo, musgo bioluminescente, cristais azuis com reflexos no piso, raios volumétricos sutis, sombras suaves de ambiente, obstáculos clássicos e checkpoints até a passagem carmesim.
-
-![Fase 1 — Caverna Azul](docs/images/fase_1_caverna_azul.png)
-
-### 2. Fase 2 — Gruta Carmesim (`Scenes/stage_2_crimson.tscn`)
-Região vulcânica de desafio intermediário com rochas basálticas detalhadas, cascatas de magma no horizonte, veios incandescentes, cristais vermelhos e alaranjados com reflexos no piso, névoa térmica sutil (`cavern_atmosphere.gdshader`), brasas flutuantes, sequências de saltos exigentes, esteiras, ventos e inimigos até o portal abissal.
-
-![Fase 2 — Gruta Carmesim](docs/images/fase_2_gruta_carmesim.png)
-
-### 3. Fase 3 — Profundezas Subterrâneas (`Scenes/stage_3_depths.tscn`) e Arena do Chefe (`Scenes/sanctuary_boss_arena.tscn`)
-Região mais profunda e desafiadora da expedição, com alvenaria antiga esculpida, arcos góticos subterrâneos, correntes suspensas, monolitos e braseiros rúnicos que antecipam o Santuário, iluminação violeta/azul localizada, partículas arcanas e o Portal do Santuário.
-
-![Fase 3 — Profundezas Subterrâneas](docs/images/fase_3_profundezas.png)
-
-### Chefe Final — Senhor do Santuário (`Scenes/sanctuary_lord.tscn` e `Scenes/boss_hud.tscn`)
-- **Arena Exclusiva Modernizada (`Scenes/sanctuary_boss_arena.tscn`):** catedral subterrânea antiga em pixel art (`sanctuary_arena_bg.png`) com arcos abobadados, inscrições rúnicas pulsantes (`rune_pulse.gdshader`), colunas esculpidas, iluminação azul, roxa e dourada reativa às fases do chefe, condutores de energia nas extremidades, plataformas flutuantes rúnicas, piso de obsidiana com reflexos (`sanctuary_floor_reflection.gdshader`) e partículas flutuantes.
-
-![Arena do Senhor do Santuário](docs/images/arena_senhor_do_santuario.png)
-- **Três Fases de Batalha (`9` HP rebalanceados):** **Fase 1 — Despertar** (`9..7` HP, `Orb Sombrio` + `Avanço do Guardião`), **Fase 2 — Ira** (`6..4` HP, `Onda Sísmica` com alerta visual + cadência mais intensa) e **Fase 3 — Desespero** (`3..1` HP, `Salto Teleporte + Impacto` com coluna luminosa de aviso), todas com sinais visuais claros e efeitos sonoros exclusivos.
-- **Proporção 1:3 e Travessia por Salto na Arena:** exclusivamente dentro da arena do chefe, o protagonista possui aproximadamente **1/3 da altura visual do Senhor do Santuário** (mantendo a escala original nas Fases 1–3) e pode **saltar por cima e atravessar o chefe nos dois sentidos** (esquerda ↔ direita) sem travar, enquanto os ataques ativos do chefe (`DASH`, `Onda Sísmica`, `DIVE` e `BossOrb`) continuam causando dano normalmente.
-- **Regra Global de Projéteis Preservada:** o chefe utiliza `ProjectileCooldown`, garantindo intervalo mínimo real de `3,0s` entre projéteis (sem rajadas e sem reinício indevido em mudanças de fase ou pausas).
-- **HUD Dedicada e Conclusão Integrada:** barra de vida animada (`9/9`) com nome do chefe e indicador de fase sem sobrepor os controles touchscreen; ao ser derrotado, encerra a Fase 3 (contabilizando o tempo da luta dentro da Fase 3, sem criar uma 4ª fase) e conduz à tela final `journey_complete.tscn`. Em caso de Game Over na Fase 3/Chefe, a tela permite retornar diretamente ao checkpoint da Fase 3 com 5 vidas.
-
----
-
-## Fase Especial de Natal (`Scenes/stage_christmas.tscn`)
-
-Acessível diretamente pelo botão **`FASE DE NATAL`** no Menu Principal — mesmo sem ter concluído a campanha principal — esta fase temática independente leva o jogador a uma caverna nevada sob aurora boreal, decorada com árvores iluminadas, cordões de luzes, pontes de bengala doce, postes festivos, neve caindo em partículas, **6 presentes colecionáveis**, **6 cristais de gelo**, obstáculos de espinhos de gelo, inimigos modernizados e **trilha sonora natalina chiptune em loop** (arranjo de domínio público de *Jingle Bells*, respeitando a opção de áudio do jogo).
-
-- **Isolamento Total da Campanha:** jogar, morrer, reiniciar ou concluir a Fase de Natal **nunca altera nem sobrescreve** o progresso salvo, as vidas, os cristais ou o ranking de speedrun da campanha principal.
-- **Suporte Completo:** compatível com teclado, controles touchscreen mobile e tela de pausa, com painel comemorativo de conclusão e retorno direto ao Menu Principal.
-
-| Início da Fase Especial de Natal | Chegada à Árvore Estrela (Meta) |
-| :---: | :---: |
-| ![Fase Especial de Natal — Início](docs/images/fase_especial_natal.png) | ![Fase Especial de Natal — Meta](docs/images/fase_especial_natal_meta.png) |
+| Controles Touchscreen e Portal Contextual (`844×390`) | Ranking e Créditos (`v1.24.0`) |
+|---|---|
+| ![Controles Mobile Portal](docs/images/s24_mobile_844x390_portal.png) | ![Ranking](docs/images/s24_ranking.png) |
 
 ---
 
 ## Principais Funcionalidades
 
-### Personagem Principal (`Scenes/character_body_2d.tscn`)
-- Versão modernizada do **mascote verde do Android** (pré-renderizada em 3D para sprites 2D com materiais metálicos, contorno nítido e transparência preservada em `pastas/modern_chars/android_3d_sheet.png`) com animações completas (`idle`, `walk`, `jump`, `fall`, `attack`, `hurt` e `death`).
-- Movimentação responsiva com aceleração, fricção, **Coyote Time**, **Jump Buffer** e **altura variável de pulo**, efeito sonoro de salto e leve tremor de câmera em impactos, preservando exatamente a física e a caixa de colisão originais.
-- **Sistema de Combate Corpo a Corpo (`Scripts/character_body_2d.gd` e `Scripts/combat_vfx.gd`):** golpe direcional com efeito de corte 3D (`android_slash_3d.png`) acionado por `X` ou pelo botão virtual `⚔` (no chão ou durante o salto), com recarga de `0,30s`, proteção contra dano duplicado no mesmo ataque, faíscas de impacto e efeitos sonoros retrô.
-- **Dash Energético e Sobrecarga de Cristais:** impulso horizontal (`Shift` / `C` ou botão `⚡`) com rastro luminoso, esquiva tática e recarga reduzida conforme os cristais coletados (`0,85s` até `0,55s`), armando o **Golpe Sobrecarregado** (`2` de dano em inimigos comuns) a partir de 4 cristais.
-- Breve **invulnerabilidade visual pós-respawn** ao retornar a um checkpoint.
-
-### Inimigos, Sistema de Vida e Obstáculos
-- **Sprites 3D Modernizados (`pastas/modern_chars/`):** todos os 5 tipos de inimigos comuns e o chefe final possuem sprites 2D gerados a partir de modelos 3D com silhuetas distintas, sombreamento consistente e animações dedicadas (`walk`/`fly`, `attack`/`shoot`/`block`, `hurt` e `death`).
-- **Sentinela Escudada (`Scenes/shielded_sentinel.tscn`):** inimigo blindado (`3` HP) com escudo frontal energético que bloqueia ataques de frente e exige saltar por cima ou usar o Dash para atingir o núcleo vulnerável nas costas.
-- **Plataformas Frágeis (`Scenes/crumbling_platform.tscn`) e Paredes Secretas (`Scenes/breakable_wall.tscn`):** plataformas que tremem ao pisar, desabam e regeneram após `2,8s`, além de paredes rachadas quebráveis por golpes de espada.
-- **Sistema Unificado de Vida e Barra Visual (`Scripts/enemy_health.gd` e `Scenes/enemy_health_bar.tscn`):** todos os inimigos comuns possuem vida configurável (`2` pontos de vida), barra visual compacta acima do sprite exibida ao receber dano, animações de impacto/derrota e partículas ao serem derrotados.
-- **Patrulheiro Terrestre (`Scenes/ground_patroller.tscn`):** patrulha plataformas detectando bordas e obstáculos, com detecção de proximidade do jogador.
-- **Inimigo Voador (`Scenes/flying_enemy.tscn`):** movimentação aérea suave em patrulha com aproximação controlada quando o jogador entra no alcance.
-- **Inimigo Patrulheiro Clássico (`Scenes/character_body_2d_enemy.tscn`):** patrulha plataformas detectando bordas e paredes via `RayCast2D`.
-- **Inimigo Atirador (`Scenes/character_body_2d_bullet_enemy.tscn` e `Scenes/bullet.tscn`):** detecta o jogador e dispara projéteis com controle centralizado e estrito de cadência (intervalo de `3,0s` entre disparos consecutivos nas três fases).
-- **Espinhos (`Scenes/spike.tscn`):** consomem uma vida ao contato.
-- **Jump Pads (`Scenes/jump_pad.tscn`):** plataformas elásticas que impulsionam o personagem para cima.
-- **Esteiras Rolantes (`Scenes/conveyor_area_2d.tscn` e `Scenes/conveyor_area_2d__1.tscn`):** aplicam velocidade horizontal contínua.
-- **Correntes de Vento (`Scenes/wind.tscn` e `Scenes/wind_area_2d.tscn`):** geram empuxo vertical para atravessar trechos elevados.
-
-### Cristais Energéticos Colecionáveis (`Scenes/energy_crystal.tscn` e `Scripts/energy_crystal.gd`)
-- **24 Cristais Energéticos** em pixel art (8 por fase) distribuídos em rotas principais e trechos de desafio pelas três regiões subterrâneas, com animação de brilho, flutuação suave, iluminação discreta, partículas e som de coleta.
-- **Persistência Integrada:** cristais coletados são salvos automaticamente junto ao progresso (Desktop e Web), não reaparecem após respawn ou recarregamento e são exibidos ao vivo na HUD (`X/8` por fase) e no resumo da tela de conclusão da jornada (`CRISTAIS: X/24`).
-
-### Sistema de Vidas, Checkpoints, Transições e Salvamento Automático (`Scripts/progress_manager.gd` e `Scripts/stage_transition.gd`)
-- **Cinco Vidas com Restauração por Fase:** toda nova jornada começa com exatamente **5 vidas** exibidas em corações na HUD. Cada morte válida desconta exatamente 1 vida (com trava contra colisões simultâneas) e reposiciona o personagem no último checkpoint ativado. Ao avançar para uma nova fase (Fase 2 ou Fase 3), as vidas são restauradas automaticamente para **5** uma única vez após o carregamento da fase.
-- **Game Over (`Scenes/gameover.tscn`):** acionado quando as 5 vidas se esgotam; selecionar `TENTAR NOVAMENTE` inicia uma nova jornada completa com 5 vidas a partir do início.
-- **Transição Visual de Portal (`Scripts/stage_transition.gd` e `pastas/audio/sfx_portal.wav`):** ao atravessar a porta de saída, os controles são travados contra acionamentos duplicados, o cronômetro da fase pausa imediatamente, um efeito de energia de portal com `fade-out` e som retrô é reproduzido, a próxima fase é carregada somente após a animação e revelada com `fade-in` antes de liberar os controles.
-- **Checkpoints Automáticos e Intermediários (`Scenes/checkpoint.tscn`):** ao carregar cada nova fase, o checkpoint inicial da fase é ativado automaticamente como ponto de retorno (impedindo respawn na fase anterior), além dos totens intermediários distribuídos ao longo dos mapas.
-- **Salvamento Automático (`user://save_progress.json`):** salva automaticamente ao ativar checkpoints, coletar cristais, perder uma vida (mantendo a jornada) ou avançar de fase, preservando fase atual, checkpoint, vidas, cristais, fases concluídas e tempos individuais de cada fase.
-  - **Desktop:** salvo em `user://` do sistema operacional com proteção contra arquivos corrompidos ou incompletos.
-  - **Web:** persistido via `IndexedDB` da Godot Web com espelho em `localStorage` *(sujeito à limpeza de dados do site ou modo anônimo do navegador)*.
-
-### Interfaces, HUD e Controles Mobile
-
-| Menu Principal | HUD, Vidas, Checkpoint e Cronômetro |
-| :---: | :---: |
-| ![Menu Principal do Android Cavern](docs/images/android_cavern_menu.png) | ![HUD mostrando vidas, fase, inimigos e cronômetro](docs/images/hud_vidas_cronometro.png) |
-
-| Tela de Pausa | Controles Touchscreen (Mobile) |
-| :---: | :---: |
-| ![Tela de Pausa](docs/images/tela_pausa.png) | ![Controles touchscreen no celular](docs/images/controles_touchscreen_mobile.png) |
-
-- **Menu Principal (`Scenes/MainMenu.tscn`):** cenário subterrâneo com paralaxe, cristais e protagonista 3D animado; exibe `CONTINUAR` + `NOVO JOGO` (com confirmação) quando há progresso salvo, além de **`FASE DE NATAL`** (acesso direto à fase temática independente), **`DESAFIOS`** (Seleção de Fases, Revanche do Chefe e 8 Conquistas), `RANKING`, `OPÇÕES`, `CRÉDITOS` e `SAIR` *(oculto na Web)*.
-- **HUD Dinâmica (`Scenes/hud.tscn`):** independente da câmera (`CanvasLayer`), adapta sua paleta à região atual (`Caverna Azul`, `Gruta Carmesim` ou `Profundezas Subterrâneas`) exibindo vidas, barra de energia do Dash, nome da fase, cristais energéticos coletados (`X/8`), inimigos derrotados (contagem O(1)) e cronômetro.
-- **Tela de Pausa (`Scenes/pause_menu.tscn`):** ativada por `Esc` ou pelo botão `||`, interrompe jogabilidade, dano e cronômetro mantendo a HUD visível, com `CONTINUAR`, `REINICIAR FASE` (preservando vidas e checkpoint atual) e `MENU PRINCIPAL`.
-- **Tela de Opções (`Scenes/options_menu.tscn`):** ajustes reais e persistentes de **Áudio (Efeitos)** (`ALTO`, `MÉDIO`, `MUDO`), **Música (Trilha)** (`ALTO`, `MÉDIO`, `BAIXO`, `MUDO`), **Qualidade Visual** (`AUTO`, `ALTO`, `LEVE` para otimização mobile/Web), modo de tela (Janela / Tela Cheia), tamanho de janela (`1x`, HD, Full HD), escala pixel art (Inteira / Proporcional) e V-Sync.
-
-### Sistema de Ranking por Fase (Speedrun)
-
-![Tela de Ranking Global do Android Cavern](docs/images/tela_ranking.png)
-
-O jogo conta com a arquitetura completa de **cronômetro individual por fase e ranking de speedrun** integrada ao progresso:
-
-- **Cronômetro Individual por Fase e Total (`00:00.000`):** contabiliza separadamente o tempo jogável da **Fase 1**, **Fase 2** e **Fase 3** (excluindo pausas e animações de transição de portal) e soma os três valores para o tempo total da campanha.
-- **Tela de Conclusão da Jornada (`Scenes/journey_complete.tscn`):** apresenta ilustração exclusiva em pixel art do santuário subterrâneo (`pastas/ui/victory_sanctuary_bg.png`) com um detalhe secreto escondido para jogadores atentos, protagonista Android em destaque, tempo total, tempos individuais das três fases, cristais coletados (`X/24`), campo de nome com suporte a acentos, espaços e teclado virtual nativo no Android (`3–16` caracteres) e botões para ranking, nova jornada e menu principal.
-- **Tela de Ranking por Fase (`Scenes/ranking.tscn` e `Scripts/ranking_client.gd`):** exibe `POS`, `JOGADOR`, `FASE 1`, `FASE 2`, `FASE 3`, `TOTAL` e `DATA` (com layout adaptável em 2 linhas para telas móveis estreitas e retrocompatibilidade `--:--` para registros antigos), ordenado pelo menor tempo total com persistência local automática (Desktop + Web `localStorage`) e suporte a sincronização online.
-- **Backend Supabase (`supabase/`):** o repositório inclui a migração SQL PostgreSQL com RLS (`supabase/migrations/001_speedrun_ranking.sql`), as Edge Functions `submit-run` e `get-ranking` e o guia de implantação (`supabase/README.md`). Para ativar o servidor global em produção, basta configurar a URL e a chave pública (`anon`) do projeto Supabase em `Scripts/ranking_client.gd`.
+- **Movimentação e Combate:** Corrida responsiva, pulo variável (Coyote Time + Jump Buffer), **Espada**, **Escudo Frontal** com barra de energia e *guard-break*, **Dash Energético** e **Stomp** (pisar em inimigos).
+- **Progressão Clássica:** `5` vidas iniciais, checkpoints automáticos, `100 moedas = +1 vida extra`, **Forma Ampliada** por moedas (`1,25×`, absorve 1 impacto) e `24` Cristais Energéticos.
+- **Portais entre Mundos:** 5 portais secretos posicionados em áreas naturalmente elevadas das fases, com interação intencional no teclado (`W`/`↑`) e no celular (D-Pad `↑` e botão contextual discreto `PORTAL` exibido somente ao lado do portal).
+- **Feedback Tátil (Vibração Mobile):** opção persistente `VIBRAÇÃO (MOBILE): ATIVADA / DESATIVADA` em `OPÇÕES`, com durações curtas calibradas (`10–50 ms` + padrão comemorativo ao vencer chefes) e agrupamento anti-excesso. Compatível com Android nativo e Web Vibration API sem causar erros em computadores.
+- **Ranking e Persistência:** salvamento automático local (Desktop e Web `localStorage`), tela de Ranking com tempos por fase (incluindo o registro `[DEMO]` de **Rikelme Moreira** em `00:43 / 00:31 / 01:08 = 02:22.000`, `30/12/2026`) e isolamento total dos modos Treino/Revanche/Natal.
+- **Áudio Dinâmico:** trilhas originais para os 4 mundos, 4 chefes, menu e Natal com controles independentes de **Efeitos (SFX)** e **Música**.
 
 ---
 
 ## Controles
 
 ### Computador (Teclado)
-
 | Ação | Teclas |
-| --- | --- |
-| Mover para a esquerda | `←` (Seta Esquerda) ou `A` |
-| Mover para a direita | `→` (Seta Direita) ou `D` |
-| Pular *(altura variável)* | `Z` ou `↑` (Seta para Cima) |
-| Atacar (Espada) | `X` |
-| Defender (Escudo Frontal) | `V` ou `K` |
-| Dash Energético *(esquiva + sobrecarga)* | `Shift` ou `C` |
-| Mirar ataque / Entrar em Portais Secretos | `↑` / `W` e `↓` |
-| Pausar / Continuar | `Esc` |
+|---|---|
+| Mover / Nadar | `A` / `D` ou `←` / `→` |
+| Interagir com Portais / NPCs / Subir na Água | `W` ou `↑` |
+| Mergulhar na Água | `S` ou `↓` |
+| Pular (toque curto / longo) | `Espaço` ou `Z` |
+| Atacar (Espada) | `X` ou `J` |
+| Defender (Escudo) | `V` ou `K` |
+| Dash Energético | `Shift` ou `C` |
+| Pausar / Voltar | `Esc` |
 
-### Celulares e Tablets (Touchscreen)
-
-Os controles virtuais em pixel art aparecem automaticamente em dispositivos com tela sensível ao toque (com suporte a multitoque simultâneo para **Chrome Android**, **Opera Android**, tablets e dispositivos híbridos) e permanecem ocultos em computadores sem touchscreen:
-
-| Botão | Posição na Tela | Ação |
-| :---: | --- | --- |
-| `↑` `↓` `←` `→` (D-Pad) | Canto inferior esquerdo | Movimentação, mira vertical e interação com Portais Secretos |
-| `⚔` (Espada) | Canto inferior direito (interno) | Atacar *(mesma ação `attack` do teclado)* |
-| `🛡` (Escudo) | Acima da Espada | Defesa frontal com energia finita *(mesma ação `shield`)* |
-| `⚡` (Dash) | Acima do Pulo | Dash Energético *(mesma ação `dash` do teclado)* |
-| `↑` (Pulo) | Canto inferior direito (externo) | Pular *(suporta altura variável, Jump Buffer e Coyote Time)* |
-| `\|\|` (Pausa) | Canto superior direito (abaixo da HUD) | Pausar e retomar a partida |
+### Celular e Tablet (Touchscreen Web)
+- **Esquerda:** D-Pad de 4 direções (`←`, `→`, `↑` interagir/nadar, `↓` mergulhar).
+- **Direita:** Botões dedicados de **Espada**, **Escudo**, **Pulo** e **Dash**, além de **Pausa** no canto superior direito.
+- **Botão Contextual:** aparece discretamente na base central **apenas** quando o jogador está próximo a um portal ou explorador.
 
 ---
 
-## Tecnologias Utilizadas
+## Como Executar Localmente
 
-- **Engine:** [Godot Engine 4.8](https://godotengine.org/) (`4.8.stable`)
-- **Linguagem:** GDScript
-- **Renderização:** `Forward Plus` (Desktop) e `GL Compatibility` / `WebGL 2.0` (Web, sem `SharedArrayBuffer` / Thread Support desativado para compatibilidade direta com GitHub Pages)
-- **Resolução e Gráficos:** Viewport interno `640 × 320`, filtro `Nearest`, `Pixel Snap` 2D, `stretch/mode = viewport`, `aspect = keep`, escala inteira no Desktop e proporcional na Web
-- **Backend de Ranking (opcional/configurável):** Supabase (PostgreSQL + Edge Functions em Deno/TypeScript)
-
----
-
-## Como Executar o Projeto Localmente
-
-1. Instale a **Godot Engine 4.8** em [godotengine.org](https://godotengine.org/).
-2. Clone o repositório:
+1. Instale a **Godot Engine 4.8**.
+2. Clone o repositório e selecione a branch `develop`:
    ```bash
    git clone https://github.com/RIKELMEESXZ/godot-2d-platformer.git
+   cd godot-2d-platformer
+   git checkout develop
    ```
-3. Abra o **Project Manager** da Godot Engine 4.8.
-4. Clique em **Import** (*Importar*), selecione o arquivo `project.godot` na pasta clonada e clique em **Import & Edit**.
-5. Pressione **`F5`** (ou clique em **Play**) para executar o jogo a partir do Menu Principal.
+3. Abra `project.godot` na Godot 4.8 e pressione `F5` (ou execute a suíte automatizada `tests/test_stage24_4world_reconstruction.gd`).
 
 ---
 
-## Estrutura do Projeto
+## Documentação e Histórico
 
-```text
-.
-├── Scenes/          # Cenas (.tscn): menus, 3 fases, arena do chefe, jogador, inimigos, HUD, pausa, ranking e touch
-├── Scripts/         # Scripts GDScript (.gd): física, combate, ambientação, ProgressManager, RankingClient e interfaces
-├── Shaders/         # Shaders leves WebGL 2.0 (atmosfera/névoa, brilho rúnico e reflexo no piso da arena)
-├── pastas/          # Sprites 3D→2D (modern_chars/), Fase de Natal (christmas/), cenários modernos 2D, fontes, tema UI e áudio retrô
-├── web/             # Shell HTML responsivo para exportação Web (detecção cross-browser de toque e tela cheia)
-├── supabase/        # Migração SQL, Edge Functions (submit-run / get-ranking) e instruções de deploy do ranking
-├── docs/images/     # Capturas reais do jogo usadas nesta documentação (ignoradas pela Godot via docs/.gdignore)
-├── cenasfim/        # Recursos preservados da tela original de Game Over
-├── export_presets.cfg # Preset de exportação Web (GL Compatibility, sem threads)
-├── project.godot    # Configurações principais do projeto Godot 4.8
-└── README.md        # Documentação principal do repositório
-```
+- [Contexto Permanente](docs/CONTEXTO_PERMANENTE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Balanceamento](docs/BALANCEAMENTO.md)
+- [Arquitetura](docs/ARQUITETURA.md)
+- [Análise de Ranking Global](docs/RANKING_GLOBAL_ANALISE.md)
+- Histórico de versões arquivadas (`v1.18.0`–`v1.23.0`): preservado integralmente na branch `backup/pre-restore-v1.23.0` e em `docs/historico_v1.23.0/`.
 
 ---
 
-## Créditos e Licenças
+## Créditos e Atribuições
 
-- **Desenvolvedor:** **RK7 TTS**
-- **Versão atual:** `v1.17.0` *(exibida diretamente na tela **CRÉDITOS** dentro do jogo via `GameProgress.GAME_VERSION`)*
-- A tela de créditos interna (`Scenes/titlescream.tscn`) está organizada para futuras atribuições de equipe/colaboradores, preservando o recurso original `pastas/letras.png` no repositório.
-
-### Atribuição do Mascote Android (CC BY 3.0)
-
-O robô Android presente no jogo é reproduzido ou modificado a partir de trabalho criado e compartilhado pelo Google e utilizado de acordo com os termos descritos na licença [Creative Commons Attribution 3.0 (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/).
-
-Este é um projeto independente e não possui afiliação, patrocínio ou endosso oficial do Google LLC.
+- **Desenvolvedor:** `RK7 TTS`
+- **Mascote Android (CC BY 3.0):** O robô Android é reproduzido ou modificado a partir de trabalho criado e compartilhado pelo Google e utilizado de acordo com os termos descritos na licença [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Projeto independente, sem afiliação oficial com o Google.
