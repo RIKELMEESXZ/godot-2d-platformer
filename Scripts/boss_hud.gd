@@ -9,8 +9,8 @@ extends CanvasLayer
 @onready var fill_bar: ColorRect = $Root/TopCenter/BossPanel/Content/BarFrame/FillBar
 @onready var banner_label: Label = $Root/BannerLabel
 
-var max_hp: int = 18
-var current_hp: int = 18
+var max_hp: int = 9
+var current_hp: int = 9
 var displayed_ratio: float = 1.0
 var lag_ratio: float = 1.0
 

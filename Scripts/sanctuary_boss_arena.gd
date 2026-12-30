@@ -1,6 +1,6 @@
 extends Node2D
 
-const ARENA_SPAWN: Vector2 = Vector2(104.0, 248.0)
+const ARENA_SPAWN: Vector2 = Vector2(104.0, 252.0)
 
 @onready var player: CharacterBody2D = $CharacterBody2D
 @onready var boss: CharacterBody2D = $SanctuaryLord

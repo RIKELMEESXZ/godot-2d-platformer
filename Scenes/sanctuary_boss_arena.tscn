@@ -239,7 +239,8 @@ scale_amount_max = 2.2
 color = Color(0.86, 0.78, 1, 0.42)
 
 [node name="CharacterBody2D" parent="." instance=ExtResource("3_player")]
-position = Vector2(104, 248)
+position = Vector2(104, 252)
+scale = Vector2(1.65, 1.65)
 
 [node name="SanctuaryLord" parent="." instance=ExtResource("4_boss")]
 position = Vector2(492, 230)

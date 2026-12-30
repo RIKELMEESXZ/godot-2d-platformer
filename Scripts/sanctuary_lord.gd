@@ -30,7 +30,7 @@ enum State {
 	DEFEATED,
 }
 
-@export var max_health: int = 18
+@export var max_health: int = 9
 @export var arena_floor_y: float = ARENA_FLOOR_Y
 @export var shoot_cooldown: float = ProjectileCooldown.GLOBAL_MIN_INTERVAL:
 	get:
@@ -87,7 +87,7 @@ func _ready() -> void:
 	if hurtbox:
 		hurtbox.add_to_group("enemy_hurtbox")
 	if contact_area:
-		contact_area.body_entered.connect(_on_hazard_body_entered)
+		contact_area.body_entered.connect(_on_contact_body_entered)
 	if shockwave_area:
 		shockwave_area.body_entered.connect(_on_hazard_body_entered)
 	_set_shockwave_active(false)
@@ -546,6 +546,20 @@ func _on_health_died() -> void:
 	if anim and anim.has_animation("death"):
 		anim.play("death")
 	boss_defeated.emit()
+
+
+func _on_contact_body_entered(body: Node2D) -> void:
+	if is_dead or current_state == State.INTRO or current_state == State.PHASE_SHIFT:
+		return
+	if not body.is_in_group("player"):
+		return
+	# Permitir que o jogador salte por cima e atravesse o chefe sem ficar preso ou morrer por sobreposicao passiva.
+	# Dano de contato ocorre somente durante ataques fisicos ativos (DASH/SLAM/DIVE) quando o jogador esta na zona de impacto.
+	if current_state not in [State.DASH, State.SLAM, State.DIVE]:
+		return
+	if body is CharacterBody2D and not (body as CharacterBody2D).is_on_floor() and body.global_position.y < global_position.y + 8.0:
+		return
+	_on_hazard_body_entered(body)
 
 
 func _on_hazard_body_entered(body: Node2D) -> void:
