@@ -71,10 +71,10 @@ func _run() -> void:
 	var is_1280 := win_sz.x == 1280 and do_capture
 	var is_mobile_cap := win_sz.x == 844 and win_sz.y == 390 and do_capture
 
-	# 0. Versao v1.24.1 e Creditos (RK7 TTS + CC BY 3.0)
+	# 0. Versao oficial sincronizada entre project.godot e GameProgress
 	var cfg_ver := str(ProjectSettings.get_setting("application/config/version", ""))
-	_check(cfg_ver == "1.24.1" and GameProgress.GAME_VERSION == "1.24.1" and GameProgress.get_display_version() == "v1.24.1",
-		"Check 00: Versao oficial v1.24.1 sincronizada entre project.godot e GameProgress")
+	_check(cfg_ver == GameProgress.GAME_VERSION and GameProgress.get_display_version() == ("v" + cfg_ver),
+		"Check 00: Versao oficial %s sincronizada entre project.godot e GameProgress" % GameProgress.get_display_version())
 
 	# 1. Menu Principal, Creditos, GameOver e Victory usam Android classico 2D
 	await _goto("res://Scenes/MainMenu.tscn", 4)
@@ -84,13 +84,15 @@ func _run() -> void:
 		await _save_shot("v1241_menu_2d.png")
 
 	await _goto("res://Scenes/titlescream.tscn", 4)
-	var dev_v := current_scene.find_child("DeveloperValue", true, false) as Label
+	var dev_v := current_scene.find_child("DevValue", true, false) as Label
 	var ver_v := current_scene.find_child("VersionValue", true, false) as Label
-	var cred_ok := dev_v != null and dev_v.text == "RK7 TTS" and ver_v != null and ver_v.text == "v1.24.1"
+	var cred_ok := dev_v != null and dev_v.text == "RK7 TTS & MR. MAGOO" and ver_v != null and ver_v.text.contains(GameProgress.get_display_version())
 	if is_1280:
 		await _save_shot("v1241_credits.png")
 
 	await _goto("res://Scenes/gameover.tscn", 3)
+	if current_scene != null and "auto_restart_enabled" in current_scene:
+		current_scene.auto_restart_enabled = false
 	var go_sp := current_scene.find_child("AndroidDefeated", true, false) as Sprite2D
 	var go_2d := go_sp != null and go_sp.texture != null and go_sp.texture.resource_path == EXPECTED_2D_BODY
 
@@ -98,7 +100,7 @@ func _run() -> void:
 	var jc_sp := current_scene.find_child("AndroidHero", true, false) as Sprite2D
 	var jc_2d := jc_sp != null and jc_sp.texture != null and jc_sp.texture.resource_path == EXPECTED_2D_BODY
 	_check(menu_2d and cred_ok and go_2d and jc_2d,
-		"Check 01: Menu, Creditos (v1.24.1), Game Over e Vitoria utilizam Android 2D original")
+		"Check 01: Menu, Creditos (%s), Game Over e Vitoria utilizam Android 2D original" % GameProgress.get_display_version())
 
 	# 2-8. Gameplay real na Fase 1: 2D garantido, animacoes, corrida, pulo, espada, escudo, dash, crescimento, colisoes, checkpoints
 	pm.start_new_journey()

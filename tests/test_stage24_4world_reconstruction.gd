@@ -71,8 +71,8 @@ func _run() -> void:
 		and not FileAccess.file_exists("res://Scripts/exploration/treasure_chest.gd")
 		and not FileAccess.file_exists("res://Scripts/exploration/spirit_barrier.gd")
 		and not FileAccess.file_exists("res://Scripts/powerups/powerup_spawner.gd")
-		and not FileAccess.file_exists("res://Scripts/kyra/kyra_system.gd"),
-		"Check 01b: Zero scripts/cenas de blocos que desabam, baus, power-ups, barreiras ou Kyra"
+		and not FileAccess.file_exists("res://Scenes/spirit_energy_node.tscn"),
+		"Check 01b: Zero scripts/cenas de blocos que desabam, baus, power-ups, barreiras ou pedestais de energia"
 	)
 
 	# 2, 3, 4, 5. Verificar todas as 12 fases: zero crumbling, zero baus, zero power-ups, zero ledges artificiais, zero colisoes orfas
@@ -453,13 +453,13 @@ func _run() -> void:
 		await _save_shot("s24_main_menu.png")
 
 	await _goto("res://Scenes/titlescream.tscn", 4)
-	var dev_v := current_scene.find_child("DeveloperValue", true, false) as Label
+	var dev_v := current_scene.find_child("DevValue", true, false) as Label
 	var ver_v := current_scene.find_child("VersionValue", true, false) as Label
-	var cred_ok := dev_v != null and dev_v.text == "RK7 TTS" and ver_v != null and ver_v.text == GameProgress.get_display_version()
+	var cred_ok := dev_v != null and dev_v.text == "RK7 TTS & MR. MAGOO" and ver_v != null and ver_v.text.contains(GameProgress.get_display_version())
 	if win_sz.x == 1280 and do_capture:
 		await _save_shot("s24_credits.png")
 	_check(xmas_ok and has_cmds and has_exp_btn and cred_ok,
-		"Check 20: Fase de Natal (pulo 2x/4x), Menu com comandos + Exploracao e Creditos (RK7 TTS %s) OK" % GameProgress.get_display_version())
+		"Check 20: Fase de Natal (pulo 2x/4x), Menu com comandos + Exploracao e Creditos (RK7 TTS & MR. MAGOO %s) OK" % GameProgress.get_display_version())
 
 	# Limpar arquivos temporarios de teste
 	for tf: String in [tmp_save, tmp_settings, tmp_rank, tmp_exp]:

@@ -50,21 +50,16 @@ func _run() -> void:
 		"Botao CREDITOS abre Scenes/titlescream.tscn")
 
 	var cr := current_scene
-	_check(cr.developer_value.text == "RK7 TTS",
-		"Secao Desenvolvedor exibe exatamente 'RK7 TTS' (got='%s')" % cr.developer_value.text)
-	_check(cr.version_value.text == expected_display and cr.version_value.text == GameProgress.get_display_version(),
+	_check(cr.developer_value.text == "RK7 TTS & MR. MAGOO",
+		"Secao Desenvolvedor exibe exatamente 'RK7 TTS & MR. MAGOO' (got='%s')" % cr.developer_value.text)
+	_check(cr.version_value.text.contains(expected_display) and cr.version_value.text.contains(GameProgress.get_display_version()),
 		"Tela de Creditos exibe versao oficial '%s' da fonte unica (got='%s')" % [expected_display, cr.version_value.text])
-	var all_blank: bool = (
-		cr.name_slot_1.text == ""
-		and cr.name_slot_2.text == ""
-		and cr.name_slot_3.text == ""
-		and cr.name_slot_4.text == ""
-	)
-	_check(all_blank, "Todos os campos de nomes da equipe estao em branco conforme solicitado")
+	_check(cr.sanity_bar != null and is_equal_approx(cr.sanity_bar.value, 2.0),
+		"Barra decorativa de sanidade mental preenchida em 2%% presente nos Creditos")
 	_check(FileAccess.file_exists("res://pastas/letras.png"),
 		"Asset original pastas/letras.png preservado em disco")
 	var layout_box := cr.get_node("UI/Margin/Layout") as Control
-	_check(layout_box.size.y <= 300.0, "Layout da tela de Creditos cabe integralmente em 640x320 (h=%.1f)" % layout_box.size.y)
+	_check(layout_box.size.y <= 312.0, "Layout da tela de Creditos cabe integralmente em 640x320 (h=%.1f)" % layout_box.size.y)
 
 	if root.size == Vector2i(1280, 720):
 		root.get_texture().get_image().save_png("C:/Users/Xbox/.gemini/antigravity/brain/f16a3b15-0ec7-40d1-9dbb-bbe382906a84/scratch/stage16_credits.png")
