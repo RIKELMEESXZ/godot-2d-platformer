@@ -28,6 +28,14 @@ func configure_for_mascot(spec: Dictionary) -> void:
 		_player_mantle_aura.color = mantle_aura_color
 
 
+func _exit_tree() -> void:
+	if is_mounted and is_instance_valid(_player):
+		_player.set_meta("kyra_mounted", false)
+		_player.set_meta("kyra_speed_mult", 1.0)
+		_player.set_meta("kyra_jump_mult", 1.0)
+	is_mounted = false
+
+
 func bind(player: CharacterBody2D, pet: Node2D) -> void:
 	_player = player
 	_pet = pet

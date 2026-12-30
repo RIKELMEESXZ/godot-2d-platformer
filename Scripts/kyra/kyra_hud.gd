@@ -17,6 +17,11 @@ const ASTRAL_TEX: Texture2D = preload("res://pastas/mascots/astral_sheet.png")
 
 var _pet: PetController = null
 var _bound_mascot_id: String = ""
+var _last_state_txt: String = ""
+var _last_evo_txt: String = ""
+var _last_en_txt: String = ""
+var _last_skills_txt: String = ""
+var _last_bar_w: float = -1.0
 
 
 func bind_pet(pet: Node) -> void:
@@ -74,30 +79,35 @@ func _refresh() -> void:
 	var status_txt := _pet.get_status_label()
 
 	if state_label:
-		state_label.text = "%s: %s" % [m_name, status_txt]
-		if _pet.mantle and _pet.mantle.is_active:
-			state_label.add_theme_color_override("font_color", Color("#fbbf24"))
-		elif _pet.abilities and _pet.abilities.is_baryon_active:
-			state_label.add_theme_color_override("font_color", Color("#fb7185"))
-		elif _pet.mount_ctrl and _pet.mount_ctrl.is_mounted:
-			state_label.add_theme_color_override("font_color", Color("#3ddc84"))
-		else:
-			state_label.add_theme_color_override("font_color", accent)
+		var next_state := "%s: %s" % [m_name, status_txt]
+		if next_state != _last_state_txt:
+			_last_state_txt = next_state
+			state_label.text = next_state
+			if _pet.mantle and _pet.mantle.is_active:
+				state_label.add_theme_color_override("font_color", Color("#fbbf24"))
+			elif _pet.abilities and _pet.abilities.is_baryon_active:
+				state_label.add_theme_color_override("font_color", Color("#fb7185"))
+			elif _pet.mount_ctrl and _pet.mount_ctrl.is_mounted:
+				state_label.add_theme_color_override("font_color", Color("#3ddc84"))
+			else:
+				state_label.add_theme_color_override("font_color", accent)
 
 	if evo_label:
-		if _pet.evolution.is_evolved():
-			evo_label.text = "MONTARIA" if (_pet.mount_ctrl and _pet.mount_ctrl.is_mounted) else "EVO OK [G]"
-			evo_label.add_theme_color_override("font_color", Color("#3ddc84"))
-		else:
-			evo_label.text = "EVO %d/%d" % [_pet.evolution.evolution_coins, PetEvolution.COINS_REQUIRED]
-			evo_label.add_theme_color_override("font_color", Color("#fde047"))
+		var next_evo := ("MONTARIA" if (_pet.mount_ctrl and _pet.mount_ctrl.is_mounted) else "EVO OK [G]") if _pet.evolution.is_evolved() else ("EVO %d/%d" % [_pet.evolution.evolution_coins, PetEvolution.COINS_REQUIRED])
+		if next_evo != _last_evo_txt:
+			_last_evo_txt = next_evo
+			evo_label.text = next_evo
+			evo_label.add_theme_color_override("font_color", Color("#3ddc84") if _pet.evolution.is_evolved() else Color("#fde047"))
 
 	var ratio := _pet.energy.get_ratio()
 	if bar_fill and bar_bg:
 		var full_w := maxf(1.0, bar_bg.size.x)
 		if full_w <= 2.0:
 			full_w = 138.0
-		bar_fill.size.x = full_w * ratio
+		var next_w := roundf(full_w * ratio)
+		if next_w != _last_bar_w:
+			_last_bar_w = next_w
+			bar_fill.size.x = next_w
 		if _pet.mantle and _pet.mantle.is_active:
 			bar_fill.color = Color("#fbbf24")
 		elif _pet.abilities and _pet.abilities.is_baryon_active:
@@ -106,8 +116,14 @@ func _refresh() -> void:
 			bar_fill.color = accent
 
 	if energy_label:
-		energy_label.text = "EN %d/%d" % [int(round(_pet.energy.current_energy)), int(_pet.energy.max_energy)]
+		var next_en := "EN %d/%d" % [int(round(_pet.energy.current_energy)), int(_pet.energy.max_energy)]
+		if next_en != _last_en_txt:
+			_last_en_txt = next_en
+			energy_label.text = next_en
 
 	if skills_label:
 		var mode_tag := "F:MANTO" if _pet.evolution.is_evolved() else ("F:BARYON" if _pet.mascot_id == "kyra" else "F:FÚRIA")
-		skills_label.text = "Q:ATK E:SUP R:OND %s" % mode_tag
+		var next_sk := "Q:ATK E:SUP R:OND %s" % mode_tag
+		if next_sk != _last_skills_txt:
+			_last_skills_txt = next_sk
+			skills_label.text = next_sk

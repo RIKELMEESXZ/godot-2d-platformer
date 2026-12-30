@@ -15,8 +15,8 @@ const SFX_EVOLVE: AudioStreamWAV = preload("res://pastas/audio/sfx_kyra_evolve.w
 const SFX_MANTLE: AudioStreamWAV = preload("res://pastas/audio/sfx_kyra_mantle.wav")
 
 const FOLLOW_OFFSET_X: float = 26.0
-const FOLLOW_SMOOTH: float = 6.5
-const RECOVERY_TELEPORT_DIST: float = 220.0
+const FOLLOW_SMOOTH: float = 6.8
+const RECOVERY_TELEPORT_DIST: float = 190.0
 const PET_BASE_SCALE: Vector2 = Vector2(0.56, 0.56)
 const MOUNT_BASE_SCALE: Vector2 = Vector2(0.68, 0.68)
 const PIXEL_PET_SCALE: Vector2 = Vector2(0.95, 0.95)
@@ -123,8 +123,16 @@ func _physics_process(delta: float) -> void:
 	mantle.tick(delta)
 	energy.tick_passive(delta, abilities.is_baryon_active)
 
-	if not player.input_locked:
-		_handle_player_commands()
+	if player.input_locked:
+		# Durante portais/transicoes, desmontar com seguranca e acompanhar suavemente sem travar em paredes/portais
+		if mount_ctrl.is_mounted:
+			mount_ctrl.dismount(true)
+		global_position = global_position.lerp(player.global_position + Vector2(-facing_dir * 16.0, -4.0), 1.0 - exp(-8.0 * delta))
+		_update_animation()
+		queue_redraw()
+		return
+
+	_handle_player_commands()
 
 	if mount_ctrl.is_mounted:
 		facing_dir = 1.0 if player.look_dir.x >= 0.0 else -1.0
@@ -180,6 +188,16 @@ func force_safe_dismount() -> void:
 		mount_ctrl.dismount(true)
 
 
+func recover_to_player() -> void:
+	force_safe_dismount()
+	if not is_instance_valid(player):
+		return
+	var p_face := 1.0 if player.look_dir.x >= 0.0 else -1.0
+	facing_dir = p_face
+	global_position = player.global_position + Vector2(-p_face * FOLLOW_OFFSET_X, -4.0)
+	teleported_to_player.emit()
+
+
 func absorb_natural_energy(amount: float, biome: String = "") -> float:
 	if energy == null:
 		return 0.0
@@ -219,8 +237,9 @@ func _update_companion_follow(delta: float) -> void:
 	var p_face := 1.0 if player.look_dir.x >= 0.0 else -1.0
 	var target := player.global_position + Vector2(-p_face * FOLLOW_OFFSET_X, -4.0 + sin(_time * 2.6) * 2.2)
 	var dist := global_position.distance_to(player.global_position)
+	var fell_below_player := (global_position.y - player.global_position.y) > 48.0
 
-	if dist > RECOVERY_TELEPORT_DIST:
+	if dist > RECOVERY_TELEPORT_DIST or fell_below_player:
 		global_position = target
 		CombatVFX.spawn_portal_burst(self, global_position, mascot_spec.get("accent", NaturalEnergy.get_biome_color(current_biome)))
 		teleported_to_player.emit()
@@ -253,6 +272,10 @@ func _update_animation() -> void:
 
 
 func _draw() -> void:
+	# Sombra suave de contato para leitura de profundidade sem custo de textura
+	var sw := 8.5 if (evolution != null and evolution.is_evolved()) else 6.0
+	draw_rect(Rect2(-sw, 1.5, sw * 2.0, 2.0), Color(0.0, 0.0, 0.0, 0.28))
+
 	var accent: Color = mascot_spec.get("accent", Color("#ff9838"))
 	if abilities and abilities.is_baryon_active:
 		accent = Color("#ef4444")

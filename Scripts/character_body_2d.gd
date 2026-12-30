@@ -14,17 +14,18 @@ const GROWN_2D_OFFSET: Vector2 = Vector2(0.0, -5.0)
 @onready var AttackArea2D: Area2D = $Attack/Sprite2D/AttackArea2D
 
 const MAX_SPEED: float = 150.0
-const ACCELERATION: float = 18.5
-const FRICTION: float = 22.5
+const ACCELERATION: float = 20.0
+const FRICTION: float = 24.5
 const JUMP_HEIGHT: float = -250.0
 const GRAVITY: float = 870.0
 const jump_pad_height: float = -500.0
 
-const COYOTE_TIME: float = 0.10
-const JUMP_BUFFER_TIME: float = 0.10
+const COYOTE_TIME: float = 0.11
+const JUMP_BUFFER_TIME: float = 0.11
+const WALL_COYOTE_TIME: float = 0.09
 const JUMP_CUT_MULTIPLIER: float = 0.60
 const INVULNERABILITY_DURATION: float = 0.80
-const ATTACK_COOLDOWN: float = 0.30
+const ATTACK_COOLDOWN: float = 0.28
 const DASH_SPEED: float = 340.0
 const DASH_DURATION: float = 0.16
 const DASH_COOLDOWN_BASE: float = 0.85
@@ -45,7 +46,7 @@ var look_dir: Vector2 = Vector2.RIGHT
 
 var TotalAttackDuration: float = 0.24
 var Attack_duration_timer: float = 0.0
-var attack_distance: float = 12.0
+var attack_distance: float = 14.0
 var attack_damage: int = 1
 var conveyor_velocity: float = 0.0
 var wind_velocity: Vector2 = Vector2.ZERO
@@ -73,6 +74,8 @@ var _was_on_floor: bool = true
 var _land_squash_tween: Tween = null
 var _air_jumps_left: int = 1
 var _wall_slide_active: bool = false
+var _wall_coyote_timer: float = 0.0
+var _last_wall_normal_x: float = 0.0
 var _footstep_timer: float = 0.0
 var _combo_step: int = 0
 var _combo_window_timer: float = 0.0
@@ -256,11 +259,16 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2(_dash_dir * DASH_SPEED, 0.0)
 		_dash_ghost_timer -= delta
 		if _dash_ghost_timer <= 0.0:
-			_dash_ghost_timer = 0.04
+			_dash_ghost_timer = 0.045 if GameSettings.is_low_perf_mode() else 0.04
 			_spawn_dash_afterimage()
 		move_and_slide()
+		if is_on_wall() and _dash_timer > 0.04:
+			# Evita ficar pressionando a parede durante o Dash
+			_dash_timer = 0.0
+			velocity.x = 0.0
 		_attack_logic(delta)
 		_animation(_dash_dir)
+		queue_redraw()
 		return
 
 	if water_mode:
@@ -283,17 +291,22 @@ func _physics_process(delta: float) -> void:
 		_animation(x_input)
 		return
 
-	# Coyote Time, Jump Buffer, Pulo Duplo, Wall Slide e Wall Jump
+	# Coyote Time, Jump Buffer, Pulo Duplo, Wall Slide e Wall Jump (com janela de parede tolerante)
 	if is_on_floor():
 		_coyote_timer = COYOTE_TIME
 		_air_jumps_left = 1
 		_wall_slide_active = false
+		_wall_coyote_timer = 0.0
 	else:
 		_coyote_timer = maxf(0.0, _coyote_timer - delta)
 
 	_wall_slide_active = (not is_on_floor()) and is_on_wall_only() and velocity.y > 0.0
 	if _wall_slide_active:
-		velocity.y = minf(velocity.y, 68.0)
+		velocity.y = minf(velocity.y, 66.0)
+		_wall_coyote_timer = WALL_COYOTE_TIME
+		_last_wall_normal_x = get_wall_normal().x
+	elif _wall_coyote_timer > 0.0:
+		_wall_coyote_timer = maxf(0.0, _wall_coyote_timer - delta)
 
 	if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_up"):
 		_jump_buffer_timer = JUMP_BUFFER_TIME
@@ -308,11 +321,15 @@ func _physics_process(delta: float) -> void:
 			_coyote_timer = 0.0
 			CombatVFX.play_jump_sfx(self)
 			GameSettings.trigger_haptic_event("jump")
-		elif _wall_slide_active:
-			var wn := get_wall_normal()
-			velocity.x = wn.x * 168.0
+		elif _wall_slide_active or _wall_coyote_timer > 0.0:
+			var wn_x := get_wall_normal().x if _wall_slide_active else _last_wall_normal_x
+			if absf(wn_x) < 0.1:
+				wn_x = -1.0 if look_dir.x >= 0.0 else 1.0
+			velocity.x = wn_x * 168.0
 			velocity.y = JUMP_HEIGHT * 0.92 * jump_height_scale
+			look_dir.x = signf(wn_x)
 			_wall_slide_active = false
+			_wall_coyote_timer = 0.0
 			_jump_buffer_timer = 0.0
 			CombatVFX.play_jump_sfx(self)
 			GameSettings.trigger_haptic_event("jump")
@@ -331,6 +348,13 @@ func _physics_process(delta: float) -> void:
 	if (Input.is_action_just_released("jump") or Input.is_action_just_released("ui_up")) and velocity.y < -100.0:
 		velocity.y *= cut_mult
 
+	# Correcao suave de quina no teto: impede travar em quinas por 2-3 px durante salto ascendente
+	if velocity.y < -40.0 and test_move(global_transform, Vector2(0.0, -2.0)):
+		if not test_move(global_transform.translated(Vector2(3.0, 0.0)), Vector2(0.0, -2.0)):
+			global_position.x += 3.0
+		elif not test_move(global_transform.translated(Vector2(-3.0, 0.0)), Vector2(0.0, -2.0)):
+			global_position.x -= 3.0
+
 	velocity.y += (GRAVITY * gravity_scale) * delta if wind_velocity.y == 0.0 else 0.0
 	velocity.x += conveyor_velocity
 	velocity += wind_velocity * 60.0 * delta
@@ -345,6 +369,16 @@ func _physics_process(delta: float) -> void:
 		_footstep_timer = 0.06
 	_attack_logic(delta)
 	_animation(x_input)
+	queue_redraw()
+
+
+func _draw() -> void:
+	# Sombra suave de contato no solo (apenas visual 2D leve, melhora leitura espacial sem custo de textura)
+	if is_on_floor() and not water_mode:
+		var sw := 6.5 if is_grown else 5.2
+		draw_rect(Rect2(-sw, 3.0, sw * 2.0, 2.0), Color(0.0, 0.0, 0.0, 0.32))
+	elif not water_mode:
+		draw_rect(Rect2(-3.2, 4.0, 6.4, 1.5), Color(0.0, 0.0, 0.0, 0.16))
 
 
 func grant_brief_invuln(duration: float = 0.55) -> void:
@@ -434,6 +468,8 @@ func _update_shield_visual() -> void:
 	if _shield_active:
 		var facing := 1.0 if look_dir.x >= 0.0 else -1.0
 		_shield_visual.position = Vector2(7.0 if facing > 0.0 else -10.0, -10.0)
+		# Brilho dourado sutil durante a janela ativa de Guarda Perfeita (<= 0.22s)
+		_shield_visual.color = Color(0.99, 0.85, 0.25, 0.92) if _shield_raise_timer <= 0.22 else Color(0.22, 0.82, 1.0, 0.82)
 
 
 func can_grow_safely() -> bool:
@@ -581,11 +617,18 @@ func is_attacking() -> bool:
 
 func respawn_at(target_position: Vector2) -> void:
 	global_position = target_position
+	# Evitar que o personagem fique embutido no chao/parede ao reaparecer
+	for _nudge in range(4):
+		if not test_move(global_transform, Vector2.ZERO):
+			break
+		global_position.y -= 2.0
 	velocity = Vector2.ZERO
 	conveyor_velocity = 0.0
 	wind_velocity = Vector2.ZERO
 	_coyote_timer = 0.0
+	_wall_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
+	_air_jumps_left = 1
 	_invuln_timer = INVULNERABILITY_DURATION
 	_hurt_anim_timer = 0.24
 	_dash_timer = 0.0
@@ -597,6 +640,10 @@ func respawn_at(target_position: Vector2) -> void:
 	AttackArea2D.get_node("CollisionShape2D").disabled = true
 	if sprite_2d:
 		sprite_2d.modulate.a = 0.5
+	# Recuperar mascote ativo junto ao jogador apos morte/respawn (sem ficar preso no buraco)
+	var kpet := get_tree().get_first_node_in_group("kyra_pet") if get_tree() else null
+	if is_instance_valid(kpet) and kpet.has_method("recover_to_player"):
+		kpet.recover_to_player()
 	CombatVFX.play_hurt_sfx(self)
 	GameSettings.trigger_haptic_event("damage")
 	add_camera_shake(2.6, 0.14)

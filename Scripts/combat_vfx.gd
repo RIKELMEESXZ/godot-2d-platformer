@@ -183,7 +183,9 @@ static func play_boss_victory_sfx(host: Node) -> void:
 
 
 const MAX_ACTIVE_SFX: int = 8
-const MAX_ACTIVE_PARTICLES: int = 12
+const MAX_ACTIVE_SFX_LOW: int = 5
+const MAX_ACTIVE_PARTICLES: int = 10
+const MAX_ACTIVE_PARTICLES_LOW: int = 5
 
 static var _active_sfx: Array = []
 static var _active_particles: Array = []
@@ -203,7 +205,8 @@ static func _play_one_shot(host: Node, stream: AudioStream, vol_db: float, min_p
 	if parent == null:
 		return
 	_prune_pool(_active_sfx)
-	if _active_sfx.size() >= MAX_ACTIVE_SFX:
+	var max_s := MAX_ACTIVE_SFX_LOW if GameSettings.is_low_perf_mode() else MAX_ACTIVE_SFX
+	if _active_sfx.size() >= max_s:
 		var oldest = _active_sfx.pop_front()
 		if is_instance_valid(oldest):
 			oldest.stop()
@@ -308,7 +311,7 @@ static func _spawn_particles(
 	if parent == null:
 		return
 	_prune_pool(_active_particles)
-	var max_p := 6 if GameSettings.is_low_perf_mode() else MAX_ACTIVE_PARTICLES
+	var max_p := MAX_ACTIVE_PARTICLES_LOW if GameSettings.is_low_perf_mode() else MAX_ACTIVE_PARTICLES
 	if _active_particles.size() >= max_p:
 		var old_p = _active_particles.pop_front()
 		if is_instance_valid(old_p):
