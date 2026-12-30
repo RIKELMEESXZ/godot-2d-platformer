@@ -128,11 +128,14 @@ static func validate_run_payload(run_data: Dictionary) -> Dictionary:
 	if not nick_check["valid"]:
 		return {"valid": false, "error": nick_check["error"]}
 
-	var time_ms := int(run_data.get("completion_time_ms", 0))
+	var raw_time: Variant = run_data.get("completion_time_ms", null)
+	if raw_time == null or not (typeof(raw_time) in [TYPE_INT, TYPE_FLOAT]):
+		return {"valid": false, "error": "TEMPO DE CONCLUSÃO AUSENTE OU INVÁLIDO."}
+	var time_ms := int(raw_time)
 	if time_ms < MIN_VALID_TIME_MS or time_ms > MAX_VALID_TIME_MS:
-		return {"valid": false, "error": "TEMPO FORA DO INTERVALO PERMITIDO PARA RANKING."}
+		return {"valid": false, "error": "TEMPO ZERADO, NEGATIVO OU FORA DO INTERVALO PERMITIDO."}
 
-	var stages = run_data.get("completed_stages", [])
+	var stages: Variant = run_data.get("completed_stages", [])
 	if typeof(stages) != TYPE_ARRAY:
 		return {"valid": false, "error": "JORNADA INCOMPLETA."}
 	for req in ["stage_1", "stage_2", "stage_3"]:
@@ -142,26 +145,56 @@ static func validate_run_payload(run_data: Dictionary) -> Dictionary:
 	return {"valid": true, "error": "", "nickname": nick_check["sanitized"]}
 
 
+static func is_valid_ranking_entry(entry: Dictionary) -> bool:
+	var t_val: Variant = entry.get("completion_time_ms", null)
+	if t_val == null or not (typeof(t_val) in [TYPE_INT, TYPE_FLOAT]):
+		return false
+	var t_ms := int(t_val)
+	if t_ms < MIN_VALID_TIME_MS or t_ms > MAX_VALID_TIME_MS:
+		return false
+	var nick := str(entry.get("nickname", "")).strip_edges()
+	if nick.is_empty() or nick == "---":
+		return false
+	return true
+
+
 # ============================================================================
 # PERSISTENCIA LOCAL DE RANKING POR FASE (DESKTOP + WEB + RETROCOMPATIVEL)
 # ============================================================================
 
 static func normalize_entry(raw: Dictionary) -> Dictionary:
-	var total_ms := maxi(0, int(raw.get("completion_time_ms", 0)))
-	var has_s1 := raw.has("stage_1_time_ms") and int(raw.get("stage_1_time_ms", -1)) >= 0
-	var has_s2 := raw.has("stage_2_time_ms") and int(raw.get("stage_2_time_ms", -1)) >= 0
-	var has_s3 := raw.has("stage_3_time_ms") and int(raw.get("stage_3_time_ms", -1)) >= 0
+	var run_id := str(raw.get("run_id", "")).strip_edges()
+	var is_demo := bool(raw.get("is_demo_benchmark", false)) or run_id == DEMO_BENCHMARK_RUN_ID
+	var has_s1 := raw.has("stage_1_time_ms") and raw["stage_1_time_ms"] != null and int(raw.get("stage_1_time_ms", -1)) > 0
+	var has_s2 := raw.has("stage_2_time_ms") and raw["stage_2_time_ms"] != null and int(raw.get("stage_2_time_ms", -1)) > 0
+	var has_s3 := raw.has("stage_3_time_ms") and raw["stage_3_time_ms"] != null and int(raw.get("stage_3_time_ms", -1)) > 0
+	var s1_ms := int(raw["stage_1_time_ms"]) if has_s1 else -1
+	var s2_ms := int(raw["stage_2_time_ms"]) if has_s2 else -1
+	var s3_ms := int(raw["stage_3_time_ms"]) if has_s3 else -1
+
+	var raw_total: Variant = raw.get("completion_time_ms", 0)
+	var total_ms := int(raw_total) if (raw_total != null and typeof(raw_total) in [TYPE_INT, TYPE_FLOAT]) else 0
+	if total_ms <= 0 and s1_ms > 0 and s2_ms > 0 and s3_ms > 0:
+		total_ms = s1_ms + s2_ms + s3_ms
+	# Recuperacao segura do registro legitimo de benchmark de Rikelme Moreira caso corrompido
+	if is_demo and total_ms <= 0:
+		s1_ms = DEMO_BENCHMARK_S1_MS
+		s2_ms = DEMO_BENCHMARK_S2_MS
+		s3_ms = DEMO_BENCHMARK_S3_MS
+		total_ms = DEMO_BENCHMARK_TOTAL_MS
+	total_ms = maxi(0, total_ms)
+
 	return {
-		"run_id": str(raw.get("run_id", "")),
+		"run_id": run_id,
 		"player_id": str(raw.get("player_id", "")),
 		"nickname": str(raw.get("nickname", "---")),
-		"stage_1_time_ms": int(raw["stage_1_time_ms"]) if has_s1 else -1,
-		"stage_2_time_ms": int(raw["stage_2_time_ms"]) if has_s2 else -1,
-		"stage_3_time_ms": int(raw["stage_3_time_ms"]) if has_s3 else -1,
+		"stage_1_time_ms": s1_ms,
+		"stage_2_time_ms": s2_ms,
+		"stage_3_time_ms": s3_ms,
 		"completion_time_ms": total_ms,
 		"completed_at": str(raw.get("completed_at", "")),
 		"rank": int(raw.get("rank", 0)),
-		"is_demo_benchmark": bool(raw.get("is_demo_benchmark", false)) or str(raw.get("run_id", "")) == DEMO_BENCHMARK_RUN_ID,
+		"is_demo_benchmark": is_demo,
 	}
 
 
@@ -181,18 +214,38 @@ static func build_demo_benchmark_entry() -> Dictionary:
 
 func ensure_demo_benchmark_seeded(custom_path: String = LOCAL_RANKING_PATH) -> bool:
 	var entries := load_local_ranking(custom_path)
-	for existing in entries:
+	var changed := false
+	var found := false
+	for i in range(entries.size()):
+		var existing: Dictionary = entries[i]
 		if str(existing.get("run_id", "")) == DEMO_BENCHMARK_RUN_ID:
-			return false
-	entries.append(build_demo_benchmark_entry())
-	return save_local_ranking(entries, custom_path)
+			found = true
+			if int(existing.get("completion_time_ms", 0)) <= 0 or int(existing.get("stage_2_time_ms", 0)) <= 0:
+				entries[i] = build_demo_benchmark_entry()
+				changed = true
+			break
+	if not found:
+		entries.append(build_demo_benchmark_entry())
+		changed = true
+	if changed:
+		return save_local_ranking(entries, custom_path)
+	return false
 
 
 static func _sort_entries_asc(entries: Array) -> Array:
 	var clean: Array = []
+	var seen_run_ids: Dictionary = {}
 	for item in entries:
 		if typeof(item) == TYPE_DICTIONARY:
-			clean.append(normalize_entry(item))
+			var norm := normalize_entry(item)
+			if not is_valid_ranking_entry(norm):
+				continue
+			var rid := str(norm.get("run_id", ""))
+			if not rid.is_empty():
+				if seen_run_ids.has(rid):
+					continue
+				seen_run_ids[rid] = true
+			clean.append(norm)
 	clean.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var ta := int(a.get("completion_time_ms", 0))
 		var tb := int(b.get("completion_time_ms", 0))
@@ -254,10 +307,28 @@ func save_local_ranking(entries: Array, custom_path: String = LOCAL_RANKING_PATH
 
 
 func record_local_run(run_data: Dictionary, custom_path: String = LOCAL_RANKING_PATH) -> Dictionary:
+	var norm_in := normalize_entry(run_data)
+	if not is_valid_ranking_entry(norm_in):
+		return {
+			"status": "rejected",
+			"error": "TEMPO INVÁLIDO OU ZERADO REJEITADO PELO RANKING.",
+			"rank": 0,
+			"best_time_ms": 0,
+			"improved_personal_best": false,
+			"duplicate": false,
+		}
+	if run_data.has("completed_stages"):
+		var st_arr: Variant = run_data.get("completed_stages", [])
+		if typeof(st_arr) != TYPE_ARRAY:
+			return {"status": "rejected", "error": "JORNADA INCOMPLETA.", "rank": 0, "best_time_ms": 0, "improved_personal_best": false, "duplicate": false}
+		for req in ["stage_1", "stage_2", "stage_3"]:
+			if req not in st_arr:
+				return {"status": "rejected", "error": "CONCLUA AS 3 FASES PARA REGISTRAR NO RANKING.", "rank": 0, "best_time_ms": 0, "improved_personal_best": false, "duplicate": false}
+
 	var entries := load_local_ranking(custom_path)
-	var run_id := str(run_data.get("run_id", "")).strip_edges()
-	var player_id := str(run_data.get("player_id", "")).strip_edges()
-	var total_ms := maxi(0, int(run_data.get("completion_time_ms", 0)))
+	var run_id := str(norm_in.get("run_id", "")).strip_edges()
+	var player_id := str(norm_in.get("player_id", "")).strip_edges()
+	var total_ms := int(norm_in.get("completion_time_ms", 0))
 
 	# Evitar registro duplicado do mesmo run_id
 	var duplicate := false

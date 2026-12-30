@@ -132,7 +132,9 @@ func _render_entries(entries: Array) -> void:
 	for i in range(max_rows):
 		var item = entries[i]
 		if typeof(item) == TYPE_DICTIONARY:
-			_add_ranking_row(OnlineRanking.normalize_entry(item), local_pid)
+			var norm := OnlineRanking.normalize_entry(item)
+			if OnlineRanking.is_valid_ranking_entry(norm):
+				_add_ranking_row(norm, local_pid)
 
 
 func _add_ranking_row(entry: Dictionary, local_pid: String) -> void:
@@ -182,7 +184,7 @@ func _add_ranking_row(entry: Dictionary, local_pid: String) -> void:
 	var s1_txt := GameProgress.format_time_short_ms(s1_ms)
 	var s2_txt := GameProgress.format_time_short_ms(s2_ms)
 	var s3_txt := GameProgress.format_time_short_ms(s3_ms)
-	var total_txt := GameProgress.format_time_short_ms(time_ms)
+	var total_txt := GameProgress.format_time_ms(time_ms) if time_ms > 0 else "--:--.---"
 	var is_demo: bool = bool(entry.get("is_demo_benchmark", false))
 	var display_nick := ("%s [DEMO 10X]" % nick) if is_demo else (("%s *" % nick) if is_self else nick)
 
@@ -235,28 +237,28 @@ func _add_ranking_row(entry: Dictionary, local_pid: String) -> void:
 		hbox.add_child(name_lbl)
 
 		var s1_lbl := Label.new()
-		s1_lbl.custom_minimum_size = Vector2(54, 0)
+		s1_lbl.custom_minimum_size = Vector2(56, 0)
 		s1_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		s1_lbl.text = s1_txt
-		s1_lbl.add_theme_color_override("font_color", STAGE1_COLOR if s1_ms >= 0 else MUTED_COLOR)
+		s1_lbl.add_theme_color_override("font_color", STAGE1_COLOR if s1_ms > 0 else MUTED_COLOR)
 		hbox.add_child(s1_lbl)
 
 		var s2_lbl := Label.new()
-		s2_lbl.custom_minimum_size = Vector2(54, 0)
+		s2_lbl.custom_minimum_size = Vector2(56, 0)
 		s2_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		s2_lbl.text = s2_txt
-		s2_lbl.add_theme_color_override("font_color", STAGE2_COLOR if s2_ms >= 0 else MUTED_COLOR)
+		s2_lbl.add_theme_color_override("font_color", STAGE2_COLOR if s2_ms > 0 else MUTED_COLOR)
 		hbox.add_child(s2_lbl)
 
 		var s3_lbl := Label.new()
-		s3_lbl.custom_minimum_size = Vector2(54, 0)
+		s3_lbl.custom_minimum_size = Vector2(56, 0)
 		s3_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		s3_lbl.text = s3_txt
-		s3_lbl.add_theme_color_override("font_color", STAGE3_COLOR if s3_ms >= 0 else MUTED_COLOR)
+		s3_lbl.add_theme_color_override("font_color", STAGE3_COLOR if s3_ms > 0 else MUTED_COLOR)
 		hbox.add_child(s3_lbl)
 
 		var time_lbl := Label.new()
-		time_lbl.custom_minimum_size = Vector2(64, 0)
+		time_lbl.custom_minimum_size = Vector2(72, 0)
 		time_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		time_lbl.text = total_txt
 		time_lbl.add_theme_color_override("font_color", GOLD_COLOR if rank_num == 1 else text_col)
