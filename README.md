@@ -29,9 +29,9 @@ Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte 
 
 ## Sobre o Projeto
 
-**Android Cavern** é um jogo de plataforma 2D retrô inspirado na atmosfera das fases subterrâneas clássicas de *Super Mario World*. Você controla uma adaptação em pixel art do robô verde do Android em uma expedição contínua por **três regiões subterrâneas conectadas** e pela **Arena do Senhor do Santuário**, enfrentando obstáculos de precisão, inimigos, combate corpo a corpo, sistema de cinco vidas com checkpoints e cronômetro de speedrun por fase.
+**Android Cavern** é um jogo de plataforma 2D retrô-moderno inspirado na atmosfera das fases subterrâneas clássicas de *Super Mario World*. Você controla uma versão modernizada (renderizada em 3D para sprites 2D) do robô verde do Android em uma expedição contínua por **três regiões subterrâneas conectadas**, pela **Arena do Senhor do Santuário** e por uma **Fase Especial de Natal** independente, enfrentando obstáculos de precisão, inimigos, combate corpo a corpo, sistema de cinco vidas com checkpoints e cronômetro de speedrun por fase.
 
-O projeto combina pixel art moderna em resolução interna preservada de `640 × 320` (filtro `Nearest` e `Pixel Snap`), paralaxe exclusiva por bioma, rochas estratificadas com bevels e sombras suaves de ambiente, reflexos luminosos, shaders leves compatíveis com WebGL 2.0, iluminação dinâmica (`PointLight2D` / `CanvasModulate`) e suporte completo para **Desktop** e **Web** (computadores e celulares).
+O projeto combina cenários 2D modernos com personagens e inimigos pré-renderizados em 3D com iluminação PBR e contorno nítido em resolução interna preservada de `640 × 320` (filtro `Nearest` e `Pixel Snap`), paralaxe exclusiva por bioma, rochas estratificadas com bevels e sombras suaves de ambiente, reflexos luminosos, shaders leves compatíveis com WebGL 2.0, iluminação dinâmica (`PointLight2D` / `CanvasModulate`) e suporte completo para **Desktop** e **Web** (computadores e celulares).
 
 ---
 
@@ -58,22 +58,37 @@ Região mais profunda e desafiadora da expedição, com alvenaria antiga esculpi
 - **Arena Exclusiva Modernizada (`Scenes/sanctuary_boss_arena.tscn`):** catedral subterrânea antiga em pixel art (`sanctuary_arena_bg.png`) com arcos abobadados, inscrições rúnicas pulsantes (`rune_pulse.gdshader`), colunas esculpidas, iluminação azul, roxa e dourada reativa às fases do chefe, condutores de energia nas extremidades, plataformas flutuantes rúnicas, piso de obsidiana com reflexos (`sanctuary_floor_reflection.gdshader`) e partículas flutuantes.
 
 ![Arena do Senhor do Santuário](docs/images/arena_senhor_do_santuario.png)
-- **Três Fases de Batalha (`18` HP):** **Fase 1 — Despertar** (`Orb Sombrio` + `Avanço do Guardião`), **Fase 2 — Ira** (`Onda Sísmica` com alerta visual + cadência mais intensa) e **Fase 3 — Desespero** (`Salto Teleporte + Impacto` com coluna luminosa de aviso), todas com sinais visuais claros e efeitos sonoros exclusivos.
+- **Três Fases de Batalha (`9` HP rebalanceados):** **Fase 1 — Despertar** (`9..7` HP, `Orb Sombrio` + `Avanço do Guardião`), **Fase 2 — Ira** (`6..4` HP, `Onda Sísmica` com alerta visual + cadência mais intensa) e **Fase 3 — Desespero** (`3..1` HP, `Salto Teleporte + Impacto` com coluna luminosa de aviso), todas com sinais visuais claros e efeitos sonoros exclusivos.
+- **Proporção 1:3 e Travessia por Salto na Arena:** exclusivamente dentro da arena do chefe, o protagonista possui aproximadamente **1/3 da altura visual do Senhor do Santuário** (mantendo a escala original nas Fases 1–3) e pode **saltar por cima e atravessar o chefe nos dois sentidos** (esquerda ↔ direita) sem travar, enquanto os ataques ativos do chefe (`DASH`, `Onda Sísmica`, `DIVE` e `BossOrb`) continuam causando dano normalmente.
 - **Regra Global de Projéteis Preservada:** o chefe utiliza `ProjectileCooldown`, garantindo intervalo mínimo real de `3,0s` entre projéteis (sem rajadas e sem reinício indevido em mudanças de fase ou pausas).
-- **HUD Dedicada e Conclusão Integrada:** barra de vida animada com nome do chefe e indicador de fase sem sobrepor os controles touchscreen; ao ser derrotado, encerra a Fase 3 (contabilizando o tempo da luta dentro da Fase 3, sem criar uma 4ª fase) e conduz à tela final `journey_complete.tscn`. Em caso de Game Over na Fase 3/Chefe, a tela permite retornar diretamente ao checkpoint da Fase 3 com 5 vidas.
+- **HUD Dedicada e Conclusão Integrada:** barra de vida animada (`9/9`) com nome do chefe e indicador de fase sem sobrepor os controles touchscreen; ao ser derrotado, encerra a Fase 3 (contabilizando o tempo da luta dentro da Fase 3, sem criar uma 4ª fase) e conduz à tela final `journey_complete.tscn`. Em caso de Game Over na Fase 3/Chefe, a tela permite retornar diretamente ao checkpoint da Fase 3 com 5 vidas.
+
+---
+
+## Fase Especial de Natal (`Scenes/stage_christmas.tscn`)
+
+Acessível diretamente pelo botão **`FASE DE NATAL`** no Menu Principal — mesmo sem ter concluído a campanha principal — esta fase temática independente leva o jogador a uma caverna nevada sob aurora boreal, decorada com árvores iluminadas, cordões de luzes, pontes de bengala doce, postes festivos, neve caindo em partículas, **6 presentes colecionáveis**, **6 cristais de gelo**, obstáculos de espinhos de gelo, inimigos modernizados e **trilha sonora natalina chiptune em loop** (arranjo de domínio público de *Jingle Bells*, respeitando a opção de áudio do jogo).
+
+- **Isolamento Total da Campanha:** jogar, morrer, reiniciar ou concluir a Fase de Natal **nunca altera nem sobrescreve** o progresso salvo, as vidas, os cristais ou o ranking de speedrun da campanha principal.
+- **Suporte Completo:** compatível com teclado, controles touchscreen mobile e tela de pausa, com painel comemorativo de conclusão e retorno direto ao Menu Principal.
+
+| Início da Fase Especial de Natal | Chegada à Árvore Estrela (Meta) |
+| :---: | :---: |
+| ![Fase Especial de Natal — Início](docs/images/fase_especial_natal.png) | ![Fase Especial de Natal — Meta](docs/images/fase_especial_natal_meta.png) |
 
 ---
 
 ## Principais Funcionalidades
 
 ### Personagem Principal (`Scenes/character_body_2d.tscn`)
-- Adaptação própria em pixel art do **mascote verde do Android** com animações (`idle`, `walk`, `jump`, `fall`, `attack`, além de `hurt` e `death` preparadas).
-- Movimentação responsiva com aceleração, fricção, **Coyote Time**, **Jump Buffer** e **altura variável de pulo**, agora com efeito sonoro de salto e leve tremor de câmera em impactos.
-- **Sistema de Combate Corpo a Corpo (`Scripts/character_body_2d.gd` e `Scripts/combat_vfx.gd`):** golpe direcional acionado por `X` ou pelo botão virtual `⚔` (no chão ou durante o salto), com recarga de `0,30s`, proteção contra dano duplicado no mesmo ataque, faíscas de impacto e efeitos sonoros retrô.
+- Versão modernizada do **mascote verde do Android** (pré-renderizada em 3D para sprites 2D com materiais metálicos, contorno nítido e transparência preservada em `pastas/modern_chars/android_3d_sheet.png`) com animações completas (`idle`, `walk`, `jump`, `fall`, `attack`, `hurt` e `death`).
+- Movimentação responsiva com aceleração, fricção, **Coyote Time**, **Jump Buffer** e **altura variável de pulo**, efeito sonoro de salto e leve tremor de câmera em impactos, preservando exatamente a física e a caixa de colisão originais.
+- **Sistema de Combate Corpo a Corpo (`Scripts/character_body_2d.gd` e `Scripts/combat_vfx.gd`):** golpe direcional com efeito de corte 3D (`android_slash_3d.png`) acionado por `X` ou pelo botão virtual `⚔` (no chão ou durante o salto), com recarga de `0,30s`, proteção contra dano duplicado no mesmo ataque, faíscas de impacto e efeitos sonoros retrô.
 - Breve **invulnerabilidade visual pós-respawn** ao retornar a um checkpoint.
 
 ### Inimigos, Sistema de Vida e Obstáculos
-- **Sistema Unificado de Vida e Barra Visual (`Scripts/enemy_health.gd` e `Scenes/enemy_health_bar.tscn`):** todos os inimigos possuem vida configurável (`2` pontos de vida), barra visual compacta acima do sprite exibida ao receber dano, animações de impacto/derrota e partículas ao serem derrotados.
+- **Sprites 3D Modernizados (`pastas/modern_chars/`):** todos os 4 tipos de inimigos comuns e o chefe final possuem sprites 2D gerados a partir de modelos 3D com silhuetas distintas, sombreamento consistente e animações dedicadas (`walk`/`fly`, `attack`/`shoot`, `hurt` e `death`).
+- **Sistema Unificado de Vida e Barra Visual (`Scripts/enemy_health.gd` e `Scenes/enemy_health_bar.tscn`):** todos os inimigos comuns possuem vida configurável (`2` pontos de vida), barra visual compacta acima do sprite exibida ao receber dano, animações de impacto/derrota e partículas ao serem derrotados.
 - **Patrulheiro Terrestre (`Scenes/ground_patroller.tscn`):** patrulha plataformas detectando bordas e obstáculos, com detecção de proximidade do jogador.
 - **Inimigo Voador (`Scenes/flying_enemy.tscn`):** movimentação aérea suave em patrulha com aproximação controlada quando o jogador entra no alcance.
 - **Inimigo Patrulheiro Clássico (`Scenes/character_body_2d_enemy.tscn`):** patrulha plataformas detectando bordas e paredes via `RayCast2D`.
@@ -106,7 +121,7 @@ Região mais profunda e desafiadora da expedição, com alvenaria antiga esculpi
 | :---: | :---: |
 | ![Tela de Pausa](docs/images/tela_pausa.png) | ![Controles touchscreen no celular](docs/images/controles_touchscreen_mobile.png) |
 
-- **Menu Principal (`Scenes/MainMenu.tscn`):** cenário subterrâneo com paralaxe, cristais e protagonista animado; exibe `CONTINUAR` + `NOVO JOGO` (com confirmação) quando há progresso salvo, além de `RANKING`, `OPÇÕES`, `CRÉDITOS` e `SAIR` *(oculto na Web)*.
+- **Menu Principal (`Scenes/MainMenu.tscn`):** cenário subterrâneo com paralaxe, cristais e protagonista 3D animado; exibe `CONTINUAR` + `NOVO JOGO` (com confirmação) quando há progresso salvo, além de **`FASE DE NATAL`** (acesso direto à fase temática independente), `RANKING`, `OPÇÕES`, `CRÉDITOS` e `SAIR` *(oculto na Web)*.
 - **HUD Dinâmica (`Scenes/hud.tscn`):** independente da câmera (`CanvasLayer`), adapta sua paleta à região atual (`Caverna Azul`, `Gruta Carmesim` ou `Profundezas Subterrâneas`) exibindo vidas, nome da fase, cristais energéticos coletados (`X/8`), inimigos derrotados e cronômetro.
 - **Tela de Pausa (`Scenes/pause_menu.tscn`):** ativada por `Esc` ou pelo botão `||`, interrompe jogabilidade, dano e cronômetro mantendo a HUD visível, com `CONTINUAR`, `REINICIAR FASE` (preservando vidas e checkpoint atual) e `MENU PRINCIPAL`.
 - **Tela de Opções (`Scenes/options_menu.tscn`):** ajustes reais e persistentes de **Áudio (Efeitos)** (`ALTO`, `MÉDIO` e `MUDO`, salvos no Desktop e na Web), modo de tela (Janela / Tela Cheia), tamanho de janela (`1x`, HD, Full HD), escala pixel art (Inteira / Proporcional) e V-Sync.
