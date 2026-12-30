@@ -3,10 +3,10 @@
 🎮 **Jogue diretamente no navegador (Desktop e Celular):**  
 👉 **https://rikelmeesxz.github.io/godot-2d-platformer/**
 
-**Versão atual:** `v1.24.0` — *Reconstrução Controlada dos Quatro Mundos*  
+**Versão atual:** `v1.24.1` — *Protagonista Android Clássico em 2D + Quatro Mundos Limpos*  
 **Engine:** Godot Engine 4.8 (GDScript) | **Desenvolvedor:** `RK7 TTS`
 
-![Menu Principal — Android Cavern v1.24.0](docs/images/s24_main_menu.png)
+![Menu Principal — Android Cavern v1.24.1](docs/images/v1241_menu_2d.png)
 
 ---
 
@@ -32,7 +32,11 @@
 
 ---
 
-## Galeria Real do Jogo (`v1.24.0`)
+## Galeria Real do Jogo (`v1.24.1` — Android Clássico 2D)
+
+| Antes (`v1.24.0` — 3D) | Depois (`v1.24.1` — Android Clássico 2D) |
+|---|---|
+| ![Antes Menu 3D](docs/images/s24_main_menu.png) | ![Depois Menu 2D](docs/images/v1241_menu_2d.png) |
 
 | Seleção dos 4 Mundos | Menu de Desafios e Conquistas |
 |---|---|
@@ -42,17 +46,21 @@
 |---|---|
 | ![Exploração Missões](docs/images/s24_exploration_quests.png) | ![Exploração Mapa](docs/images/s24_exploration_map.png) |
 
-| Mundo 1 — Caverna Azul | Mundo 2 — Superfície Lunar |
+| Mundo 1 — Caverna Azul (2D) | Mundo 2 — Superfície Lunar (2D) |
 |---|---|
-| ![Fase 1 Caverna Azul](docs/images/s24_stage1_cavern.png) | ![Mundo 2 Lunar](docs/images/s24_world2_lunar.png) |
+| ![Fase 1 Caverna Azul 2D](docs/images/v1241_world1_idle.png) | ![Mundo 2 Lunar 2D](docs/images/v1241_world2_lunar.png) |
 
-| Mundo 3 — Núcleo da Terra | Mundo 4 — Reino Aquático |
+| Mundo 3 — Núcleo da Terra (2D) | Mundo 4 — Reino Aquático (2D) |
 |---|---|
-| ![Mundo 3 Núcleo](docs/images/s24_world3_core.png) | ![Mundo 4 Aquático](docs/images/s24_world4_aquatic.png) |
+| ![Mundo 3 Núcleo 2D](docs/images/v1241_world3_core.png) | ![Mundo 4 Aquático 2D](docs/images/v1241_world4_aquatic.png) |
 
-| Controles Touchscreen e Portal Contextual (`844×390`) | Ranking e Créditos (`v1.24.0`) |
+| Combate 2D (Espada / Chefe) | Controles Touchscreen + Portal (`844×390`) |
 |---|---|
-| ![Controles Mobile Portal](docs/images/s24_mobile_844x390_portal.png) | ![Ranking](docs/images/s24_ranking.png) |
+| ![Ataque Espada 2D](docs/images/v1241_world1_attack.png) | ![Controles Mobile Portal 2D](docs/images/v1241_mobile_portal_844x390.png) |
+
+| Arena do Senhor do Santuário (2D) | Ranking e Créditos (`v1.24.1`) |
+|---|---|
+| ![Combate Chefe 2D](docs/images/v1241_boss_combat.png) | ![Ranking](docs/images/s24_ranking.png) |
 
 ---
 

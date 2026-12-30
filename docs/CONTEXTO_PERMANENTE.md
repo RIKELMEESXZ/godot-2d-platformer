@@ -1,7 +1,7 @@
 # ANDROID CAVERN — CONTEXTO PERMANENTE DO PROJETO
 
 **Documento oficial de memória e regras permanentes do projeto.**  
-**Última atualização:** 30/12/2026 — Versão **`v1.24.0`** (Reconstrução Controlada dos Quatro Mundos sobre a base limpa `v1.17.0`).
+**Última atualização:** 30/12/2026 — Versão **`v1.24.1`** (Restauração Definitiva do Protagonista Android Clássico em 2D sobre a Reconstrução Controlada dos Quatro Mundos `v1.24.0`).
 
 - **Engine:** Godot 4.8 (GDScript, GL Compatibility Web + Desktop)
 - **Desenvolvedor:** `RK7 TTS`
@@ -18,13 +18,13 @@
 
 1. **Limite de 4 Mundos:** O jogo deverá permanecer com **exatamente quatro mundos** (12 fases principais + 4 arenas de chefes + Fase Especial de Natal + 4 desafios opcionais) até nova autorização expressa do proprietário. Não criar um quinto mundo.
 2. **Regra Permanente de Cenário Limpo:** É **expressamente proibido** adicionar blocos que explodem/desabam, baús, blocos de poderes, blocos de ampliação, plataformas artificiais suspensas, novas moedas especiais, sistemas de inventário, árvores de habilidades, novos NPCs, mascotes, barreiras artificiais ou novos sistemas complexos sem necessidade comprovada e autorização expressa do proprietário.
-3. **Preservação do Protagonista:** Manter os sprites atuais do protagonista da base restaurada `v1.17.0` (`android_3d_sheet.png`) sem alterá-los novamente sem solicitação expressa.
+3. **Identidade Visual Permanente do Protagonista (Decisão Definitiva `v1.24.1`):** **O protagonista do Android Cavern deverá utilizar o visual clássico do Android em 2D (`pastas/player/android/android_player.png` + `android_slash.png`, CC BY 3.0), sem renderização tridimensional. Qualquer alteração futura dessa identidade visual dependerá de autorização expressa do proprietário.** Inimigos e chefes permanecem preservados em sua aparência atual.
 4. **Regras de Git:** Trabalhar sempre em `develop`; nunca modificar `main` ou `original`; nunca sobrescrever `backup/pre-restore-v1.23.0` nem tags/Releases existentes; nunca usar `git push --force`; usar Conventional Commits separados.
 5. **Honestidade Técnica:** Nunca declarar testes em hardware físico Android (ex.: vibração física ou teclado virtual físico) sem executar em aparelho real. Separar sempre validação automatizada Godot / emulação Web de testes em hardware real.
 
 ---
 
-## 2. FUNCIONALIDADES ATUALMENTE DISPONÍVEIS (`v1.24.0`)
+## 2. FUNCIONALIDADES ATUALMENTE DISPONÍVEIS (`v1.24.1`)
 
 ### Estrutura dos 4 Mundos (12 Fases + 4 Arenas)
 | Mundo | Cor Temática | Fases | Chefe (9 HP, 3 fases) | Física Especial |
@@ -43,7 +43,7 @@
   - `MUNDOS` (`world_select.tscn`): 4 cards temáticos com nome, chefe, status de desbloqueio e progresso real.
   - `EXPLORAÇÃO` (`exploration_journal.tscn`): 3 abas sincronizadas com dados reais — `MISSÕES (10)`, `RELÍQUIAS (X/4)` e `MAPA E DESAFIOS (4)` com mapa visual conectando `M1 -- M2 -- M3 -- M4` e portais reais (`1-1 A 2-1 | 2-3 A 3-1 | 3-1 A 4-1 | 4-1 A 1-1`).
   - `DESAFIOS E CONQUISTAS` (`stage_select.tscn`): seletor de 4 mundos (`M1..M4`) com 3 fases de treino, Revanche dos 4 chefes, Desafio Especial do mundo e conquistas com isolamento total do save/ranking oficial.
-  - `CRÉDITOS` (`titlescream.tscn`): `RK7 TTS`, versão oficial única `v1.24.0`, colaboradores em branco e atribuição CC BY 3.0.
+  - `CRÉDITOS` (`titlescream.tscn`): `RK7 TTS`, versão oficial única `v1.24.1`, colaboradores em branco e atribuição CC BY 3.0.
 - **Portais e Desafios:**
   - 5 portais secretos em áreas naturalmente elevadas das fases, com interação intencional (teclado `W`/`↑`, D-Pad `↑` e botão contextual discreto `PORTAL` apenas quando próximo).
   - 4 Desafios Especiais opcionais (1 por mundo), todos jogáveis solo e equipados com **Portal de Retorno Inicial** (`ChallengeStartReturnPortal`) e **Portal de Retorno Final** (`ChallengeEndReturnPortal`), retornando ao menu ou à posição segura de origem na campanha.

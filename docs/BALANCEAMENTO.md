@@ -1,4 +1,4 @@
-# ANDROID CAVERN — BALANCEAMENTO (`v1.24.0`)
+# ANDROID CAVERN — BALANCEAMENTO (`v1.24.1`)
 
 ## 1. Protagonista e Física dos 4 Mundos
 - **Velocidade horizontal:** `150.0 px/s` (`0.78×` em modo subaquático).
@@ -13,7 +13,7 @@
 ## 2. Combate, Vidas, Economia e Crescimento
 - **Vidas iniciais:** `5` (`MAX_LIVES = 5`).
 - **Moedas:** `100 moedas = +1 vida extra` (preservando sobra; desativado em Treino/Revanche).
-- **Crescimento natural por moedas:** ao atingir `15` moedas na fase (`COINS_FOR_GROWTH`), o protagonista cresce `1,25×` (com checagem de segurança de teto `test_move`) e absorve `1` impacto sem descontar vida. Não depende de blocos de ampliação.
+- **Crescimento natural por moedas:** ao atingir `15` moedas na fase (`COINS_FOR_GROWTH`), o protagonista Android clássico em 2D cresce `1,25×` com ajuste de offset vertical (`-4.0 -> -5.0`, mantendo os pés alinhados ao chão e colisão `7×7` intacta), checagem de segurança de teto (`test_move`) e absorção de `1` impacto sem descontar vida. Não depende de blocos de ampliação.
 - **Cristais Energéticos:** `24` na campanha do Mundo 1 (`8` por fase); a partir de `4` cristais habilita Sobrecarga de Dash e reduz o cooldown do Dash (`0.85 s` até `0.55 s`).
 - **Escudo Frontal:** energia máxima `1.60 s`, recarga `0.75/s`, bloqueio consome `0.45` e *guard-break* de `1.20 s` (nunca invulnerável permanentemente).
 - **Stomp (Pulo sobre Inimigos):** causa `1` dano + quique (`-215 px/s`) em inimigos pisáveis; bloqueado em inimigos blindados e chefes.
