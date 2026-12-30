@@ -1,0 +1,55 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/cosmic_sentinel.gd" id="1_csgd"]
+[ext_resource type="Texture2D" path="res://pastas/modern_chars/cosmic_sentinel_3d.png" id="2_cstx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(18, 22)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dmg"]
+size = Vector2(20, 22)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(24, 26)
+
+[node name="CosmicSentinel" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_csgd")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -14)
+scale = Vector2(0.54, 0.54)
+texture = ExtResource("2_cstx")
+hframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -11)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="FloorL" type="RayCast2D" parent="."]
+position = Vector2(-10, -2)
+target_position = Vector2(0, 14)
+collision_mask = 1
+
+[node name="FloorR" type="RayCast2D" parent="."]
+position = Vector2(10, -2)
+target_position = Vector2(0, 14)
+collision_mask = 1
+
+[node name="DamageArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageArea"]
+position = Vector2(0, -11)
+shape = SubResource("RectangleShape2D_dmg")
+
+[node name="Hurtbox" type="Area2D" parent="." groups=["enemy_hurtbox"]]
+collision_layer = 32
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_hurt")

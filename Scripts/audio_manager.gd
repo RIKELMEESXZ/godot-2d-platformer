@@ -8,6 +8,8 @@ const BGM_STAGE_1: AudioStreamWAV = preload("res://pastas/audio/bgm_stage1_blue.
 const BGM_STAGE_2: AudioStreamWAV = preload("res://pastas/audio/bgm_stage2_crimson.wav")
 const BGM_STAGE_3: AudioStreamWAV = preload("res://pastas/audio/bgm_stage3_depths.wav")
 const BGM_BOSS: AudioStreamWAV = preload("res://pastas/audio/bgm_boss.wav")
+const BGM_WORLD2_LUNAR: AudioStreamWAV = preload("res://pastas/audio/bgm_world2_lunar.wav")
+const BGM_WORLD2_BOSS: AudioStreamWAV = preload("res://pastas/audio/bgm_world2_boss.wav")
 
 const BASE_MUSIC_DB: float = -12.0
 const FADE_DURATION: float = 0.42
@@ -109,7 +111,11 @@ func _resolve_track_id(scene_path: String) -> String:
 		return "stage_3"
 	if scene_path.ends_with("sanctuary_boss_arena.tscn"):
 		return "boss"
-	if scene_path.ends_with("MainMenu.tscn") or scene_path.ends_with("options_menu.tscn") or scene_path.ends_with("ranking.tscn") or scene_path.ends_with("titlescream.tscn") or scene_path.ends_with("stage_select.tscn"):
+	if scene_path.ends_with("world2_boss_arena.tscn"):
+		return "world2_boss"
+	if scene_path.contains("world2_stage") or scene_path.ends_with("procedural_stage.tscn"):
+		return "world2_lunar"
+	if scene_path.ends_with("MainMenu.tscn") or scene_path.ends_with("options_menu.tscn") or scene_path.ends_with("ranking.tscn") or scene_path.ends_with("titlescream.tscn") or scene_path.ends_with("stage_select.tscn") or scene_path.ends_with("world_select.tscn"):
 		return "menu"
 	return ""
 
@@ -127,6 +133,10 @@ func _get_stream_for_id(track_id: String) -> AudioStreamWAV:
 			src = BGM_STAGE_3
 		"boss":
 			src = BGM_BOSS
+		"world2_lunar":
+			src = BGM_WORLD2_LUNAR
+		"world2_boss":
+			src = BGM_WORLD2_BOSS
 		_:
 			return null
 	if src == null:

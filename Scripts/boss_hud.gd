@@ -13,6 +13,7 @@ var max_hp: int = 9
 var current_hp: int = 9
 var displayed_ratio: float = 1.0
 var lag_ratio: float = 1.0
+var _boss_name: String = "SENHOR DO SANTUÁRIO"
 
 var _banner_timer: float = 0.0
 var _flash_timer: float = 0.0
@@ -31,8 +32,14 @@ func bind_boss(boss: Node) -> void:
 	displayed_ratio = float(current_hp) / float(max_hp)
 	lag_ratio = displayed_ratio
 
+	_boss_name = "SENHOR DO SANTUÁRIO"
+	if "boss_display_name" in boss and not str(boss.boss_display_name).is_empty():
+		_boss_name = str(boss.boss_display_name)
+	elif "BOSS_NAME" in boss and not str(boss.BOSS_NAME).is_empty():
+		_boss_name = str(boss.BOSS_NAME)
+
 	if name_label:
-		name_label.text = boss.BOSS_NAME
+		name_label.text = _boss_name
 	if phase_label:
 		phase_label.text = boss.get_phase_title(boss.current_phase)
 	_apply_phase_colors(boss.current_phase)
@@ -40,12 +47,14 @@ func bind_boss(boss: Node) -> void:
 
 	if boss.has_signal("health_updated") and not boss.health_updated.is_connected(_on_boss_health_updated):
 		boss.health_updated.connect(_on_boss_health_updated)
+	elif boss.has_signal("health_changed") and not boss.health_changed.is_connected(_on_boss_health_updated):
+		boss.health_changed.connect(_on_boss_health_updated)
 	if boss.has_signal("phase_changed") and not boss.phase_changed.is_connected(_on_boss_phase_changed):
 		boss.phase_changed.connect(_on_boss_phase_changed)
 	if boss.has_signal("boss_defeated") and not boss.boss_defeated.is_connected(_on_boss_defeated):
 		boss.boss_defeated.connect(_on_boss_defeated)
 
-	show_banner("SENHOR DO SANTUÁRIO DESPERTOU!", Color("#d8b4fe"), 1.6)
+	show_banner("%s DESPERTOU!" % _boss_name, Color("#d8b4fe"), 1.6)
 
 
 func _process(delta: float) -> void:
@@ -97,7 +106,7 @@ func _on_boss_defeated() -> void:
 	if phase_label:
 		phase_label.text = "DERROTADO"
 		phase_label.add_theme_color_override("font_color", Color("#3ddc84"))
-	show_banner("SENHOR DO SANTUÁRIO DERROTADO!", Color("#3ddc84"), 2.4)
+	show_banner("%s DERROTADO!" % _boss_name, Color("#3ddc84"), 2.4)
 
 
 func _phase_bar_color() -> Color:
