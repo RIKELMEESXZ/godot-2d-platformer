@@ -17,6 +17,16 @@ const RANKING_ENDPOINT: String = "/functions/v1/get-ranking"
 const LOCAL_RANKING_PATH: String = "user://local_ranking.json"
 const WEB_LOCAL_RANKING_KEY: String = "android_cavern_ranking_v1"
 
+# Recorde inicial de demonstracao calculado pela media aritmetica de 10 execucoes automatizadas
+# da campanha completa (tests/run_10_campaign_benchmark.gd): F1=1014ms, F2=864ms, F3=26352ms, TOTAL=28230ms.
+const DEMO_BENCHMARK_RUN_ID: String = "demo-benchmark-rikelme-moreira-10runs-v1"
+const DEMO_BENCHMARK_PLAYER_ID: String = "demo-benchmark-player-0001"
+const DEMO_BENCHMARK_NICKNAME: String = "Rikelme Moreira"
+const DEMO_BENCHMARK_S1_MS: int = 1014
+const DEMO_BENCHMARK_S2_MS: int = 864
+const DEMO_BENCHMARK_S3_MS: int = 26352
+const DEMO_BENCHMARK_TOTAL_MS: int = 28230
+
 const NICKNAME_MIN_LEN: int = 3
 const NICKNAME_MAX_LEN: int = 16
 const MIN_VALID_TIME_MS: int = 1
@@ -151,7 +161,31 @@ static func normalize_entry(raw: Dictionary) -> Dictionary:
 		"completion_time_ms": total_ms,
 		"completed_at": str(raw.get("completed_at", "")),
 		"rank": int(raw.get("rank", 0)),
+		"is_demo_benchmark": bool(raw.get("is_demo_benchmark", false)) or str(raw.get("run_id", "")) == DEMO_BENCHMARK_RUN_ID,
 	}
+
+
+static func build_demo_benchmark_entry() -> Dictionary:
+	return {
+		"run_id": DEMO_BENCHMARK_RUN_ID,
+		"player_id": DEMO_BENCHMARK_PLAYER_ID,
+		"nickname": DEMO_BENCHMARK_NICKNAME,
+		"stage_1_time_ms": DEMO_BENCHMARK_S1_MS,
+		"stage_2_time_ms": DEMO_BENCHMARK_S2_MS,
+		"stage_3_time_ms": DEMO_BENCHMARK_S3_MS,
+		"completion_time_ms": DEMO_BENCHMARK_TOTAL_MS,
+		"completed_at": "2026-12-30T00:00:00Z",
+		"is_demo_benchmark": true,
+	}
+
+
+func ensure_demo_benchmark_seeded(custom_path: String = LOCAL_RANKING_PATH) -> bool:
+	var entries := load_local_ranking(custom_path)
+	for existing in entries:
+		if str(existing.get("run_id", "")) == DEMO_BENCHMARK_RUN_ID:
+			return false
+	entries.append(build_demo_benchmark_entry())
+	return save_local_ranking(entries, custom_path)
 
 
 static func _sort_entries_asc(entries: Array) -> Array:
@@ -280,6 +314,7 @@ func _build_headers(include_json: bool) -> PackedStringArray:
 
 func fetch_ranking(player_id: String = "", limit: int = 100) -> void:
 	if not is_configured():
+		ensure_demo_benchmark_seeded()
 		var entries := load_local_ranking()
 		var clamped := mini(entries.size(), clampi(limit, 1, 100))
 		var sliced := entries.slice(0, clamped)

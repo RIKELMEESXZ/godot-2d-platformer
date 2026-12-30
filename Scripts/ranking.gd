@@ -183,7 +183,8 @@ func _add_ranking_row(entry: Dictionary, local_pid: String) -> void:
 	var s2_txt := GameProgress.format_time_short_ms(s2_ms)
 	var s3_txt := GameProgress.format_time_short_ms(s3_ms)
 	var total_txt := GameProgress.format_time_short_ms(time_ms)
-	var display_nick := ("%s *" % nick) if is_self else nick
+	var is_demo: bool = bool(entry.get("is_demo_benchmark", false))
+	var display_nick := ("%s [DEMO 10X]" % nick) if is_demo else (("%s *" % nick) if is_self else nick)
 
 	if compact_mode:
 		# Apresentacao adaptavel em 2 linhas para telas estreitas/retrato
@@ -288,7 +289,7 @@ func _update_local_self_summary(pm: GameProgress, player_entry: Dictionary) -> v
 			self_summary_label.text = "SEU MELHOR TEMPO LOCAL: %s" % t
 			self_summary_label.add_theme_color_override("font_color", SILVER_COLOR)
 	else:
-		self_summary_label.text = "CONCLUA AS 3 FASES PARA ENTRAR NO RANKING"
+		self_summary_label.text = "DEMO 10X: MÉDIA DE 10 RUNS AUTOMATIZADAS | CONCLUA AS 3 FASES"
 		self_summary_label.add_theme_color_override("font_color", MUTED_COLOR)
 
 
