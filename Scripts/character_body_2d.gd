@@ -71,6 +71,16 @@ var _pending_growth: bool = false
 var _base_sprite_scale: Vector2 = BASE_2D_SCALE
 var _was_on_floor: bool = true
 var _land_squash_tween: Tween = null
+var _air_jumps_left: int = 1
+var _wall_slide_active: bool = false
+var _footstep_timer: float = 0.0
+var _combo_step: int = 0
+var _combo_window_timer: float = 0.0
+var _attack_hold_time: float = 0.0
+var _charge_ready: bool = false
+var _attack_is_charged: bool = false
+var _shield_raise_timer: float = 0.0
+var last_guard_was_perfect: bool = false
 var _shield_active: bool = false
 var _shield_energy: float = SHIELD_MAX_ENERGY
 var _shield_lockout_timer: float = 0.0
@@ -96,6 +106,8 @@ func _ready() -> void:
 	# Atualizar checkpoint automatico da fase carregada e posicionar no ponto de retorno valido
 	var pm := GameProgress.ensure(get_tree())
 	if pm != null:
+		if not pm.customization_changed.is_connected(_on_customization_changed):
+			pm.customization_changed.connect(_on_customization_changed)
 		var parent_scene := get_parent()
 		var is_special: bool = (parent_scene != null and parent_scene.get("is_special_stage") == true)
 		if not is_special:
@@ -105,9 +117,28 @@ func _ready() -> void:
 				if pm.is_stage_unlocked(scene_stage_id):
 					pm.on_stage_loaded(scene_stage_id)
 					global_position = pm.get_respawn_for_stage(scene_stage_id)
-			if pm.is_player_grown:
+			if pm.is_player_grown and not pm.has_active_mascot():
 				call_deferred("try_grow", true)
+		if parent_scene != null:
+			KyraSystem.attach_to_stage(parent_scene, self)
 	ExplorationSpawner.attach_to_stage(get_parent(), self)
+
+
+func _exit_tree() -> void:
+	var pm := GameProgress.current
+	if pm != null and pm.customization_changed.is_connected(_on_customization_changed):
+		pm.customization_changed.disconnect(_on_customization_changed)
+
+
+func _on_customization_changed(_skin_id: String, _mascot_id: String) -> void:
+	_apply_equipped_skin()
+
+
+func _apply_equipped_skin() -> void:
+	var pm := GameProgress.current
+	if sprite_2d != null:
+		var sid := pm.selected_skin_id if pm != null else "classic_green"
+		CustomizationCatalog.apply_skin_to_canvas_item(sprite_2d, sid)
 
 
 func _enforce_classic_2d_visuals() -> void:
@@ -119,6 +150,7 @@ func _enforce_classic_2d_visuals() -> void:
 		sprite_2d.vframes = 5
 		sprite_2d.scale = _base_sprite_scale * (1.25 if is_grown else 1.0)
 		sprite_2d.offset = GROWN_2D_OFFSET if is_grown else BASE_2D_OFFSET
+		_apply_equipped_skin()
 	if AttackSprite:
 		AttackSprite.texture = CLASSIC_2D_SLASH_TEX
 		AttackSprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -156,6 +188,9 @@ func _trigger_landing_settle() -> void:
 func set_input_locked(locked: bool) -> void:
 	input_locked = locked
 	if locked:
+		var kpet := get_tree().get_first_node_in_group("kyra_pet") if get_tree() else null
+		if is_instance_valid(kpet) and kpet.has_method("force_safe_dismount"):
+			kpet.force_safe_dismount()
 		velocity = Vector2.ZERO
 		conveyor_velocity = 0.0
 		wind_velocity = Vector2.ZERO
@@ -188,10 +223,17 @@ func _physics_process(delta: float) -> void:
 
 	_update_shield(delta)
 
+	if _combo_window_timer > 0.0:
+		_combo_window_timer = maxf(0.0, _combo_window_timer - delta)
+		if _combo_window_timer <= 0.0:
+			_combo_step = 0
+
 	var x_input: float = Input.get_axis("ui_left", "ui_right")
-	var move_cap := MAX_SPEED * (0.45 if _shield_active else (0.78 if water_mode else 1.0))
-	var accel_rate := (ACCELERATION * 0.65) if water_mode else ACCELERATION
-	var fric_rate := (FRICTION * 0.55) if water_mode else FRICTION
+	var mount_mult: float = clampf(float(get_meta("kyra_speed_mult", 1.0)), 1.0, 1.48)
+	var move_cap := MAX_SPEED * mount_mult * (0.45 if _shield_active else (0.78 if water_mode else 1.0))
+	var air_factor := 0.88 if (not is_on_floor() and not water_mode) else 1.0
+	var accel_rate := ((ACCELERATION * 0.65) if water_mode else ACCELERATION) * air_factor
+	var fric_rate := ((FRICTION * 0.55) if water_mode else FRICTION) * air_factor
 	var velocity_weight_x: float = 1.0 - exp(-(accel_rate if x_input else fric_rate) * delta)
 	velocity.x = lerp(velocity.x, x_input * move_cap, velocity_weight_x)
 
@@ -241,23 +283,48 @@ func _physics_process(delta: float) -> void:
 		_animation(x_input)
 		return
 
-	# Coyote Time e Jump Buffer (preservando forca/altura maxima original do pulo)
+	# Coyote Time, Jump Buffer, Pulo Duplo, Wall Slide e Wall Jump
 	if is_on_floor():
 		_coyote_timer = COYOTE_TIME
+		_air_jumps_left = 1
+		_wall_slide_active = false
 	else:
 		_coyote_timer = maxf(0.0, _coyote_timer - delta)
+
+	_wall_slide_active = (not is_on_floor()) and is_on_wall_only() and velocity.y > 0.0
+	if _wall_slide_active:
+		velocity.y = minf(velocity.y, 68.0)
 
 	if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_up"):
 		_jump_buffer_timer = JUMP_BUFFER_TIME
 	else:
 		_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
 
-	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
-		velocity.y = JUMP_HEIGHT * jump_height_scale
-		_jump_buffer_timer = 0.0
-		_coyote_timer = 0.0
-		CombatVFX.play_jump_sfx(self)
-		GameSettings.trigger_haptic_event("jump")
+	if _jump_buffer_timer > 0.0:
+		var mount_j := clampf(float(get_meta("kyra_jump_mult", 1.0)), 1.0, 1.25) if bool(get_meta("kyra_mounted", false)) else 1.0
+		if _coyote_timer > 0.0:
+			velocity.y = JUMP_HEIGHT * jump_height_scale * mount_j
+			_jump_buffer_timer = 0.0
+			_coyote_timer = 0.0
+			CombatVFX.play_jump_sfx(self)
+			GameSettings.trigger_haptic_event("jump")
+		elif _wall_slide_active:
+			var wn := get_wall_normal()
+			velocity.x = wn.x * 168.0
+			velocity.y = JUMP_HEIGHT * 0.92 * jump_height_scale
+			_wall_slide_active = false
+			_jump_buffer_timer = 0.0
+			CombatVFX.play_jump_sfx(self)
+			GameSettings.trigger_haptic_event("jump")
+			CombatVFX.spawn_portal_burst(self, global_position, Color("#7dd3fc"))
+		elif _air_jumps_left > 0:
+			_air_jumps_left -= 1
+			var dbl_scale := 0.72 if jump_height_scale > 1.5 else 0.90
+			velocity.y = JUMP_HEIGHT * dbl_scale * jump_height_scale * mount_j
+			_jump_buffer_timer = 0.0
+			CombatVFX.play_jump_sfx(self)
+			GameSettings.trigger_haptic_event("jump")
+			CombatVFX.spawn_portal_burst(self, global_position + Vector2(0.0, 6.0), Color("#38bdf8"))
 
 	# Controle variavel da altura do pulo ao soltar o botao durante a subida
 	var cut_mult := jump_cut_override if jump_cut_override > 0.0 else JUMP_CUT_MULTIPLIER
@@ -269,8 +336,19 @@ func _physics_process(delta: float) -> void:
 	velocity += wind_velocity * 60.0 * delta
 
 	move_and_slide()
+	if is_on_floor() and absf(velocity.x) > 35.0 and not _shield_active:
+		_footstep_timer -= delta
+		if _footstep_timer <= 0.0:
+			_footstep_timer = 0.28
+			CombatVFX.play_footstep_sfx(self)
+	else:
+		_footstep_timer = 0.06
 	_attack_logic(delta)
 	_animation(x_input)
+
+
+func grant_brief_invuln(duration: float = 0.55) -> void:
+	_invuln_timer = maxf(_invuln_timer, duration)
 
 
 func is_invulnerable() -> bool:
@@ -294,13 +372,20 @@ func is_shield_blocking_from(source_pos: Vector2) -> bool:
 
 
 func on_shield_blocked() -> void:
-	_shield_energy = maxf(0.0, _shield_energy - 0.45)
+	# Guarda Perfeita (Etapa 25): levantar escudo ate 0.22s antes do impacto reduz gasto a metade, reflete projeteis e da contra-impulso
+	var is_perfect := _shield_raise_timer <= 0.22
+	last_guard_was_perfect = is_perfect
+	var drain_amt := 0.22 if is_perfect else 0.45
+	_shield_energy = maxf(0.0, _shield_energy - drain_amt)
 	if _shield_energy <= 0.05:
 		_shield_active = false
 		_shield_lockout_timer = SHIELD_BREAK_COOLDOWN
+	if is_perfect:
+		CombatVFX.play_combo_chime_sfx(self, 3)
+		CombatVFX.spawn_portal_burst(self, global_position, Color("#fbbf24"))
 	var facing := 1.0 if look_dir.x >= 0.0 else -1.0
-	velocity.x = -facing * 95.0
-	_invuln_timer = maxf(_invuln_timer, 0.25)
+	velocity.x = -facing * (55.0 if is_perfect else 95.0)
+	_invuln_timer = maxf(_invuln_timer, 0.38 if is_perfect else 0.25)
 	CombatVFX.play_shield_block_sfx(self)
 	GameSettings.trigger_haptic_event("shield")
 	CombatVFX.spawn_shield_block_spark(self, global_position + Vector2(facing * 9.0, -4.0), facing)
@@ -324,7 +409,12 @@ func _update_shield(delta: float) -> void:
 	if _shield_lockout_timer > 0.0:
 		_shield_lockout_timer = maxf(0.0, _shield_lockout_timer - delta)
 		_shield_active = false
+		_shield_raise_timer = 0.0
 	elif InputMap.has_action("shield") and Input.is_action_pressed("shield") and _dash_timer <= 0.0 and Attack_duration_timer <= 0.0 and _shield_energy > 0.05:
+		if not _shield_active:
+			_shield_raise_timer = 0.0
+		else:
+			_shield_raise_timer += delta
 		_shield_active = true
 		_shield_energy = maxf(0.0, _shield_energy - delta)
 		if _shield_energy <= 0.0:
@@ -332,6 +422,7 @@ func _update_shield(delta: float) -> void:
 			_shield_lockout_timer = SHIELD_BREAK_COOLDOWN
 	else:
 		_shield_active = false
+		_shield_raise_timer = 0.0
 		_shield_energy = minf(SHIELD_MAX_ENERGY, _shield_energy + SHIELD_RECHARGE_RATE * delta)
 	_update_shield_visual()
 
@@ -466,6 +557,9 @@ func _spawn_dash_afterimage() -> void:
 	var ghost := Sprite2D.new()
 	ghost.texture = CLASSIC_2D_BODY_TEX
 	ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var pm := GameProgress.current
+	if pm != null:
+		CustomizationCatalog.apply_skin_to_canvas_item(ghost, pm.selected_skin_id)
 	ghost.hframes = sprite_2d.hframes
 	ghost.vframes = sprite_2d.vframes
 	ghost.frame = sprite_2d.frame
@@ -553,9 +647,26 @@ func _attack_logic(delta: float) -> void:
 	if _attack_cooldown_timer > 0.0:
 		_attack_cooldown_timer = maxf(0.0, _attack_cooldown_timer - delta)
 
+	# Carga continua ao segurar o botao de ataque para Golpe Carregado
+	if Input.is_action_pressed("attack") and not _shield_active:
+		_attack_hold_time += delta
+		if _attack_hold_time >= 0.42 and not _charge_ready:
+			_charge_ready = true
+			CombatVFX.spawn_hit_spark(self, global_position + Vector2(0.0, -6.0), look_dir.x)
+	elif Input.is_action_just_released("attack"):
+		var release_charged := _charge_ready
+		_attack_hold_time = 0.0
+		_charge_ready = false
+		if release_charged and not _shield_active and Attack_duration_timer == 0.0:
+			_start_attack(true)
+			return
+	else:
+		_attack_hold_time = 0.0
+		_charge_ready = false
+
 	if Attack_duration_timer == 0.0:
 		if not _shield_active and _attack_cooldown_timer <= 0.0 and Input.is_action_just_pressed("attack"):
-			_start_attack()
+			_start_attack(false)
 	else:
 		Attack_duration_timer = maxf(0.0, Attack_duration_timer - delta)
 		if Attack_duration_timer == 0.0:
@@ -565,7 +676,7 @@ func _attack_logic(delta: float) -> void:
 				CombatVFX.spawn_miss_whiff(self, AttackSprite.global_position, whiff_dir)
 
 
-func _start_attack() -> void:
+func _start_attack(force_charged: bool = false) -> void:
 	if look_dir.y != 0 and (look_dir.y < 0 or !is_on_floor()):
 		AttackParent.rotation_degrees = 90 if look_dir.y > 0 else -90
 	else:
@@ -573,18 +684,29 @@ func _start_attack() -> void:
 
 	_attack_sequence_id += 1
 	_attack_hit_any = false
+	_attack_is_charged = force_charged
+	if force_charged:
+		_combo_step = 3
+		_combo_window_timer = 0.0
+	else:
+		_combo_step = (_combo_step % 3) + 1 if _combo_window_timer > 0.0 else 1
+		_combo_window_timer = 0.65
 	_attack_is_overcharged = is_overcharge_strike_ready()
 	if _attack_is_overcharged:
 		_overcharge_strike_timer = 0.0
 	hit_enemies.clear()
 	AttackArea2D.get_node("CollisionShape2D").disabled = false
 	Attack_duration_timer = TotalAttackDuration
-	_attack_cooldown_timer = ATTACK_COOLDOWN
+	_attack_cooldown_timer = ATTACK_COOLDOWN * (0.85 if (_combo_step < 3 and not force_charged) else 1.0)
 	AttackSprite.position.x = 0.0
-	AttackSprite.modulate = Color(1.0, 0.92, 0.35, 0.0) if _attack_is_overcharged else Color(1.0, 1.0, 1.0, 0.0)
-	AttackSprite.scale = Vector2(1.25, 1.25) if _attack_is_overcharged else Vector2(1.0, 1.0)
+	var empowered := _attack_is_overcharged or _combo_step == 3 or _attack_is_charged
+	AttackSprite.modulate = Color(1.0, 0.92, 0.35, 0.0) if empowered else Color(1.0, 1.0, 1.0, 0.0)
+	AttackSprite.scale = Vector2(1.25, 1.25) if empowered else Vector2(1.0, 1.0)
 
 	CombatVFX.play_attack_sfx(self)
+	if _combo_step == 3 or _attack_is_charged:
+		CombatVFX.play_combo_chime_sfx(self, _combo_step)
+	CombatVFX.spawn_sword_arc_vfx(self, global_position + Vector2((1.0 if look_dir.x >= 0.0 else -1.0) * 14.0, -4.0), look_dir.x, empowered)
 	GameSettings.trigger_haptic_event("attack")
 
 	var attack_pos_tween: Tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -600,6 +722,8 @@ func _animation(x_input: float) -> void:
 	var on_ground := is_on_floor()
 	if on_ground and not _was_on_floor and not water_mode and _dash_timer <= 0.0:
 		_trigger_landing_settle()
+		CombatVFX.play_land_sfx(self)
+		CombatVFX.spawn_landing_dust(self, global_position + Vector2(0.0, 8.0))
 	_was_on_floor = on_ground
 
 	if _hurt_anim_timer > 0.0 and frame_anim.has_animation("hurt"):
@@ -645,8 +769,14 @@ func _apply_hit_to_enemy(enemy: Node2D) -> void:
 	var dmg := attack_damage
 	var applied_overcharge := false
 	if _attack_is_overcharged and not enemy.is_in_group("boss"):
-		dmg = attack_damage + 1
+		dmg += 1
 		applied_overcharge = true
+	if (_combo_step == 3 or _attack_is_charged) and not enemy.is_in_group("boss"):
+		dmg += 1
+		applied_overcharge = true
+	# Ataque descendente aereo (Pogo): impulsiona o protagonista ao acertar inimigo abaixo
+	if (not is_on_floor()) and look_dir.y > 0.0:
+		velocity.y = -210.0
 
 	if enemy.has_method("take_attack_damage_from"):
 		enemy.take_attack_damage_from(dmg, _attack_sequence_id, global_position)
@@ -658,6 +788,7 @@ func _apply_hit_to_enemy(enemy: Node2D) -> void:
 	var hit_dir := 1.0 if look_dir.x >= 0.0 else -1.0
 	if applied_overcharge:
 		CombatVFX.spawn_overcharge_hit_spark(self, enemy.global_position + Vector2(0.0, -8.0), hit_dir)
+		CombatVFX.trigger_hitstop(self, 0.024)
 		add_camera_shake(2.2, 0.11)
 	else:
 		CombatVFX.spawn_hit_spark(self, enemy.global_position + Vector2(0.0, -8.0), hit_dir)

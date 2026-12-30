@@ -22,6 +22,80 @@ const SFX_BOSS_HURT: AudioStream = preload("res://pastas/audio/sfx_boss_hurt.wav
 const SFX_BOSS_PHASE: AudioStream = preload("res://pastas/audio/sfx_boss_phase.wav")
 const SFX_BOSS_DEFEAT: AudioStream = preload("res://pastas/audio/sfx_boss_defeat.wav")
 const SFX_BOSS_VICTORY: AudioStream = preload("res://pastas/audio/sfx_boss_victory.wav")
+const SFX_FOOTSTEP: AudioStream = preload("res://pastas/audio/sfx_footstep.wav")
+const SFX_LAND: AudioStream = preload("res://pastas/audio/sfx_land.wav")
+const SFX_COMBO_CHIME: AudioStream = preload("res://pastas/audio/sfx_combo_chime.wav")
+
+static var _hitstop_active: bool = false
+
+
+static func play_footstep_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_FOOTSTEP, -16.5, 0.90, 1.12)
+
+
+static func play_land_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_LAND, -11.5, 0.92, 1.08)
+
+
+static func play_combo_chime_sfx(host: Node, step: int = 3) -> void:
+	var pitch := 0.96 + clampf(float(step) * 0.08, 0.0, 0.30)
+	_play_one_shot(host, SFX_COMBO_CHIME, -6.5, pitch, pitch + 0.04)
+
+
+static func spawn_landing_dust(host: Node, world_pos: Vector2) -> void:
+	_spawn_particles(host, world_pos, Vector2(0.0, -0.4), 5, 0.22, 18.0, 44.0, 140.0, Color(0.75, 0.84, 0.94, 0.55), 1.8)
+
+
+static func spawn_sword_arc_vfx(host: Node, world_pos: Vector2, dir_x: float = 1.0, overcharged: bool = false) -> void:
+	if host == null or not is_instance_valid(host) or not host.is_inside_tree():
+		return
+	var tree := host.get_tree()
+	var parent := tree.current_scene if tree else null
+	if parent == null:
+		return
+	var arc := _SwordArcVFX.new()
+	arc.global_position = world_pos
+	arc.facing = 1.0 if dir_x >= 0.0 else -1.0
+	arc.arc_color = Color("#fbbf24") if overcharged else Color("#7dd3fc")
+	arc.z_index = 14
+	parent.add_child(arc)
+
+
+static func trigger_hitstop(host: Node, duration_sec: float = 0.026) -> void:
+	if _hitstop_active or duration_sec <= 0.0 or host == null or not is_instance_valid(host) or not host.is_inside_tree():
+		return
+	if Engine.time_scale < 0.95:
+		return
+	_hitstop_active = true
+	Engine.time_scale = 0.14
+	var timer := host.get_tree().create_timer(duration_sec, true, false, true)
+	timer.timeout.connect(func() -> void:
+		Engine.time_scale = 1.0
+		_hitstop_active = false
+	)
+
+
+class _SwordArcVFX extends Node2D:
+	var facing: float = 1.0
+	var arc_color: Color = Color("#7dd3fc")
+	var _t: float = 0.0
+	const LIFE: float = 0.16
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t >= LIFE:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var prog := clampf(_t / LIFE, 0.0, 1.0)
+		var alpha := (1.0 - prog) * 0.85
+		var start_a := -1.15 if facing > 0.0 else (PI + 1.15)
+		var end_a := 1.05 if facing > 0.0 else (PI - 1.05)
+		var rad := 16.0 + prog * 7.0
+		draw_arc(Vector2.ZERO, rad, minf(start_a, end_a), maxf(start_a, end_a), 14, Color(arc_color.r, arc_color.g, arc_color.b, alpha), 3.0 * (1.0 - prog * 0.5))
+		draw_arc(Vector2.ZERO, rad - 3.0, minf(start_a, end_a), maxf(start_a, end_a), 12, Color(1.0, 1.0, 1.0, alpha * 0.7), 1.4)
 
 
 static func play_attack_sfx(host: Node) -> void:
