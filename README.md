@@ -27,6 +27,31 @@ Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte 
 
 ---
 
+## Novidades — Etapa 20 (`v1.20.0` — Correção do Ranking, Evolução do Personagem por Moedas e 6 Power-Ups)
+
+- **Correção Prioritária do Tempo Zerado no Ranking (`Scripts/progress_manager.gd`, `ranking_client.gd`, `ranking.gd`, `hud.gd`):**
+  - Corrigido o truncamento que exibia `864 ms` da Fase 2 de **Rikelme Moreira** como `00:00` — agora exibe **`00:00.9`** na Fase 2 e **`00:28.230`** com precisão completa de milissegundos no TOTAL (e `--:--` para tempos ausentes).
+  - Corrigida a vinculação de `_active_stage_timer_id` ao avançar ou continuar entre fases, além de rejeição estrita contra tempos zerados (`0 ms`), negativos, nulos, duplicados ou campanhas incompletas (com autorrecuperação do benchmark legítimo de Rikelme).
+- **Evolução Física do Protagonista por Moedas (`Scripts/powerups/` + `CharacterBody2D`):**
+  - **Forma Normal (`0..24` moedas):** preserva integralmente o marco de **15 moedas** exclusivo para a evolução da **Kyra**.
+  - **Forma Ampliada (`25` moedas):** crescimento proporcional `1,18×` ancorado estritamente nos pés (sem afetar colisão), aura esmeralda-ciano, quebra **Blocos Destrutíveis** e **Portões de Evolução**, e absorve 1 impacto sem perder vida.
+  - **Forma Espiritual (`50` moedas):** crescimento `1,24×`, halo dourado com partículas orbitantes, `+1` dano corpo a corpo contra inimigos comuns (preservando os `9 HP` dos chefes), `+40%` regeneração de energia natural para a **Kyra**, compatibilidade total com a **Montaria** e absorção em cascata (`ESPIRITUAL → AMPLIADA → NORMAL`).
+  - **Marco `75` moedas:** concede `+35` energia para Kyra e **Cristal de Proteção** temporário. **100 moedas** mantém `+1` vida extra.
+- **6 Power-Ups Coletáveis Originais (`pastas/powerups/` + 4 SFX originais, máx. 2 buffs simultâneos):**
+  - **Núcleo de Energia** (`+40` energia Kyra + reset Dash), **Cristal de Proteção** (`12s`, absorve 1 impacto + escudo 100%), **Essência de Velocidade** (`10s`, `+24%` velocidade), **Orbe de Salto** (`10s`, `+20%` impulso preservando o pulo 2×/4× do Natal), **Fragmento de Força** (`10s`, `+1` dano corpo a corpo) e **Essência da Kyra** (`12s`, `+30` energia e recarga `0,55×` nas habilidades da Kyra).
+- **Combos, Blocos Destrutíveis, Portões de Evolução, HUD e Missões (`12` missões no Diário):**
+  - **Sequência de Coleta (`5x` moedas consecutivas)** bonificando `+8` energia para Kyra, **Blocos Destrutíveis** liberando power-ups, **Portões de Evolução** nos 4 mundos, nova barra `PowerupHUD` sem sobreposição e 2 novas missões integradas (*Despertar do Núcleo* e *Mestre dos Power-Ups*).
+
+| Ranking Corrigido — Rikelme Moreira (`00:00.9` / `00:28.230`) | Forma Espiritual, Power-Ups Ativos & Kyra Montaria |
+| :---: | :---: |
+| ![Ranking Corrigido v1.20.0](docs/images/stage20_ranking_fixed.png) | ![Forma Espiritual e Power-Ups](docs/images/stage20_spiritual_powerups.png) |
+
+| Forma Ampliada, Combo 5x & PowerupHUD Integrada |
+| :---: |
+| ![PowerupHUD e Combo 5x](docs/images/stage20_mobile_powerup_hud.png) |
+
+---
+
 ## Novidades — Etapa 19 (`v1.19.0` — Grande Expansão: Exploração, Segredos, Missões, Relíquias, Baús, Encontros e Desafios Especiais)
 
 - **Áreas Secretas e Barreiras Espirituais (`Scripts/exploration/`):** **8 áreas secretas** distribuídas pelos **4 mundos** (2 por mundo) em passagens opcionais com pistas visuais rúnicas, incluindo **Barreiras Espirituais** quebráveis exclusivamente pelas habilidades da **Kyra** (*Bomba Bijuu*, *Super Bomba* e *Onda de Choque*) e **sentido espiritual `(!)`** da Kyra ao se aproximar de segredos ou selos intactos.

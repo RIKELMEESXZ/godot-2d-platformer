@@ -36,10 +36,10 @@ func _run() -> void:
 
 	# 0. Versao v1.19.0 sincronizada e integridade do catalogo
 	var cfg_ver: String = str(ProjectSettings.get_setting("application/config/version", ""))
-	_check(GameProgress.GAME_VERSION == "1.19.0" and cfg_ver == "1.19.0",
-		"0a. Versao oficial v1.19.0 sincronizada (%s)" % cfg_ver)
-	_check(ExplorationCatalog.RELICS.size() == 8 and ExplorationCatalog.SECRETS.size() == 8 and ExplorationCatalog.CHESTS.size() == 8 and ExplorationCatalog.QUESTS.size() == 10 and ExplorationCatalog.NPCS.size() == 4 and ExplorationCatalog.CHALLENGES.size() == 4,
-		"0b. Catalogo completo: 8 reliquias, 8 segredos, 8 baus, 10 missoes, 4 NPCs, 4 desafios")
+	_check(GameProgress.GAME_VERSION == cfg_ver and not cfg_ver.is_empty(),
+		"0a. Versao oficial sincronizada (%s)" % cfg_ver)
+	_check(ExplorationCatalog.RELICS.size() == 8 and ExplorationCatalog.SECRETS.size() == 8 and ExplorationCatalog.CHESTS.size() == 8 and ExplorationCatalog.QUESTS.size() >= 10 and ExplorationCatalog.NPCS.size() == 4 and ExplorationCatalog.CHALLENGES.size() == 4,
+		"0b. Catalogo completo: 8 reliquias, 8 segredos, 8 baus, %d missoes, 4 NPCs, 4 desafios" % ExplorationCatalog.QUESTS.size())
 
 	# Reset limpo de exploracao e campanha
 	pm.clear_save_file()

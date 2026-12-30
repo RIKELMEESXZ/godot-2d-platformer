@@ -7,7 +7,7 @@
 - **Repositório:** https://github.com/RIKELMEESXZ/godot-2d-platformer/
 - **Jogo publicado:** https://rikelmeesxz.github.io/godot-2d-platformer/
 - **Branch principal de desenvolvimento:** `develop`
-- **Última versão concluída:** `v1.18.0` (Release: https://github.com/RIKELMEESXZ/godot-2d-platformer/releases/tag/v1.18.0)
+- **Última versão concluída:** `v1.20.0` (Release: https://github.com/RIKELMEESXZ/godot-2d-platformer/releases/tag/v1.20.0)
 
 ---
 
@@ -159,3 +159,38 @@ Arquitetura modular em `Scripts/kyra/`:
 - **Diário e Mapa de Exploração (`Scenes/exploration_journal.tscn`):**
   - Acessível pelo Menu Principal (`EXPLORAÇÃO (X PCT)`) e por `MUNDOS`, com 3 abas (**Missões**, **Relíquias** e **Mapa e Desafios** com percentual por mundo e acesso direto aos 4 Desafios Especiais).
   - 6 efeitos sonoros originais (`pastas/audio/sfx_exp_*.wav`).
+
+---
+
+## 11. ETAPA 20 — CORREÇÃO DO RANKING, EVOLUÇÃO DO PERSONAGEM POR MOEDAS E POWER-UPS (`v1.20.0`)
+
+- **Versão atualizada:** `v1.20.0` (fonte única `GameProgress.GAME_VERSION` + `project.godot`).
+- **Correção Prioritária — Tempo Zerado no Ranking (`Scripts/progress_manager.gd`, `ranking_client.gd`, `ranking.gd`, `hud.gd`):**
+  - **Diagnóstico real da origem do tempo zerado:**
+    1. `GameProgress.format_time_short_ms(total_ms)` usava divisão inteira `(total_ms % 60000) / 1000`, truncando o tempo legítimo da Fase 2 de **Rikelme Moreira** (`864 ms`) para **`00:00`** na tela de Ranking (além de ocultar os milissegundos do TOTAL `28230 ms` → `00:28`).
+    2. `on_stage_loaded()` e `resume_journey_timer()` não reatribuíam `_active_stage_timer_id` ao trocar ou recarregar a Fase 2/Fase 3 fora de `StageTransition`, podendo acumular tempo na `stage_1` e deixar `stage_2_time_ms` zerado.
+    3. `OnlineRanking.record_local_run()`, `normalize_entry()` e `_sort_entries_asc()` não rejeitavam registros com `completion_time_ms <= 0`, nulos ou incompletos — permitindo que registros corrompidos ou zerados ocupassem `#1`.
+  - **Solução implementada:**
+    - `format_time_short_ms(ms)` exibe `"--:--"` para `<= 0` e décimos `"00:00.9"` para `0 < ms < 1000` (nunca `"00:00"`), preservando `MM:SS` para `>= 1000 ms`; coluna **TOTAL** no Ranking exibe precisão completa em milissegundos (`00:28.230`).
+    - `_active_stage_timer_id`, `_run_started_msec` e `_stage_started_msec` sincronizados em `start_new_journey()`, `on_stage_loaded()`, `begin_stage_timer()`, `HUD._init_stage_refs()` e fallback monotônico seguro em `complete_stage()`.
+    - Rejeição estrita de tempos zero, negativos, nulos, duplicados e campanhas sem as 3 fases em `validate_run_payload()`, `is_valid_ranking_entry()`, `record_local_run()`, `_sort_entries_asc()` e `ranking.gd`.
+    - **Situação do registro de Rikelme Moreira:** tempo legítimo intacto (`F1 = 1014 ms` → `00:01`, `F2 = 864 ms` → `00:00.9`, `F3 = 26352 ms` → `00:26`, `TOTAL = 28230 ms` → `00:28.230`, proveniente de `tests/run_10_campaign_benchmark.gd`) com autorrecuperação caso algum save local antigo tenha sido corrompido com `0 ms`.
+- **Evolução Física do Protagonista por Moedas (`PowerupCatalog` + `PowerupManager` + `CharacterBody2D`):**
+  - **Forma 0 — Normal (`0..24` moedas):** preserva 100% o marco de **15 moedas** exclusivo da evolução da **Kyra** (Etapa 18 intacta).
+  - **Forma 1 — Ampliada (`25` moedas):** crescimento proporcional `1,18×` ancorado estritamente nos pés (sem deslocar colisão nem prender em tetos/paredes), aura esmeralda-ciano, `+6%` responsividade, quebra **Blocos Destrutíveis** e **Portões de Evolução** e absorve 1 impacto regredindo para Normal.
+  - **Forma 2 — Espiritual (`50` moedas):** crescimento proporcional `1,24×` ancorado nos pés, halo dourado-ciano com partículas orbitantes, `+10%` velocidade, `+1` dano corpo a corpo em inimigos comuns (preservando dificuldade 9 HP dos chefes), `+40%` regeneração passiva de energia natural da Kyra, compatibilidade total com Montaria da Kyra e absorção em cascata (`ESPIRITUAL → AMPLIADA → NORMAL`).
+  - **Marco Complementar (`75` moedas):** concede `+35` energia para Kyra + **Cristal de Proteção** temporário. **100 moedas** mantém `+1` vida extra preservando excedentes.
+- **Sistema Modular de 6 Power-Ups Coletáveis (`Scripts/powerups/` + `pastas/powerups/` + 4 SFX originais):**
+  - **Núcleo de Energia** (`+40` energia Kyra + reset do Dash), **Cristal de Proteção** (`12s`, absorve 1 impacto antes da evolução/vida + escudo 100%), **Essência de Velocidade** (`10s`, `+24%` velocidade com teto seguro), **Orbe de Salto** (`10s`, `+20%` impulso preservando pulo 2×/4× do Natal), **Fragmento de Força** (`10s`, `+1` dano corpo a corpo balanceado) e **Essência da Kyra** (`12s`, `+30` energia, recarga `0,55×` e regen `+50%` na Kyra). Limite máximo de **2 buffs temporários simultâneos** (re-coleta renova o timer).
+- **Jogabilidade Complementar, HUD & Persistência:**
+  - **Sequência de Coleta (Combo `5x`):** coletar moedas em janela de `2,4s` acumula combo e concede `+8` energia Kyra + chime a cada 5 moedas sem distorcer a contagem exata de moedas.
+  - **Blocos Destrutíveis (`DestructibleRewardBlock`)** e **Portões de Evolução (`EvolutionGate`)** distribuídos pelos 4 mundos.
+  - **2 novas missões integradas** no Diário de Exploração (`DESPERTAR DO NÚCLEO` e `MESTRE DOS POWER-UPS` — total **12 missões**).
+  - **`PowerupHUD`** (`x=8, y=74`, abaixo da `KyraHUD`, zero sobreposição) exibindo Forma atual, progresso para o próximo marco, timers dos power-ups ativos e Combo.
+  - Persistência retrocompatível de `hero_form_tier` e `hero_evo_coins` em `save_progress.json`; buffs temporários limpam na morte e sobrevivem a transições normais de fase.
+- **Testes validados (`0` falhas):** `test_stage20_ranking_fix.gd` (`12/12`), `test_stage20_powerups_evolution.gd` (`26/26` em `1280×720`, `1920×1080`, `1024×768` e `1680×720`) + 12 suítes de regressão (`Stage 19`, `18`, `17.1`, `17`, `16`, `touch`, `14`, `gameplay`, `lives_5`, `9`, `12 Boss` e `ranking_phase_times`).
+- **Pendências / Próximas Ideias:**
+  - Ativação do servidor externo Supabase para ranking global multi-dispositivo (aguardando credenciais públicas `URL` + `anon key`).
+  - Teste em dispositivo Android físico (atualmente validado em Godot 4.8 e viewports mobile emulados).
+  - Integração (`merge`) de `develop` → `main` quando autorizada.
+  - Ideias futuras: loja de melhorias cosméticas com moedas excedentes, desafios de coleta cronometrados por mundo e efeitos combinados adicionais entre Kyra Baryon/Manto e Forma Espiritual.
