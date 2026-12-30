@@ -284,13 +284,13 @@ func _build_map_view() -> void:
 
 		if i < ExplorationCatalog.WORLD_IDS.size() - 1:
 			var arrow := Label.new()
-			arrow.text = "->"
+			arrow.text = "--"
 			arrow.add_theme_color_override("font_color", Color("#fbbf24"))
 			chain_row.add_child(arrow)
 
 	# Conexoes reais de portais secretos existentes nas fases
 	var links_lbl := Label.new()
-	links_lbl.text = "PORTAIS REAIS: 1-1 <-> 2-1 | 2-3 -> 3-1 | 3-1 -> 4-1 | 4-1 -> 1-1"
+	links_lbl.text = "PORTAIS REAIS: 1-1 A 2-1 | 2-3 A 3-1 | 3-1 A 4-1 | 4-1 A 1-1"
 	links_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	links_lbl.add_theme_color_override("font_color", Color("#94a3b8"))
 	chain_vbox.add_child(links_lbl)

@@ -53,12 +53,14 @@ static func ensure(tree: SceneTree = null) -> ExplorationManager:
 	if is_instance_valid(current):
 		return current
 	if tree != null and tree.root != null:
-		var existing := tree.root.get_node_or_null("ExplorationManager") as ExplorationManager
+		var existing := tree.root.get_node_or_null("ExplorationState") as ExplorationManager
+		if existing == null:
+			existing = tree.root.get_node_or_null("ExplorationManager") as ExplorationManager
 		if existing != null:
 			current = existing
 			return current
 		var created := ExplorationManager.new()
-		created.name = "ExplorationManager"
+		created.name = "ExplorationState"
 		tree.root.add_child(created)
 		current = created
 		return created
