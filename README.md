@@ -27,6 +27,32 @@ Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte 
 
 ---
 
+## Novidades — Etapa 18 (`v1.18.0` — Kyra: Raposa do Núcleo Espiritual, Evolução, Montaria e Manto de Chakra)
+
+- **Nova Companheira Espiritual Original — Kyra (`Scripts/kyra/` + `Scenes/kyra_pet.tscn`):** raposa espiritual de **nove caudas animadas** com sprites 3D→2D originais em 4 formas distintas (`pastas/kyra/`: Mascote Companheira, Modo Baryon, Forma Evoluída/Montaria e Manto de Chakra) + 10 efeitos sonoros originais (`pastas/audio/sfx_kyra_*.wav`).
+- **Forma 1 — Mascote Companheira (`PetController`):** acompanha o protagonista naturalmente nas fases dos **4 mundos**, segue saltos/plataformas, evita travar em obstáculos e realiza teletransporte discreto de recuperação quando fica muito distante.
+- **Sistema de Energia Natural (`NaturalEnergy` + `Scenes/spirit_energy_node.tscn`):** fontes energéticas adaptadas ao bioma de cada mundo (cristal nas Cavernas, cósmica na Lua, térmica no Núcleo e hidro-energia no Reino Aquático) com barra dedicada na HUD de Kyra (`0..100`, sem acumulação infinita) e persistência integrada ao salvamento.
+- **Habilidades de Combate (`PetAbilities` + `Scenes/bijuu_orb.tscn`):**
+  - **Bomba Bijuu (`Q` / botão `BIJ`):** projétil espiritual explosivo (custo `20` energia, recarga `2,2s`).
+  - **Bomba Bijuu Sobrecarregada (`E`):** versão massiva em área (`AoE`) capaz de atingir vários inimigos próximos (custo `45` energia, recarga `5,5s`, respeitando limite de dano em chefes).
+  - **Ondas de Choque Espirituais (`R`):** anel energético que repele inimigos comuns, limpa projéteis próximos e respeita resistência de chefes (custo `15` energia, recarga `3,5s`).
+  - **Contra-ataque Defensivo com Bomba Bijuu:** ativado exclusivamente quando o escudo frontal (`V`/`K`/touch) intercepta um golpe válido, devolvendo uma Bomba Bijuu de contra-ataque (custo `10` energia, recarga `5,0s`).
+- **Modo Baryon Exclusivo da Forma Mascote (`F` / botão `MOD` antes da evolução):** transformação temporária carmesim-dourada (`7,0s`, custo `50`, recarga `14,0s`) que amplia velocidade e poder das habilidades — **automaticamente bloqueado após a evolução** e nunca ativo simultaneamente ao Manto de Chakra.
+- **Evolução de Kyra por Moedas (`PetEvolution`):** ao acumular **15 moedas**, **quem cresce e evolui é Kyra** (mantendo o protagonista em seu tamanho normal e preservando `100 moedas = +1 vida extra`), liberando a Montaria e o Manto de Chakra.
+- **Sistema de Montaria (`MountController` — tecla `G` / botão `MNT`):** permite subir nas costas de Kyra com velocidade própria (`1,28×`), alcance de salto ampliado, combate completo montado e **desmontagem automática segura** em mortes, checkpoints, transições e conclusões de fase.
+- **Manto de Chakra Compartilhado (`ChakraMantle` — tecla `F` / botão `MOD` após a evolução):** envolve **Kyra e o protagonista montado simultaneamente** em aura dourado-ciano (`8,0s`, custo `35`, recarga `12,0s`), ampliando velocidade (`+22%`), poder espiritual e absorvendo 1 impacto sem descontar vida.
+- **HUD Dedicada (`Scenes/kyra_hud.tscn`) e Controles Touchscreen (`12` botões sem sobreposição):** retrato de Kyra, barra de energia natural, progresso de evolução (`EVO X/15` → `MONTARIA`) e botões mobile `BIJ`, `MOD` e `MNT`.
+
+| Kyra Forma Mascote & Energia Natural | Modo Baryon & Bomba Bijuu em Combate |
+| :---: | :---: |
+| ![Kyra Mascote Companheira](docs/images/stage18_kyra_companion.png) | ![Kyra Modo Baryon e Bomba Bijuu](docs/images/stage18_kyra_baryon.png) |
+
+| Kyra Evoluída (Montaria + Manto de Chakra) | Controles Touchscreen Completos (12 Botões) |
+| :---: | :---: |
+| ![Kyra Montaria e Manto de Chakra](docs/images/stage18_kyra_mount_mantle.png) | ![Controles Mobile com Kyra](docs/images/stage18_kyra_touch.png) |
+
+---
+
 ## Novidades — Etapa 17.1 (`v1.17.1` — 4 Mundos Completos, 12 Fases + 4 Arenas, Pulo 2×/4× no Natal, Painel de Comandos e Benchmark Inicial)
 
 - **Todos os 4 Mundos 100% Jogáveis (12 Fases Normais + 4 Arenas de Chefes + Fase Especial de Natal + Fase Aleatória 4-Biomas):**
@@ -241,6 +267,9 @@ O jogo conta com a arquitetura completa de **cronômetro individual por fase e r
 | Atacar (Espada) | `X` |
 | Defender (Escudo Frontal) | `V` ou `K` |
 | Dash Energético *(esquiva + sobrecarga)* | `Shift` ou `C` |
+| Kyra — Bomba Bijuu / Sobrecarregada / Onda de Choque | `Q` / `E` / `R` |
+| Kyra — Modo Baryon *(Mascote)* / Manto de Chakra *(Evoluída)* | `F` |
+| Kyra — Montar / Desmontar *(após evolução)* | `G` |
 | Mirar ataque / Entrar em Portais Secretos | `↑` / `W` e `↓` |
 | Pausar / Continuar | `Esc` |
 
@@ -254,6 +283,7 @@ Os controles virtuais em pixel art aparecem automaticamente em dispositivos com 
 | `⚔` (Espada) | Canto inferior direito (interno) | Atacar *(mesma ação `attack` do teclado)* |
 | `🛡` (Escudo) | Acima da Espada | Defesa frontal com energia finita *(mesma ação `shield`)* |
 | `⚡` (Dash) | Acima do Pulo | Dash Energético *(mesma ação `dash` do teclado)* |
+| `BIJ` / `MOD` / `MNT` | Lateral interna direita | Habilidades de Kyra: Bomba Bijuu, Baryon/Manto e Montaria |
 | `↑` (Pulo) | Canto inferior direito (externo) | Pular *(suporta altura variável, Jump Buffer e Coyote Time)* |
 | `\|\|` (Pausa) | Canto superior direito (abaixo da HUD) | Pausar e retomar a partida |
 
@@ -304,7 +334,7 @@ Os controles virtuais em pixel art aparecem automaticamente em dispositivos com 
 ## Créditos e Licenças
 
 - **Desenvolvedor:** **RK7 TTS**
-- **Versão atual:** `v1.17.1` *(exibida diretamente na tela **CRÉDITOS** dentro do jogo via `GameProgress.GAME_VERSION`)*
+- **Versão atual:** `v1.18.0` *(exibida diretamente na tela **CRÉDITOS** dentro do jogo via `GameProgress.GAME_VERSION`)*
 - A tela de créditos interna (`Scenes/titlescream.tscn`) está organizada para futuras atribuições de equipe/colaboradores, preservando o recurso original `pastas/letras.png` no repositório.
 
 ### Atribuição do Mascote Android (CC BY 3.0)
