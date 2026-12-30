@@ -164,7 +164,7 @@ func _build_stage_1(tm: TileMapLayer) -> void:
 	sp.portal_id = "aquatic_to_cavern_1"
 	sp.target_scene = "res://Scenes/Main.tscn"
 	sp.target_world_id = "world_1"
-	sp.prompt_text = "[↑] VOLTAR À CAVERNA"
+	sp.prompt_text = "[W] VOLTAR À CAVERNA"
 	sp.portal_color = Color("#38bdf8")
 	add_child(sp)
 

@@ -97,13 +97,17 @@ func _ready() -> void:
 				if pm.is_stage_unlocked(scene_stage_id):
 					pm.on_stage_loaded(scene_stage_id)
 					global_position = pm.get_respawn_for_stage(scene_stage_id)
-			if pm.is_player_grown:
-				call_deferred("try_grow", true)
+		# Anexar Kyra (Mascote Espiritual + HUD + Fontes de Energia Natural) automaticamente nas fases dos 4 mundos
+		if parent_scene != null:
+			KyraSystem.attach_to_stage(parent_scene, self)
 
 
 func set_input_locked(locked: bool) -> void:
 	input_locked = locked
 	if locked:
+		var kpet := get_tree().get_first_node_in_group("kyra_pet") if get_tree() else null
+		if is_instance_valid(kpet) and kpet.has_method("force_safe_dismount"):
+			kpet.force_safe_dismount()
 		velocity = Vector2.ZERO
 		conveyor_velocity = 0.0
 		wind_velocity = Vector2.ZERO
@@ -137,7 +141,8 @@ func _physics_process(delta: float) -> void:
 	_update_shield(delta)
 
 	var x_input: float = Input.get_axis("ui_left", "ui_right")
-	var move_cap := MAX_SPEED * (0.45 if _shield_active else (0.78 if water_mode else 1.0))
+	var mount_mult: float = float(get_meta("kyra_speed_mult", 1.0))
+	var move_cap := MAX_SPEED * mount_mult * (0.45 if _shield_active else (0.78 if water_mode else 1.0))
 	var accel_rate := (ACCELERATION * 0.65) if water_mode else ACCELERATION
 	var fric_rate := (FRICTION * 0.55) if water_mode else FRICTION
 	var velocity_weight_x: float = 1.0 - exp(-(accel_rate if x_input else fric_rate) * delta)
@@ -200,7 +205,8 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
 
 	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
-		velocity.y = JUMP_HEIGHT * jump_height_scale
+		var mount_j := MountController.MOUNT_JUMP_MULTIPLIER if bool(get_meta("kyra_mounted", false)) else 1.0
+		velocity.y = JUMP_HEIGHT * jump_height_scale * mount_j
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
 		CombatVFX.play_jump_sfx(self)

@@ -172,7 +172,7 @@ func _build_stage_1(tm: TileMapLayer) -> void:
 	sp.portal_id = "core_to_aquatic_1"
 	sp.target_scene = "res://Scenes/world4_stage1.tscn"
 	sp.target_world_id = "world_4"
-	sp.prompt_text = "[↑] PORTAL AQUÁTICO"
+	sp.prompt_text = "[W] PORTAL AQUÁTICO"
 	sp.portal_color = Color("#06b6d4")
 	add_child(sp)
 

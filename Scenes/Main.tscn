@@ -281,7 +281,7 @@ position = Vector2(216, 250)
 portal_id = "cavern_to_lunar_1"
 target_scene = "res://Scenes/world2_stage1.tscn"
 target_world_id = "world_2"
-prompt_text = "[↑] PORTAL LUNAR"
+prompt_text = "[W] PORTAL LUNAR"
 
 [node name="Coin1" parent="." instance=ExtResource("26_coin")]
 position = Vector2(128, 254)

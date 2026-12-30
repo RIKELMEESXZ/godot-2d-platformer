@@ -180,7 +180,7 @@ func _build_stage_1(tm: TileMapLayer) -> void:
 	back_portal.portal_id = "lunar_to_cavern_1"
 	back_portal.target_scene = "res://Scenes/Main.tscn"
 	back_portal.target_world_id = "world_1"
-	back_portal.prompt_text = "[↑] VOLTAR À CAVERNA"
+	back_portal.prompt_text = "[W] VOLTAR À CAVERNA"
 	back_portal.portal_color = Color("#38bdf8")
 	add_child(back_portal)
 
@@ -278,7 +278,7 @@ func _build_stage_3(tm: TileMapLayer) -> void:
 	core_portal.portal_id = "lunar_to_core_1"
 	core_portal.target_scene = "res://Scenes/world3_stage1.tscn"
 	core_portal.target_world_id = "world_3"
-	core_portal.prompt_text = "[↑] PORTAL DO NÚCLEO"
+	core_portal.prompt_text = "[W] PORTAL DO NÚCLEO"
 	core_portal.portal_color = Color("#f97316")
 	add_child(core_portal)
 

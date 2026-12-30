@@ -22,7 +22,7 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.17.1"
+const GAME_VERSION: String = "1.18.0"
 const MAX_LIVES: int = 5
 const COINS_PER_EXTRA_LIFE: int = 100
 const COINS_FOR_GROWTH: int = 15
@@ -91,6 +91,9 @@ var coins: int = 0
 var stage_coins_earned: int = 0
 var collected_coin_ids: Array[String] = []
 var is_player_grown: bool = false
+var kyra_energy: float = 35.0
+var kyra_evolved: bool = false
+var kyra_evolution_coins: int = 0
 var has_saved_progress: bool = false
 
 # Cronometro geral e por fase de speedrun (referencia temporal monotonica em milissegundos)
@@ -501,6 +504,9 @@ func reset_in_memory() -> void:
 	stage_coins_earned = 0
 	collected_coin_ids = []
 	is_player_grown = false
+	kyra_energy = 35.0
+	kyra_evolved = false
+	kyra_evolution_coins = 0
 	current_run_id = generate_uuid_v4()
 	journey_elapsed_ms = 0
 	stage_times_ms = {
@@ -605,21 +611,20 @@ func collect_coin(coin_id: String = "", value: int = 1, collector: Node = null) 
 				lives = clampi(lives + 1, 1, MAX_LIVES)
 				gained_lives += 1
 				lives_changed.emit(lives)
-			else:
-				if is_instance_valid(collector) and collector.has_method("try_grow"):
-					if collector.try_grow():
-						grew = true
-						is_player_grown = true
 			if is_instance_valid(collector):
 				CombatVFX.play_extra_life_sfx(collector)
 			extra_life_earned.emit(lives)
 
-	# Crescimento automatico ao atingir o limiar de moedas da fase
-	if not is_player_grown and stage_coins_earned >= COINS_FOR_GROWTH:
-		if is_instance_valid(collector) and collector.has_method("try_grow"):
-			if collector.try_grow():
-				grew = true
-				is_player_grown = true
+	# Etapa 18: ao acumular moedas suficientes, QUEM CRESCE E EVOLUI E KYRA (o protagonista mantem tamanho normal!)
+	var pet := get_tree().get_first_node_in_group("kyra_pet") if get_tree() else null
+	if is_instance_valid(pet) and pet.has_method("on_coin_collected"):
+		if pet.on_coin_collected(amount):
+			grew = true
+	else:
+		kyra_evolution_coins += amount
+		if not kyra_evolved and kyra_evolution_coins >= COINS_FOR_GROWTH:
+			kyra_evolved = true
+			grew = true
 
 	if total_coins_lifetime >= 100:
 		award_world_badge("coin_tycoon")
@@ -729,13 +734,23 @@ func handle_player_death(player: Node, source_pos: Vector2 = Vector2.INF, allow_
 	if is_instance_valid(player) and player.has_method("is_invulnerable") and player.is_invulnerable():
 		return false
 
-	# 1. Bloqueio ativo pelo Escudo frontal do protagonista (sem invulnerabilidade permanente)
+	# 1. Bloqueio ativo pelo Escudo frontal do protagonista + Contra-ataque Bijuu de Kyra
+	var kyra_pet := get_tree().get_first_node_in_group("kyra_pet") if get_tree() else null
 	if source_pos != Vector2.INF and is_instance_valid(player) and player.has_method("is_shield_blocking_from"):
 		if player.is_shield_blocking_from(source_pos):
 			player.on_shield_blocked()
+			if is_instance_valid(kyra_pet) and kyra_pet.has_method("try_defensive_counter"):
+				kyra_pet.try_defensive_counter(source_pos)
 			return false
 
-	# 2. Protecao da Forma Ampliada: absorve 1 impacto e reverte para Forma Normal sem perder vida
+	# 1b. Protecao do Manto de Chakra (absorve 1 impacto sem descontar vida)
+	if is_instance_valid(kyra_pet) and kyra_pet.has_method("try_mantle_absorb"):
+		if kyra_pet.try_mantle_absorb():
+			if is_instance_valid(player) and "_invuln_timer" in player:
+				player._invuln_timer = maxf(player._invuln_timer, 0.85)
+			return false
+
+	# 2. Protecao da Forma Ampliada (caso ativa): absorve 1 impacto sem perder vida
 	if allow_growth_absorb and is_instance_valid(player) and player.has_method("absorb_hit_with_growth"):
 		if player.get("is_grown") == true:
 			player.absorb_hit_with_growth()
@@ -743,6 +758,10 @@ func handle_player_death(player: Node, source_pos: Vector2 = Vector2.INF, allow_
 			if not is_practice_mode():
 				save_progress()
 			return false
+
+	# Garantir desmontagem segura antes de respawn ou Game Over
+	if is_instance_valid(kyra_pet) and kyra_pet.has_method("force_safe_dismount"):
+		kyra_pet.force_safe_dismount()
 
 	var active_scene := get_tree().current_scene if get_tree() else null
 	if active_scene != null and active_scene.has_method("handle_special_stage_death"):
@@ -1092,6 +1111,9 @@ func build_save_data() -> Dictionary:
 		"coins": maxi(0, coins),
 		"collected_coin_ids": collected_coin_ids.duplicate(),
 		"is_player_grown": is_player_grown,
+		"kyra_energy": clampf(kyra_energy, 0.0, 100.0),
+		"kyra_evolved": kyra_evolved,
+		"kyra_evolution_coins": maxi(0, kyra_evolution_coins),
 		"lives": clampi(lives, 0, MAX_LIVES),
 		"journey_elapsed_ms": maxi(0, journey_elapsed_ms),
 		"stage_times_ms": {
@@ -1199,6 +1221,9 @@ func load_progress(custom_path: String = SAVE_PATH) -> bool:
 			if not cn_str.is_empty() and cn_str not in collected_coin_ids:
 				collected_coin_ids.append(cn_str)
 	is_player_grown = bool(dict.get("is_player_grown", false))
+	kyra_energy = clampf(float(dict.get("kyra_energy", 35.0)), 0.0, 100.0)
+	kyra_evolved = bool(dict.get("kyra_evolved", false))
+	kyra_evolution_coins = maxi(0, int(dict.get("kyra_evolution_coins", 0)))
 	coins_changed.emit(coins)
 
 	_death_locked = false
