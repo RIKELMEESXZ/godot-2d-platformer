@@ -122,9 +122,10 @@ func _physics_process(delta: float) -> void:
 		sprite.flip_h = (velocity.x < 0.0)
 
 	if anim:
+		var target_anim := "attack" if (current_state == State.CHASE and anim.has_animation("attack")) else "fly"
 		anim.speed_scale = 1.3 if current_state == State.CHASE else 1.0
-		if anim.current_animation != "fly" and anim.has_animation("fly"):
-			anim.play("fly")
+		if anim.current_animation != target_anim and anim.has_animation(target_anim):
+			anim.play(target_anim)
 
 
 func _compute_patrol_velocity() -> Vector2:

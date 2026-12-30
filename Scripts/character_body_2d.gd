@@ -34,6 +34,7 @@ var hit_enemies: Array = []
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 var _invuln_timer: float = 0.0
+var _hurt_anim_timer: float = 0.0
 var _attack_cooldown_timer: float = 0.0
 var _attack_sequence_id: int = 0
 var _attack_hit_any: bool = false
@@ -55,13 +56,15 @@ func _ready() -> void:
 	var pm := GameProgress.ensure(get_tree())
 	if pm != null:
 		var parent_scene := get_parent()
-		var scene_path := parent_scene.scene_file_path if parent_scene else ""
-		var scene_stage_id := pm.get_stage_id_for_scene(scene_path)
-		if scene_stage_id.is_empty():
-			scene_stage_id = "stage_1"
-		if pm.is_stage_unlocked(scene_stage_id):
-			pm.on_stage_loaded(scene_stage_id)
-			global_position = pm.get_respawn_for_stage(scene_stage_id)
+		var is_special: bool = (parent_scene != null and parent_scene.get("is_special_stage") == true)
+		if not is_special:
+			var scene_path := parent_scene.scene_file_path if parent_scene else ""
+			var scene_stage_id := pm.get_stage_id_for_scene(scene_path)
+			if scene_stage_id.is_empty():
+				scene_stage_id = "stage_1"
+			if pm.is_stage_unlocked(scene_stage_id):
+				pm.on_stage_loaded(scene_stage_id)
+				global_position = pm.get_respawn_for_stage(scene_stage_id)
 
 
 func set_input_locked(locked: bool) -> void:
@@ -143,6 +146,7 @@ func respawn_at(target_position: Vector2) -> void:
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
 	_invuln_timer = INVULNERABILITY_DURATION
+	_hurt_anim_timer = 0.24
 	Attack_duration_timer = 0.0
 	_attack_cooldown_timer = 0.0
 	AttackSprite.modulate.a = 0.0
@@ -183,6 +187,8 @@ func _update_camera_shake(delta: float) -> void:
 
 
 func _update_invulnerability(delta: float) -> void:
+	if _hurt_anim_timer > 0.0:
+		_hurt_anim_timer = maxf(0.0, _hurt_anim_timer - delta)
 	if _invuln_timer > 0.0:
 		_invuln_timer = maxf(0.0, _invuln_timer - delta)
 		if sprite_2d:
@@ -233,6 +239,11 @@ func _start_attack() -> void:
 
 func _animation(x_input: float) -> void:
 	$Sprite2D.flip_h = false if look_dir.x > 0 else true
+
+	if _hurt_anim_timer > 0.0 and frame_anim.has_animation("hurt"):
+		if frame_anim.current_animation != "hurt":
+			frame_anim.play("hurt")
+		return
 
 	if Attack_duration_timer > 0.0 and frame_anim.has_animation("attack"):
 		if frame_anim.current_animation != "attack":

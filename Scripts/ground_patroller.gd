@@ -108,9 +108,10 @@ func _physics_process(delta: float) -> void:
 		_set_direction(-dir)
 
 	if anim:
+		var target_anim := "attack" if (is_player_detected and anim.has_animation("attack")) else "walk"
 		anim.speed_scale = 1.35 if is_player_detected else 1.0
-		if anim.current_animation != "walk" and anim.has_animation("walk"):
-			anim.play("walk")
+		if anim.current_animation != target_anim and anim.has_animation(target_anim):
+			anim.play(target_anim)
 
 
 func _can_move_in_dir(check_dir: int) -> bool:

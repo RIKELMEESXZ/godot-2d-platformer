@@ -153,6 +153,8 @@ func take_damage(damage: int) -> void:
 func _on_health_damaged(_amount: int, current: int, _maximum: int) -> void:
 	if current <= 0 or _is_dead:
 		return
+	if not _shot_in_progress and frame_anim and frame_anim.has_animation("hurt"):
+		frame_anim.play("hurt")
 	sprite_2d.modulate = Color(2.0, 0.65, 0.85, 1.0)
 	var tw := create_tween()
 	tw.tween_property(sprite_2d, "modulate", Color.WHITE, 0.16)

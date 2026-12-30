@@ -1,6 +1,6 @@
-[gd_scene load_steps=11 format=3 uid="uid://b6wg8ic11es1y"]
+[gd_scene load_steps=13 format=3 uid="uid://b6wg8ic11es1y"]
 
-[ext_resource type="Texture2D" uid="uid://vebxo32snv6h" path="res://pastas/enemy2/run.png" id="1_2trm2"]
+[ext_resource type="Texture2D" path="res://pastas/modern_chars/enemy_turret_3d.png" id="1_2trm2"]
 [ext_resource type="Script" uid="uid://w7aacqhgklm" path="res://Scripts/character_body_2d_bullet_enemy.gd" id="1_faxhq"]
 
 [sub_resource type="Animation" id="Animation_faxhq"]
@@ -15,12 +15,14 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [0]
+"values": [4]
 }
 
 [sub_resource type="Animation" id="Animation_lusnl"]
 resource_name = "idle"
-length = 0.1
+length = 0.64
+loop_mode = 1
+step = 0.16
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -28,16 +30,16 @@ tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
+"times": PackedFloat32Array(0, 0.16, 0.32, 0.48),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
-"values": [3]
+"values": [4, 5, 6, 7]
 }
 
 [sub_resource type="Animation" id="Animation_7vx8v"]
 resource_name = "shoot"
-length = 0.2
-step = 0.05
+length = 0.24
+step = 0.06
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -45,10 +47,10 @@ tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.05, 0.050100002, 0.050200004, 0.050300006, 0.050400008, 0.1, 0.15),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.05, 0.12, 0.18),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
-"values": [0, 1, 1, 1, 1, 1, 2, 3]
+"values": [0, 1, 2, 3]
 }
 tracks/1/type = "method"
 tracks/1/imported = false
@@ -65,9 +67,45 @@ tracks/1/keys = {
 }]
 }
 
+[sub_resource type="Animation" id="Animation_hurt"]
+resource_name = "hurt"
+length = 0.20
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.1, 0.15),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [8, 9, 10, 11]
+}
+
+[sub_resource type="Animation" id="Animation_death"]
+resource_name = "death"
+length = 0.28
+step = 0.07
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.07, 0.14, 0.21),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [12, 13, 14, 15]
+}
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_g83f1"]
 _data = {
 &"RESET": SubResource("Animation_faxhq"),
+&"death": SubResource("Animation_death"),
+&"hurt": SubResource("Animation_hurt"),
 &"idle": SubResource("Animation_lusnl"),
 &"shoot": SubResource("Animation_7vx8v")
 }
@@ -90,9 +128,12 @@ collision_mask = 1
 script = ExtResource("1_faxhq")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.28, 0.28)
 texture = ExtResource("1_2trm2")
-offset = Vector2(0, -4)
+offset = Vector2(0, -14)
 hframes = 4
+vframes = 4
+frame = 4
 
 [node name="frame_anim" type="AnimationPlayer" parent="Sprite2D"]
 libraries = {

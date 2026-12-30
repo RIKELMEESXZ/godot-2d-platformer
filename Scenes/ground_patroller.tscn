@@ -1,7 +1,7 @@
 [gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://Scripts/ground_patroller.gd" id="1_gp_script"]
-[ext_resource type="Texture2D" path="res://pastas/enemies/ground_patroller/ground_patroller.png" id="2_gp_tex"]
+[ext_resource type="Texture2D" path="res://pastas/modern_chars/ground_patroller_3d.png" id="2_gp_tex"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 length = 0.001
@@ -70,9 +70,28 @@ tracks/0/keys = {
 "values": [8, 9, 10, 11]
 }
 
+[sub_resource type="Animation" id="Animation_attack"]
+resource_name = "attack"
+length = 0.32
+loop_mode = 1
+step = 0.08
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.16, 0.24),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [12, 13, 14, 15]
+}
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_gp"]
 _data = {
 &"RESET": SubResource("Animation_reset"),
+&"attack": SubResource("Animation_attack"),
 &"death": SubResource("Animation_death"),
 &"hurt": SubResource("Animation_hurt"),
 &"walk": SubResource("Animation_walk")
@@ -94,10 +113,11 @@ script = ExtResource("1_gp_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 1
+scale = Vector2(0.32, 0.32)
 texture = ExtResource("2_gp_tex")
-offset = Vector2(0, -8)
+offset = Vector2(0, -18)
 hframes = 4
-vframes = 3
+vframes = 4
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {

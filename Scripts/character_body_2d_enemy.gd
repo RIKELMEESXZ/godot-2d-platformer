@@ -19,6 +19,7 @@ var health: int:
 var health_component: EnemyHealth = null
 var health_bar: Node2D = null
 var _is_dead: bool = false
+var _hurt_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -60,9 +61,21 @@ func _physics_process(delta: float) -> void:
 	elif dir == -1 and (_is_edge_detected($leftray) or _is_wall_detected($leftwallray)):
 		_change_direction(1)
 
+	if _hurt_timer > 0.0:
+		_hurt_timer = maxf(0.0, _hurt_timer - delta)
+		if _hurt_timer == 0.0 and $AnimatedSprite2D_Enemy.sprite_frames.has_animation("walk"):
+			$AnimatedSprite2D_Enemy.play("walk")
+
 	velocity.x = lerp(velocity.x, dir * speed, 10.0 * delta)
 
 	move_and_slide()
+
+	if _hurt_timer <= 0.0:
+		var pl := get_tree().get_first_node_in_group("player") as Node2D
+		var close := is_instance_valid(pl) and global_position.distance_to(pl.global_position) < 58.0
+		var desired := "attack" if close else "walk"
+		if $AnimatedSprite2D_Enemy.sprite_frames.has_animation(desired) and $AnimatedSprite2D_Enemy.animation != desired:
+			$AnimatedSprite2D_Enemy.play(desired)
 
 
 func _is_edge_detected(ray: RayCast2D) -> bool:
@@ -101,7 +114,10 @@ func take_damage(damage: int) -> void:
 func _on_health_damaged(_amount: int, current: int, _maximum: int) -> void:
 	if current <= 0 or _is_dead:
 		return
+	_hurt_timer = 0.22
 	var spr := $AnimatedSprite2D_Enemy
+	if spr.sprite_frames and spr.sprite_frames.has_animation("hurt"):
+		spr.play("hurt")
 	spr.modulate = Color(2.0, 0.7, 0.7, 1.0)
 	var tw := create_tween()
 	tw.tween_property(spr, "modulate", Color.WHITE, 0.16)
