@@ -54,10 +54,10 @@ func _run() -> void:
 	var rc := OnlineRanking.ensure(self)
 	var capture := (root.size == Vector2i(1280, 720))
 
-	# 0. Versao v1.17.1 sincronizada
+	# 0. Versao sincronizada dinamicamente
 	var cfg_ver := str(ProjectSettings.get_setting("application/config/version", ""))
-	_check(GameProgress.GAME_VERSION == "1.17.1" and cfg_ver == "1.17.1",
-		"Versao oficial v1.17.1 sincronizada entre project.godot e GameProgress (%s)" % cfg_ver)
+	_check(GameProgress.GAME_VERSION == cfg_ver and not cfg_ver.is_empty(),
+		"Versao oficial sincronizada entre project.godot e GameProgress (%s)" % cfg_ver)
 
 	# 1. InputMap real: verificar que TODAS as teclas exibidas no painel de comandos estao mapeadas
 	var has_space := false

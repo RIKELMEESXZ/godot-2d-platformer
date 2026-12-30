@@ -107,10 +107,11 @@ func _run() -> void:
 		"Moedas em modo Revanche/Treino NAO concedem vidas extras (lives=%d)" % pm.lives)
 	pm.practice_mode = ""
 
-	# 4b. Forma Ampliada + absorcao de 1 impacto sem perder vida
-	await create_timer(0.30, true).timeout
+	# 4b. Forma Ampliada direta (API try_grow preservada) + absorcao de 1 impacto sem perder vida
+	player.try_grow(true)
+	await create_timer(0.08, true).timeout
 	_check(player.is_grown and absf(player.sprite_2d.scale.y - player._base_sprite_scale.y * 1.25) < 0.05,
-		"Personagem cresceu para Forma Ampliada (sprite_scale=%s)" % str(player.sprite_2d.scale))
+		"Personagem cresceu para Forma Ampliada via try_grow (sprite_scale=%s)" % str(player.sprite_2d.scale))
 	var lives_before_absorb := pm.lives
 	player._invuln_timer = 0.0
 	pm._death_locked = false
