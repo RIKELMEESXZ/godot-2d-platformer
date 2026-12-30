@@ -47,9 +47,9 @@ func _ready() -> void:
 	var pm := GameProgress.ensure(get_tree())
 	if pm:
 		_initial_lives = pm.lives
-		pm.mark_stage_unlocked_in_profile("stage_3")
-		pm.mark_stage_unlocked_in_profile("boss")
-		if not pm.is_boss_rematch_active():
+		if not pm.is_boss_rematch_active() and not pm.is_practice_mode():
+			pm.mark_stage_unlocked_in_profile("stage_3")
+			pm.mark_stage_unlocked_in_profile("boss")
 			pm.current_stage_id = "stage_3"
 			var st := PortalTransition.current
 			if st == null or not st.is_transitioning:

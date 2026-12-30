@@ -20,8 +20,12 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.15.0"
+const GAME_VERSION: String = "1.16.0"
 const MAX_LIVES: int = 5
+
+
+static func get_display_version() -> String:
+	return "v" + GAME_VERSION
 const TOTAL_JOURNEY_CRYSTALS: int = 24
 const DEFAULT_STAGE_ID: String = "stage_1"
 
@@ -286,11 +290,16 @@ func is_stage_unlocked(stage_id: String) -> bool:
 func is_stage_unlocked_in_profile(stage_id: String) -> bool:
 	if stage_id == "stage_1":
 		return true
-	return (stage_id in unlocked_stages_ever) or is_stage_unlocked(stage_id)
+	if stage_id in unlocked_stages_ever:
+		return true
+	if not STAGES.has(stage_id):
+		return false
+	var req: String = STAGES[stage_id].get("required_stage_id", "")
+	return (not req.is_empty()) and (req in completed_stages)
 
 
 func mark_stage_unlocked_in_profile(stage_id: String) -> void:
-	if stage_id.is_empty():
+	if stage_id.is_empty() or is_practice_mode():
 		return
 	if stage_id not in unlocked_stages_ever:
 		unlocked_stages_ever.append(stage_id)
@@ -611,6 +620,12 @@ func handle_player_death(player: Node) -> bool:
 			player.call_deferred("respawn_at", target_pos)
 		call_deferred("_unlock_death")
 	else:
+		# Em modo Treino / Revanche do Chefe, nunca apagar o save oficial da campanha!
+		if is_practice_mode():
+			exit_practice_mode()
+			call_deferred("_unlock_death")
+			get_tree().call_deferred("change_scene_to_file", "res://Scenes/stage_select.tscn")
+			return true
 		# Game Over encerra a tentativa e NUNCA registra conclusao de jornada
 		pause_journey_timer()
 		last_gameover_stage_id = current_stage_id
@@ -705,6 +720,10 @@ func on_stage_loaded(stage_id: String) -> void:
 func complete_stage(stage_id: String) -> String:
 	if not STAGES.has(stage_id):
 		return ""
+	# Em modo treino (Selecao de Fases), nao alterar progressao oficial nem ranking da campanha
+	if practice_mode == "stage_select":
+		exit_practice_mode()
+		return "res://Scenes/stage_select.tscn"
 	if not is_stage_unlocked(stage_id):
 		return ""
 	if stage_id in completed_stages:
