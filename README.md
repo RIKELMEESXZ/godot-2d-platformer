@@ -3,16 +3,30 @@
 🎮 **Jogue diretamente no navegador (Desktop e Celular):**  
 👉 **https://rikelmeesxz.github.io/godot-2d-platformer/**
 
-**Versão atual:** `v1.24.1` — *Protagonista Android Clássico em 2D + Quatro Mundos Limpos*  
-**Engine:** Godot Engine 4.8 (GDScript) | **Desenvolvedor:** `RK7 TTS`
+**Versão atual:** `v1.25.0` — *Loja de Skins 2D e Mascotes Opcionais, Carteira Permanente, Novo Game Over, Combate/Movimentação Recuperados e Novos Créditos*  
+**Engine:** Godot Engine 4.8 (GDScript) | **Desenvolvedores:** `RK7 TTS & MR. MAGOO`
 
-![Menu Principal — Android Cavern v1.24.1](docs/images/v1241_menu_2d.png)
+![Menu Principal — Android Cavern v1.25.0](docs/images/s25_menu.png)
 
 ---
 
 ## Sobre o Jogo
 
-**Android Cavern** é um jogo de plataforma 2D clássico com exploração, combate corpo a corpo, segredos, desafios opcionais e quatro mundos temáticos distintos — construído sobre a base limpa da `v1.17.0`, com cenários abertos, responsivos e sem poluição de blocos frágeis, baús ou obstáculos artificiais.
+**Android Cavern** é um jogo de plataforma 2D clássico com exploração, combate corpo a corpo, segredos, desafios opcionais, personalização com moedas do jogo, mascotes opcionais e quatro mundos temáticos limpos — preservando o **Android clássico em 2D** e cenários sem poluição de blocos frágeis, baús, barreiras ou pedestais artificiais.
+
+---
+
+## Novidades da Versão `v1.25.0`
+
+- **Nova Regra Oficial de Game Over:** O jogador inicia com `5` vidas; perder `1` vida retorna ao último checkpoint válido; perder todas as `5` vidas exibe a tela `GAME OVER` e **reinicia automaticamente a campanha na Fase 1 — Caverna Azul (`Main.tscn`)** com `5` vidas e progresso da tentativa zerado (nunca registrando tentativas interrompidas no ranking), **preservando integralmente a carteira permanente, skins, mascotes comprados, conquistas e recordes**.
+- **Carteira Permanente de Moedas (Economia Dual):**
+  - **Moedas da Campanha:** `100 moedas = +1 vida extra` (e `15 moedas` ampliam o protagonista quando jogando solo).
+  - **Carteira Permanente:** acumula todas as moedas coletadas, **nunca é zerada no Game Over**, não é reduzida ao ganhar vida extra e é usada exclusivamente na Loja.
+- **Loja de Personalização (`LOJA` — 2 Abas: `SKINS (2D)` e `MASCOTES`):**
+  - **6 Skins Clássicas 2D (100% cosméticas, zero 3D, zero mudança de atributos):** `Clássica Verde` (grátis), `Glacial Azul` (`100`), `Magmática Vermelha` (`200`), `Cósmica Violeta` (`300`), `Sombria` (`400`) e `Dourada` (`500`).
+  - **4 Mascotes Opcionais (padrão `MASCOTE: NENHUM`):** **Kyra** — Raposa Espiritual (gratuita e desbloqueada), **Ignis** — Dragão de Fogo (`300`), **Boreal** — Lobo Glacial (`400`, desacelera inimigos comuns) e **Astral** — Dragão Cósmico (`600`, ondas estelares). Cada mascote acompanha o jogador, usa habilidades (`1.2s` normal / `3.5s` carregado), evolui com `15` moedas (em vez de crescer o protagonista), libera **Montaria** e **Manto** (mutuamente exclusivo com a transformação da forma pequena) e oculta completamente sua HUD e botões touch quando definido como `NENHUM`.
+- **Movimentação, Combate e Gamepad Recuperados:** Pulo Duplo, Wall Slide e Wall Jump, Air Dash, Combo de Espada em 3 golpes, Golpe Carregado, Ataque Aéreo Descendente (Pogo), **Guarda Perfeita** com reflexão de projéteis inimigos compatíveis, efeitos de impacto/*hit-stop*/passos/aterrissagem e suporte completo a controles **Gamepad** (Xbox/Bluetooth).
+- **Novos Créditos (`A REALIDADE DOS DESENVOLVEDORES`):** tela bem-humorada creditando `RK7 TTS & MR. MAGOO`, versão oficial dinâmica `v1.25.0`, barra decorativa vermelha de sanidade mental em `2%` e atribuição separada da licença CC BY 3.0.
 
 ---
 
@@ -28,71 +42,49 @@
 ### Conteúdos Especiais
 - **Fase Especial de Natal:** acessível diretamente pelo menu principal, independente da campanha e do ranking, com neve, 6 presentes, música natalina e pulo especial (`2×` toque rápido / `4×` segurar).
 - **Fases Procedurais por Seed:** gerador determinístico nos quatro biomas (Caverna, Lunar, Núcleo e Aquático).
-- **4 Desafios Opcionais:** salas de desafio próprias (1 por mundo), todas equipadas com **Portal de Retorno Inicial** (sair imediatamente sem recompensa) e **Portal de Retorno Final** (vitória sem duplicação).
+- **4 Desafios Opcionais:** salas próprias (1 por mundo), equipadas com Portal de Retorno Inicial e Portal de Retorno Final.
 
 ---
 
-## Galeria Real do Jogo (`v1.24.1` — Android Clássico 2D)
+## Galeria Real do Jogo (`v1.25.0`)
 
-| Antes (`v1.24.0` — 3D) | Depois (`v1.24.1` — Android Clássico 2D) |
+| Menu Principal (`LOJA` + `MASCOTE: NENHUM`) | Novos Créditos (`A REALIDADE DOS DESENVOLVEDORES`) |
 |---|---|
-| ![Antes Menu 3D](docs/images/s24_main_menu.png) | ![Depois Menu 2D](docs/images/v1241_menu_2d.png) |
+| ![Menu Principal v1.25.0](docs/images/s25_menu.png) | ![Créditos v1.25.0](docs/images/s25_credits_humor.png) |
 
-| Seleção dos 4 Mundos | Menu de Desafios e Conquistas |
+| Loja — Aba Skins Clássicas 2D (6 Paletas) | Loja — Aba Mascotes (`NENHUM` + 4 Mascotes) |
 |---|---|
-| ![Seleção de Mundos](docs/images/s24_world_select.png) | ![Desafios e Conquistas](docs/images/s24_challenges_menu.png) |
+| ![Loja Skins 2D](docs/images/s25_shop_skins.png) | ![Loja Mascotes](docs/images/s25_shop_mascots.png) |
 
-| Menu de Exploração — Missões | Menu de Exploração — Mapa Visual |
+| Skin 2D em Gameplay (Modo Solo) | Mascote Kyra Opcional + HUD Espiritual |
 |---|---|
-| ![Exploração Missões](docs/images/s24_exploration_quests.png) | ![Exploração Mapa](docs/images/s24_exploration_map.png) |
+| ![Skin Glacial Azul 2D](docs/images/s25_skin_gameplay.png) | ![Kyra em Gameplay](docs/images/s25_kyra_gameplay.png) |
 
-| Mundo 1 — Caverna Azul (2D) | Mundo 2 — Superfície Lunar (2D) |
+| Nova Tela de Game Over (Reinicio Fase 1) | Controles Mobile + Mascote (`844×390`) |
 |---|---|
-| ![Fase 1 Caverna Azul 2D](docs/images/v1241_world1_idle.png) | ![Mundo 2 Lunar 2D](docs/images/v1241_world2_lunar.png) |
-
-| Mundo 3 — Núcleo da Terra (2D) | Mundo 4 — Reino Aquático (2D) |
-|---|---|
-| ![Mundo 3 Núcleo 2D](docs/images/v1241_world3_core.png) | ![Mundo 4 Aquático 2D](docs/images/v1241_world4_aquatic.png) |
-
-| Combate 2D (Espada / Chefe) | Controles Touchscreen + Portal (`844×390`) |
-|---|---|
-| ![Ataque Espada 2D](docs/images/v1241_world1_attack.png) | ![Controles Mobile Portal 2D](docs/images/v1241_mobile_portal_844x390.png) |
-
-| Arena do Senhor do Santuário (2D) | Ranking e Créditos (`v1.24.1`) |
-|---|---|
-| ![Combate Chefe 2D](docs/images/v1241_boss_combat.png) | ![Ranking](docs/images/s24_ranking.png) |
-
----
-
-## Principais Funcionalidades
-
-- **Movimentação e Combate:** Corrida responsiva, pulo variável (Coyote Time + Jump Buffer), **Espada**, **Escudo Frontal** com barra de energia e *guard-break*, **Dash Energético** e **Stomp** (pisar em inimigos).
-- **Progressão Clássica:** `5` vidas iniciais, checkpoints automáticos, `100 moedas = +1 vida extra`, **Forma Ampliada** por moedas (`1,25×`, absorve 1 impacto) e `24` Cristais Energéticos.
-- **Portais entre Mundos:** 5 portais secretos posicionados em áreas naturalmente elevadas das fases, com interação intencional no teclado (`W`/`↑`) e no celular (D-Pad `↑` e botão contextual discreto `PORTAL` exibido somente ao lado do portal).
-- **Feedback Tátil (Vibração Mobile):** opção persistente `VIBRAÇÃO (MOBILE): ATIVADA / DESATIVADA` em `OPÇÕES`, com durações curtas calibradas (`10–50 ms` + padrão comemorativo ao vencer chefes) e agrupamento anti-excesso. Compatível com Android nativo e Web Vibration API sem causar erros em computadores.
-- **Ranking e Persistência:** salvamento automático local (Desktop e Web `localStorage`), tela de Ranking com tempos por fase (incluindo o registro `[DEMO]` de **Rikelme Moreira** em `00:43 / 00:31 / 01:08 = 02:22.000`, `30/12/2026`) e isolamento total dos modos Treino/Revanche/Natal.
-- **Áudio Dinâmico:** trilhas originais para os 4 mundos, 4 chefes, menu e Natal com controles independentes de **Efeitos (SFX)** e **Música**.
+| ![Game Over Auto-Restart](docs/images/s25_gameover.png) | ![Mobile Touch com Kyra](docs/images/s25_mobile_844x390.png) |
 
 ---
 
 ## Controles
 
-### Computador (Teclado)
-| Ação | Teclas |
-|---|---|
-| Mover / Nadar | `A` / `D` ou `←` / `→` |
-| Interagir com Portais / NPCs / Subir na Água | `W` ou `↑` |
-| Mergulhar na Água | `S` ou `↓` |
-| Pular (toque curto / longo) | `Espaço` ou `Z` |
-| Atacar (Espada) | `X` ou `J` |
-| Defender (Escudo) | `V` ou `K` |
-| Dash Energético | `Shift` ou `C` |
-| Pausar / Voltar | `Esc` |
+### Computador (Teclado e Gamepad)
+| Ação | Teclado | Gamepad |
+|---|---|---|
+| Mover / Nadar | `A` / `D` ou `←` / `→` | D-Pad / Analógico Esq. |
+| Interagir / Subir na Água | `W` ou `↑` | `Y` / D-Pad Cima |
+| Mergulhar / Ataque Pogo | `S` ou `↓` | D-Pad Baixo |
+| Pular / Pulo Duplo / Wall Jump | `Espaço` ou `Z` | `A` |
+| Espada (Combo 3x / Segurar: Carregado) | `X` | `X` |
+| Escudo Frontal / Guarda Perfeita | `V` ou `K` | `B` ou `LB` |
+| Dash / Air Dash | `Shift` ou `C` | `RB` |
+| Habilidades do Mascote (quando ativo) | `Q` (Orb) / `E` (Super) / `R` (Onda) / `F` (Modo/Manto) / `G` (Montaria) | `LT` / `RT` / `L3` / `R3` |
+| Pausar / Voltar | `Esc` | `Start` |
 
 ### Celular e Tablet (Touchscreen Web)
-- **Esquerda:** D-Pad de 4 direções (`←`, `→`, `↑` interagir/nadar, `↓` mergulhar).
-- **Direita:** Botões dedicados de **Espada**, **Escudo**, **Pulo** e **Dash**, além de **Pausa** no canto superior direito.
-- **Botão Contextual:** aparece discretamente na base central **apenas** quando o jogador está próximo a um portal ou explorador.
+- **Esquerda:** D-Pad de 4 direções (`←`, `→`, `↑`, `↓`).
+- **Direita:** **Espada**, **Escudo**, **Pulo**, **Dash** e **Pausa** (mais `HAB`, `MOD` e `MNT` exibidos **apenas** quando um mascote está ativo).
+- **Botão Contextual:** aparece na base central somente próximo a portais ou exploradores.
 
 ---
 
@@ -105,7 +97,7 @@
    cd godot-2d-platformer
    git checkout develop
    ```
-3. Abra `project.godot` na Godot 4.8 e pressione `F5` (ou execute a suíte automatizada `tests/test_stage24_4world_reconstruction.gd`).
+3. Abra `project.godot` na Godot 4.8 e pressione `F5` (ou execute a suíte automatizada `tests/test_stage25_complete.gd`).
 
 ---
 
@@ -116,11 +108,11 @@
 - [Balanceamento](docs/BALANCEAMENTO.md)
 - [Arquitetura](docs/ARQUITETURA.md)
 - [Análise de Ranking Global](docs/RANKING_GLOBAL_ANALISE.md)
-- Histórico de versões arquivadas (`v1.18.0`–`v1.23.0`): preservado integralmente na branch `backup/pre-restore-v1.23.0` e em `docs/historico_v1.23.0/`.
+- Histórico de versões arquivadas (`v1.18.0`–`v1.23.0`): preservado em `backup/pre-restore-v1.23.0` e `docs/historico_v1.23.0/`.
 
 ---
 
 ## Créditos e Atribuições
 
-- **Desenvolvedor:** `RK7 TTS`
+- **Desenvolvedores:** `RK7 TTS & MR. MAGOO`
 - **Mascote Android (CC BY 3.0):** O robô Android é reproduzido ou modificado a partir de trabalho criado e compartilhado pelo Google e utilizado de acordo com os termos descritos na licença [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Projeto independente, sem afiliação oficial com o Google.

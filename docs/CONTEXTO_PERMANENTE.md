@@ -1,30 +1,32 @@
 # ANDROID CAVERN — CONTEXTO PERMANENTE DO PROJETO
 
 **Documento oficial de memória e regras permanentes do projeto.**  
-**Última atualização:** 30/12/2026 — Versão **`v1.24.1`** (Restauração Definitiva do Protagonista Android Clássico em 2D sobre a Reconstrução Controlada dos Quatro Mundos `v1.24.0`).
+**Última atualização:** 30/12/2026 — Versão **`v1.25.0`** (Etapa 25 — Recuperação de Funcionalidades, Mascotes Opcionais, Skins 2D, Loja, Novo Game Over e Novos Créditos).
 
 - **Engine:** Godot 4.8 (GDScript, GL Compatibility Web + Desktop)
-- **Desenvolvedor:** `RK7 TTS`
+- **Desenvolvedores:** `RK7 TTS & MR. MAGOO`
 - **Repositório:** https://github.com/RIKELMEESXZ/godot-2d-platformer/
 - **Jogo publicado:** https://rikelmeesxz.github.io/godot-2d-platformer/
 - **Branch de desenvolvimento:** `develop`
 - **Branch de backup completo (v1.18.0–v1.23.0):** `backup/pre-restore-v1.23.0` (`31bcc17`)
-- **Base oficial restaurada:** Tag `v1.17.0` (`1c6eab3ef132caa4230d9ccae6c67d4624d2b654`), commit de restauração `d1c2ddf`
-- **Arquivo histórico de ideias anteriores:** `docs/historico_v1.23.0/`
+- **Base oficial restaurada:** Tag `v1.17.0` (`1c6eab3ef132caa4230d9ccae6c67d4624d2b654`), commit `d1c2ddf`
+- **Arquivo histórico:** `docs/historico_v1.23.0/`
 
 ---
 
 ## 1. REGRAS PERMANENTES OBRIGATÓRIAS
 
-1. **Limite de 4 Mundos:** O jogo deverá permanecer com **exatamente quatro mundos** (12 fases principais + 4 arenas de chefes + Fase Especial de Natal + 4 desafios opcionais) até nova autorização expressa do proprietário. Não criar um quinto mundo.
-2. **Regra Permanente de Cenário Limpo:** É **expressamente proibido** adicionar blocos que explodem/desabam, baús, blocos de poderes, blocos de ampliação, plataformas artificiais suspensas, novas moedas especiais, sistemas de inventário, árvores de habilidades, novos NPCs, mascotes, barreiras artificiais ou novos sistemas complexos sem necessidade comprovada e autorização expressa do proprietário.
-3. **Identidade Visual Permanente do Protagonista (Decisão Definitiva `v1.24.1`):** **O protagonista do Android Cavern deverá utilizar o visual clássico do Android em 2D (`pastas/player/android/android_player.png` + `android_slash.png`, CC BY 3.0), sem renderização tridimensional. Qualquer alteração futura dessa identidade visual dependerá de autorização expressa do proprietário.** Inimigos e chefes permanecem preservados em sua aparência atual.
-4. **Regras de Git:** Trabalhar sempre em `develop`; nunca modificar `main` ou `original`; nunca sobrescrever `backup/pre-restore-v1.23.0` nem tags/Releases existentes; nunca usar `git push --force`; usar Conventional Commits separados.
-5. **Honestidade Técnica:** Nunca declarar testes em hardware físico Android (ex.: vibração física ou teclado virtual físico) sem executar em aparelho real. Separar sempre validação automatizada Godot / emulação Web de testes em hardware real.
+1. **Limite de 4 Mundos:** O jogo permanece com **exatamente quatro mundos** (12 fases principais + 4 arenas de chefes + Fase Especial de Natal + 4 desafios opcionais + Procedural). Não criar um quinto mundo sem autorização expressa.
+2. **Regra Permanente de Cenário Limpo:** Proibido adicionar blocos que explodem/desabam, baús, blocos de poderes, blocos de ampliação, plataformas artificiais suspensas, pedestais de energia (`spirit_energy_node`), barreiras artificiais, árvores de habilidades ou moedas extras/microtransações.
+3. **Identidade Visual Permanente do Protagonista (2D Clássico):** O protagonista utiliza exclusivamente o **Android clássico em 2D** (`pastas/player/android/android_player.png` + `android_slash.png`, CC BY 3.0), com suporte às **6 skins cosméticas 2D** via shader de paleta plana (`android_skin_2d.gdshader`). Zero renderização 3D no protagonista.
+4. **Mascotes Opcionais (Padrão `NENHUM`):** Mascotes (`kyra`, `ignis`, `boreal`, `astral`) são 100% opcionais e começam desativados (`selected_mascot_id = "none"`). Kyra é gratuita e desbloqueada; desativar mascotes oculta HUD espiritual e botões touch sem apagar desbloqueios.
+5. **Regra Oficial de Game Over:** `5` vidas iniciais; perder `1` vida retorna ao checkpoint; perder todas as `5` vidas mostra `GAME OVER` e **reinicia automaticamente na Fase 1 — Caverna Azul (`Main.tscn`)** com `5` vidas, preservando integralmente a carteira permanente, skins, mascotes comprados, conquistas e recordes. Tentativas com Game Over nunca entram no ranking.
+6. **Loja Exclusiva com Moedas do Jogo (2 Abas):** Apenas `SKINS (2D)` e `MASCOTES`, comprados exclusivamente com a **Carteira Permanente** (`coin_wallet`), sem afetar a recuperação de vida a cada `100` moedas da campanha.
+7. **Regras de Git e Honestidade Técnica:** Trabalhar em `develop`; nunca modificar `main`, `original`, `backup/pre-restore-v1.23.0` nem tags; nunca usar `push --force`; nunca declarar testes em hardware físico Android sem aparelho real.
 
 ---
 
-## 2. FUNCIONALIDADES ATUALMENTE DISPONÍVEIS (`v1.24.1`)
+## 2. FUNCIONALIDADES ATUALMENTE DISPONÍVEIS (`v1.25.0`)
 
 ### Estrutura dos 4 Mundos (12 Fases + 4 Arenas)
 | Mundo | Cor Temática | Fases | Chefe (9 HP, 3 fases) | Física Especial |
@@ -34,38 +36,10 @@
 | **Mundo 3 — Núcleo da Terra** | Laranja (`#f97316`) | 3-1 Cavernas de Lava, 3-2 Forja Vulcânica, 3-3 Coração Magmático | Titã Magmático | Gêiseres e lava (`1.0×`) |
 | **Mundo 4 — Reino Aquático** | Ciano (`#06b6d4`) | 4-1 Recife Submerso, 4-2 Ruínas Afundadas, 4-3 Fossa Abissal | Leviatã Abissal | Nado livre e mergulho (`0.24×`) |
 
-### Conteúdo Complementar e Mecânicas Ativas
-- **Jogabilidade Clássica:** Corrida, pulo variável, espada, escudo frontal com energia finita, Dash Energético (cooldown escalado pelos cristais), pisar em inimigos (*stomp*), 5 vidas iniciais, checkpoints, 24 Cristais Energéticos, moedas douradas (`100 moedas = +1 vida extra`), Forma Ampliada por moedas (`1,25×`, absorve 1 impacto sem descontar vida) e cooldown global obrigatório de `>= 3,0 s` por emissor de projéteis.
-- **Fase Especial de Natal (`stage_christmas.tscn`):** Independente da campanha e do ranking, com neve, 6 presentes, música chiptune natalina e pulo especial `2×/4×`.
-- **Fases Procedurais com Seed (`procedural_stage.tscn`):** Disponível nos 4 biomas (Caverna, Lunar, Núcleo e Aquático).
-- **Menus Reorganizados:**
-  - `MainMenu`: barra de comandos na parte inferior (Teclado + Celular) e acesso direto a `JOGAR`, `MUNDOS`, `FASE DE NATAL`, `DESAFIOS`, `EXPLORAÇÃO`, `RANKING`, `OPÇÕES`, `CRÉDITOS`.
-  - `MUNDOS` (`world_select.tscn`): 4 cards temáticos com nome, chefe, status de desbloqueio e progresso real.
-  - `EXPLORAÇÃO` (`exploration_journal.tscn`): 3 abas sincronizadas com dados reais — `MISSÕES (10)`, `RELÍQUIAS (X/4)` e `MAPA E DESAFIOS (4)` com mapa visual conectando `M1 -- M2 -- M3 -- M4` e portais reais (`1-1 A 2-1 | 2-3 A 3-1 | 3-1 A 4-1 | 4-1 A 1-1`).
-  - `DESAFIOS E CONQUISTAS` (`stage_select.tscn`): seletor de 4 mundos (`M1..M4`) com 3 fases de treino, Revanche dos 4 chefes, Desafio Especial do mundo e conquistas com isolamento total do save/ranking oficial.
-  - `CRÉDITOS` (`titlescream.tscn`): `RK7 TTS`, versão oficial única `v1.24.1`, colaboradores em branco e atribuição CC BY 3.0.
-- **Portais e Desafios:**
-  - 5 portais secretos em áreas naturalmente elevadas das fases, com interação intencional (teclado `W`/`↑`, D-Pad `↑` e botão contextual discreto `PORTAL` apenas quando próximo).
-  - 4 Desafios Especiais opcionais (1 por mundo), todos jogáveis solo e equipados com **Portal de Retorno Inicial** (`ChallengeStartReturnPortal`) e **Portal de Retorno Final** (`ChallengeEndReturnPortal`), retornando ao menu ou à posição segura de origem na campanha.
-- **Feedback Tátil (Vibração Mobile):**
-  - Opção persistente `VIBRAÇÃO (MOBILE): ATIVADA / DESATIVADA` em `OPÇÕES`, com durações calibradas (`10–50 ms` + padrão comemorativo ao derrotar chefes), agrupamento anti-excesso (`45 ms`), suporte nativo Android (`Input.vibrate_handheld`) e Web (`navigator.vibrate`), sem erros em Desktop ou navegadores sem suporte.
-- **Ranking e Persistência:**
-  - Registro manual de demonstração preservado para **Rikelme Moreira**: Fase 1 `00:43`, Fase 2 `00:31`, Fase 3 `01:08`, Total `02:22.000` (`142000 ms` calculado automaticamente), Data `30/12/2026`, marcado `[DEMO]`, sem duplicação e sem apagar outros jogadores.
-
----
-
-## 3. CLASSIFICAÇÃO HISTÓRICA DE FUNCIONALIDADES
-
-### Removidas (Proibidas sem autorização)
-- `crumbling_platform.tscn` / `crumbling_platform.gd` (todas as 14 instâncias de blocos que explodiam/desabavam nos Mundos 1–3 removidas; trechos sobre fossos substituídos por pontes sólidas integradas ao terreno).
-- Todos os 8 baús (`treasure_chest.gd`), 28 blocos/pickups de power-ups e portais de evolução (`powerup_spawner.gd`, `destructible_reward_block.gd`, `evolution_gate.gd`), barreiras espirituais (`spirit_barrier.gd`) e plataformas artificiais suspensas (`NaturalRockLedge_*`, `EvoLedge_*`).
-
-### Arquivadas (Preservadas em `backup/pre-restore-v1.23.0` e `docs/historico_v1.23.0/`)
-- Mascote espiritual Kyra (raposa de nove caudas, energia natural, evolução, montaria, manto e Bombas Bijuu — v1.18.0 / v1.22.0).
-- Árvore de Habilidades, XP/Níveis, Inventário, Loja de Melhorias e Ranking v2 com fila (v1.21.0).
-- Refatoração gráfica 2.5D e protagonista 2D alternativo da Etapa 23 (v1.22.0 / v1.23.0).
-
-### Ideias para Eventual Recuperação Futura (Somente sob pedido do proprietário)
-- Backend externo Supabase para ranking global multi-dispositivo (credenciais públicas externas).
-- Suporte opcional a Gamepad ou novos desafios temáticos dentro dos 4 mundos existentes.
-- Eventual retorno seletivo e simplificado de mecânicas arquivadas, sempre preservando os cenários limpos.
+### Sistemas Ativos e Origens Recuperadas do Git
+- **Economia Dual + Carteira Permanente (`ProgressManager`):** `coins` (campanha, `100 = +1 vida`) separado de `coin_wallet` (permanente, salvo em `player_profile.json` + Web `localStorage`, nunca zerado no Game Over).
+- **Loja de Personalização (`Scenes/shop_menu.tscn`, `Scripts/customization_catalog.gd`):** 6 skins clássicas 2D (`classic_green` `0`, `glacial_blue` `100`, `magmatic_red` `200`, `cosmic_violet` `300`, `shadow_dark` `400`, `golden_royal` `500`) e 4 mascotes (`kyra` `0`, `ignis` `300`, `boreal` `400`, `astral` `600`) + opção `NENHUM`.
+- **Mascote Kyra + Arquitetura Reutilizável de 4 Mascotes (`Scripts/kyra/*`):** Recuperada seletivamente de `backup/pre-restore-v1.23.0` (commits originais `a8c2385`, `70c02ab`, `2297688`), sem `spirit_energy_node`, alimentada por energia natural + moedas + cristais, com cooldowns `1.2s` normal / `3.5s` carregado, evolução em `15` moedas, montaria, manto (exclusivo da evoluída) e modo especial da forma pequena (exclusivo antes da evolução), além de lentidão glacial do Boreal e onda luminosa do Astral.
+- **Movimentação, Combate e Gamepad (`Scripts/character_body_2d.gd`, `Scripts/combat_vfx.gd`, `project.godot`):** Recuperados de `backup/pre-restore-v1.23.0` (`f968b48` / `31bcc17`): Pulo Duplo, Wall Slide/Wall Jump, Air Dash, Combo 3 golpes, Golpe Carregado, Pogo aéreo, Guarda Perfeita com reflexão de projéteis (`Scripts/bullet.gd`), hit-stop, arcos de espada, SFX de passos/aterrissagem/combo e suporte completo a Gamepad.
+- **Novos Créditos (`Scenes/titlescream.tscn`):** `A REALIDADE DOS DESENVOLVEDORES` (`RK7 TTS & MR. MAGOO`, versão dinâmica `v1.25.0`, barra vermelha decorativa de sanidade mental `2%` e aviso CC BY 3.0).
+- **Preservação Integral:** Fase Especial de Natal (`2×/4×`), 4 Desafios com Portais de Retorno, Exploração, Vibração Mobile calibrada, cooldown global `>= 3.0s` de projéteis inimigos e registro `[DEMO]` de **Rikelme Moreira** (`00:43 / 00:31 / 01:08 = 02:22`, `142000 ms`, `30/12/2026`).
