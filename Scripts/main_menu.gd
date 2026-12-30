@@ -19,6 +19,8 @@ func _ready() -> void:
 	get_tree().paused = false
 	var pm := GameProgress.ensure(get_tree())
 	if pm:
+		if pm.is_practice_mode():
+			pm.exit_practice_mode()
 		pm.pause_journey_timer()
 	if anim_player and anim_player.has_animation("reveal"):
 		anim_player.play("reveal")
@@ -109,6 +111,10 @@ func _start_fresh_game() -> void:
 func _on_christmas_btn_pressed() -> void:
 	# Acesso direto e independente a Fase Especial de Natal sem alterar o progresso da campanha
 	get_tree().change_scene_to_file("res://Scenes/stage_christmas.tscn")
+
+
+func _on_challenges_btn_pressed() -> void:
+	get_tree().change_scene_to_file("res://Scenes/stage_select.tscn")
 
 
 func _on_ranking_btn_pressed() -> void:

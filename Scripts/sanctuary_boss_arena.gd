@@ -15,6 +15,8 @@ const ARENA_SPAWN: Vector2 = Vector2(104.0, 252.0)
 var _victory_started: bool = false
 var _time: float = 0.0
 var _refl_mat: ShaderMaterial = null
+var _initial_lives: int = 5
+var _rematch_overlay: CanvasLayer = null
 
 
 func _ready() -> void:
@@ -44,10 +46,14 @@ func _ready() -> void:
 
 	var pm := GameProgress.ensure(get_tree())
 	if pm:
-		pm.current_stage_id = "stage_3"
-		var st := PortalTransition.current
-		if st == null or not st.is_transitioning:
-			pm.begin_stage_timer("stage_3")
+		_initial_lives = pm.lives
+		pm.mark_stage_unlocked_in_profile("stage_3")
+		pm.mark_stage_unlocked_in_profile("boss")
+		if not pm.is_boss_rematch_active():
+			pm.current_stage_id = "stage_3"
+			var st := PortalTransition.current
+			if st == null or not st.is_transitioning:
+				pm.begin_stage_timer("stage_3")
 
 	if boss and boss_hud:
 		boss_hud.bind_boss(boss)
@@ -84,6 +90,21 @@ func _on_boss_defeated() -> void:
 	CombatVFX.play_boss_victory_sfx(self)
 
 	var pm := GameProgress.ensure(get_tree())
+	if pm:
+		pm.unlock_achievement("sanctuary_victor")
+		if pm.lives >= _initial_lives:
+			pm.unlock_achievement("boss_no_damage")
+
+	# Modo Revanche do Chefe: registra recorde local e exibe painel sem alterar campanha ou ranking!
+	if pm and pm.is_boss_rematch_active():
+		var elapsed_ms := pm.finish_boss_rematch()
+		if is_instance_valid(player) and player.has_method("set_input_locked"):
+			player.set_input_locked(true)
+		await get_tree().create_timer(1.0, true).timeout
+		if is_inside_tree():
+			_show_rematch_victory_overlay(elapsed_ms, pm.best_boss_rematch_ms)
+		return
+
 	var target := "res://Scenes/journey_complete.tscn"
 	if pm:
 		var completed_dest := pm.complete_stage("stage_3")
@@ -102,3 +123,74 @@ func _on_boss_defeated() -> void:
 		st.begin_stage_transition("stage_3", target, player, boss_pos)
 	else:
 		get_tree().call_deferred("change_scene_to_file", target)
+
+
+func _show_rematch_victory_overlay(elapsed_ms: int, best_ms: int) -> void:
+	if is_instance_valid(_rematch_overlay):
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "BossRematchOverlay"
+	layer.layer = 25
+	add_child(layer)
+	_rematch_overlay = layer
+
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.02, 0.03, 0.08, 0.72)
+	layer.add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(310, 0)
+	panel.theme = load("res://pastas/ui/underground_theme.tres")
+	center.add_child(panel)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+
+	var title := Label.new()
+	title.text = "REVANCHE CONCLUÍDA!"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", Color("#fbbf24"))
+	box.add_child(title)
+
+	var stats := Label.new()
+	stats.text = "TEMPO: %s  |  RECORDE: %s" % [GameProgress.format_time_ms(elapsed_ms), GameProgress.format_time_ms(best_ms)]
+	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stats.add_theme_color_override("font_color", Color("#7dd3fc"))
+	box.add_child(stats)
+
+	var note := Label.new()
+	note.text = "CAMPANHA E RANKING PRESERVADOS"
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.add_theme_color_override("font_color", Color("#94a3b8"))
+	box.add_child(note)
+
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	box.add_child(row)
+
+	var again_btn := Button.new()
+	again_btn.text = "REVANCHAR"
+	again_btn.pressed.connect(func():
+		var pm_r := GameProgress.ensure(get_tree())
+		if pm_r:
+			get_tree().change_scene_to_file(pm_r.start_boss_rematch())
+	)
+	row.add_child(again_btn)
+
+	var back_btn := Button.new()
+	back_btn.text = "DESAFIOS"
+	back_btn.pressed.connect(func():
+		var pm_r := GameProgress.ensure(get_tree())
+		if pm_r:
+			pm_r.exit_practice_mode()
+		get_tree().change_scene_to_file("res://Scenes/stage_select.tscn")
+	)
+	row.add_child(back_btn)
+	again_btn.grab_focus()

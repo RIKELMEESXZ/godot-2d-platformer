@@ -386,6 +386,10 @@ func complete_christmas_stage() -> void:
 	if is_instance_valid(player) and player.has_method("set_input_locked"):
 		player.set_input_locked(true)
 	CombatVFX.play_boss_victory_sfx(self)
+	if gifts_collected >= gifts_total:
+		var pm := GameProgress.current
+		if pm != null:
+			pm.unlock_achievement("christmas_spirit")
 	CombatVFX.spawn_crystal_burst(self, GOAL_POS)
 	if victory_stats:
 		victory_stats.text = "PRESENTES: %d/%d   |   CRISTAIS: %d/%d\nTEMPO LOCAL: %s" % [

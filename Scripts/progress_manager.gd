@@ -8,6 +8,7 @@ signal checkpoint_activated(checkpoint_id: String, stage_id: String)
 signal stage_completed(stage_id: String)
 signal journey_completed(run_data: Dictionary)
 signal crystals_changed(total_collected: int)
+signal achievement_unlocked(achievement_id: String, title: String)
 
 const SAVE_PATH: String = "user://save_progress.json"
 const SAVE_TMP_PATH: String = "user://save_progress.tmp"
@@ -23,6 +24,17 @@ const GAME_VERSION: String = "1.15.0"
 const MAX_LIVES: int = 5
 const TOTAL_JOURNEY_CRYSTALS: int = 24
 const DEFAULT_STAGE_ID: String = "stage_1"
+
+const ACHIEVEMENTS: Array[Dictionary] = [
+	{"id": "first_dash", "title": "IMPULSO SÔNICO", "desc": "USE O DASH ENERGÉTICO"},
+	{"id": "overcharge_master", "title": "SOBRECARGA", "desc": "COLETE 4 CRISTAIS ENERGÉTICOS"},
+	{"id": "sentinel_slayer", "title": "QUEBRA-ESCUDO", "desc": "DERROTE UMA SENTINELA ESCUDADA"},
+	{"id": "secret_finder", "title": "CAÇADOR DE SEGREDOS", "desc": "QUEBRE UMA PAREDE SECRETA"},
+	{"id": "crystal_collector", "title": "MESTRE DOS CRISTAIS", "desc": "COLETE TODOS OS 24 CRISTAIS"},
+	{"id": "sanctuary_victor", "title": "LENDA DO SANTUÁRIO", "desc": "DERROTE O SENHOR DO SANTUÁRIO"},
+	{"id": "boss_no_damage", "title": "INTOCÁVEL", "desc": "VENÇA O CHEFE SEM PERDER VIDA"},
+	{"id": "christmas_spirit", "title": "ESPÍRITO NATALINO", "desc": "CONCLUA O NATAL COM 6/6 PRESENTES"},
+]
 
 const STAGE_ORDER: Array[String] = ["stage_1", "stage_2", "stage_3"]
 
@@ -85,6 +97,15 @@ var player_nickname: String = ""
 var personal_best_ms: int = 0
 var last_known_rank: int = 0
 var pending_submission: Dictionary = {}
+var unlocked_achievements: Array[String] = []
+var unlocked_stages_ever: Array[String] = ["stage_1"]
+var secrets_found: Array[String] = []
+var best_boss_rematch_ms: int = 0
+
+# Isolamento de Modo Treino / Selecao de Fases / Revanche do Chefe (nunca altera save/ranking da campanha)
+var practice_mode: String = ""
+var _rematch_start_msec: int = 0
+var _toast_layer: CanvasLayer = null
 
 var _death_locked: bool = false
 var _timer_running: bool = false
@@ -254,10 +275,165 @@ func has_valid_save() -> bool:
 func is_stage_unlocked(stage_id: String) -> bool:
 	if not STAGES.has(stage_id):
 		return false
+	if not practice_mode.is_empty():
+		return true
 	var req: String = STAGES[stage_id].get("required_stage_id", "")
 	if req.is_empty():
 		return true
 	return req in completed_stages
+
+
+func is_stage_unlocked_in_profile(stage_id: String) -> bool:
+	if stage_id == "stage_1":
+		return true
+	return (stage_id in unlocked_stages_ever) or is_stage_unlocked(stage_id)
+
+
+func mark_stage_unlocked_in_profile(stage_id: String) -> void:
+	if stage_id.is_empty():
+		return
+	if stage_id not in unlocked_stages_ever:
+		unlocked_stages_ever.append(stage_id)
+		save_profile()
+
+
+func is_practice_mode() -> bool:
+	return not practice_mode.is_empty()
+
+
+func is_boss_rematch_active() -> bool:
+	return practice_mode == "boss_rematch"
+
+
+func start_practice_stage(stage_id: String) -> String:
+	if not STAGES.has(stage_id):
+		return ""
+	practice_mode = "stage_select"
+	var stage_data: Dictionary = STAGES[stage_id]
+	lives = MAX_LIVES
+	current_stage_id = stage_id
+	current_checkpoint_id = stage_data["initial_checkpoint_id"]
+	respawn_position = stage_data["initial_spawn"]
+	activated_checkpoints = [current_checkpoint_id]
+	_death_locked = false
+	_timer_running = false
+	_timer_finished = false
+	lives_changed.emit(lives)
+	return stage_data["scene_path"]
+
+
+func start_boss_rematch() -> String:
+	practice_mode = "boss_rematch"
+	lives = MAX_LIVES
+	current_stage_id = "stage_3"
+	current_checkpoint_id = "stage_3_start"
+	respawn_position = Vector2(104.0, 252.0)
+	_death_locked = false
+	_timer_running = false
+	_timer_finished = false
+	_rematch_start_msec = Time.get_ticks_msec()
+	lives_changed.emit(lives)
+	return "res://Scenes/sanctuary_boss_arena.tscn"
+
+
+func finish_boss_rematch() -> int:
+	var elapsed := maxi(1, Time.get_ticks_msec() - _rematch_start_msec)
+	if best_boss_rematch_ms <= 0 or elapsed < best_boss_rematch_ms:
+		best_boss_rematch_ms = elapsed
+		save_profile()
+	return elapsed
+
+
+func exit_practice_mode() -> void:
+	if practice_mode.is_empty():
+		return
+	practice_mode = ""
+	load_progress()
+
+
+func is_achievement_unlocked(ach_id: String) -> bool:
+	return ach_id in unlocked_achievements
+
+
+func unlock_achievement(ach_id: String) -> bool:
+	if ach_id.is_empty() or ach_id in unlocked_achievements:
+		return false
+	var found_title := ""
+	for item in ACHIEVEMENTS:
+		if str(item["id"]) == ach_id:
+			found_title = str(item["title"])
+			break
+	if found_title.is_empty():
+		return false
+	unlocked_achievements.append(ach_id)
+	save_profile()
+	achievement_unlocked.emit(ach_id, found_title)
+	_show_achievement_toast(found_title)
+	return true
+
+
+func is_secret_found(secret_id: String) -> bool:
+	return not secret_id.is_empty() and secret_id in secrets_found
+
+
+func record_secret_found(secret_id: String) -> void:
+	if secret_id.is_empty():
+		return
+	if secret_id not in secrets_found:
+		secrets_found.append(secret_id)
+		save_profile()
+	unlock_achievement("secret_finder")
+
+
+func record_enemy_defeat(enemy_kind: String) -> void:
+	if enemy_kind == "shielded_sentinel":
+		unlock_achievement("sentinel_slayer")
+
+
+func _show_achievement_toast(title: String) -> void:
+	if not is_inside_tree():
+		return
+	if is_instance_valid(_toast_layer):
+		_toast_layer.queue_free()
+	var layer := CanvasLayer.new()
+	layer.name = "AchievementToastLayer"
+	layer.layer = 30
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	_toast_layer = layer
+
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.11, 0.18, 0.92)
+	style.border_color = Color("#fbbf24")
+	style.set_border_width_all(1)
+	style.content_margin_left = 10.0
+	style.content_margin_right = 10.0
+	style.content_margin_top = 4.0
+	style.content_margin_bottom = 4.0
+	panel.add_theme_stylebox_override("panel", style)
+	panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	panel.offset_left = -125.0
+	panel.offset_right = 125.0
+	panel.offset_top = -34.0
+	panel.offset_bottom = -10.0
+	layer.add_child(panel)
+
+	var lbl := Label.new()
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.text = "★ CONQUISTA: %s" % title
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_color_override("font_color", Color("#fef08a"))
+	lbl.add_theme_font_size_override("font_size", 10)
+	panel.add_child(lbl)
+
+	panel.modulate.a = 0.0
+	var tw := layer.create_tween()
+	tw.tween_property(panel, "modulate:a", 1.0, 0.20)
+	tw.tween_interval(2.2)
+	tw.tween_property(panel, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(layer.queue_free)
 
 
 func get_stage_id_for_scene(scene_path: String) -> String:
@@ -317,6 +493,7 @@ func reset_in_memory() -> void:
 
 
 func start_new_journey() -> String:
+	practice_mode = ""
 	reset_in_memory()
 	clear_save_file()
 	resume_journey_timer()
@@ -327,6 +504,7 @@ func start_new_journey() -> String:
 
 
 func continue_journey() -> String:
+	practice_mode = ""
 	_death_locked = false
 	if not has_valid_save():
 		return start_new_journey()
@@ -353,6 +531,10 @@ func collect_crystal(crystal_id: String, stage_id: String) -> bool:
 	collected_crystals.append(crystal_id)
 	save_progress()
 	crystals_changed.emit(collected_crystals.size())
+	if collected_crystals.size() >= 4:
+		unlock_achievement("overcharge_master")
+	if collected_crystals.size() >= TOTAL_JOURNEY_CRYSTALS:
+		unlock_achievement("crystal_collector")
 	return true
 
 
@@ -487,6 +669,8 @@ func retry_stage_3_checkpoint() -> String:
 func on_stage_loaded(stage_id: String) -> void:
 	if not STAGES.has(stage_id) or not is_stage_unlocked(stage_id):
 		return
+	if practice_mode.is_empty():
+		mark_stage_unlocked_in_profile(stage_id)
 
 	var stage_data: Dictionary = STAGES[stage_id]
 	var init_cp: String = stage_data["initial_checkpoint_id"]
@@ -627,6 +811,10 @@ func save_profile(custom_path: String = PROFILE_PATH) -> bool:
 		"personal_best_ms": maxi(0, personal_best_ms),
 		"last_known_rank": maxi(0, last_known_rank),
 		"pending_submission": pending_submission.duplicate(true),
+		"unlocked_achievements": unlocked_achievements.duplicate(),
+		"unlocked_stages_ever": unlocked_stages_ever.duplicate(),
+		"secrets_found": secrets_found.duplicate(),
+		"best_boss_rematch_ms": maxi(0, best_boss_rematch_ms),
 	}
 	var json_text := JSON.stringify(data, "\t")
 	if json_text.is_empty():
@@ -664,6 +852,28 @@ func load_profile(custom_path: String = PROFILE_PATH) -> bool:
 	last_known_rank = maxi(0, int(dict.get("last_known_rank", 0)))
 	var pend = dict.get("pending_submission", {})
 	pending_submission = pend if typeof(pend) == TYPE_DICTIONARY else {}
+	unlocked_achievements = []
+	var raw_ach = dict.get("unlocked_achievements", [])
+	if typeof(raw_ach) == TYPE_ARRAY:
+		for a in raw_ach:
+			var a_str := str(a).strip_edges()
+			if not a_str.is_empty() and a_str not in unlocked_achievements:
+				unlocked_achievements.append(a_str)
+	unlocked_stages_ever = ["stage_1"]
+	var raw_us = dict.get("unlocked_stages_ever", [])
+	if typeof(raw_us) == TYPE_ARRAY:
+		for s in raw_us:
+			var s_str := str(s).strip_edges()
+			if not s_str.is_empty() and s_str not in unlocked_stages_ever:
+				unlocked_stages_ever.append(s_str)
+	secrets_found = []
+	var raw_sec = dict.get("secrets_found", [])
+	if typeof(raw_sec) == TYPE_ARRAY:
+		for sc in raw_sec:
+			var sc_str := str(sc).strip_edges()
+			if not sc_str.is_empty() and sc_str not in secrets_found:
+				secrets_found.append(sc_str)
+	best_boss_rematch_ms = maxi(0, int(dict.get("best_boss_rematch_ms", 0)))
 	return true
 
 
@@ -698,6 +908,8 @@ func build_save_data() -> Dictionary:
 
 
 func save_progress(custom_path: String = SAVE_PATH) -> bool:
+	if not practice_mode.is_empty():
+		return false
 	if lives <= 0 or not STAGES.has(current_stage_id) or current_checkpoint_id.is_empty():
 		return false
 

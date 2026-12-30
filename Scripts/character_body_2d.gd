@@ -208,6 +208,9 @@ func _start_dash(x_input: float) -> void:
 	CombatVFX.play_dash_sfx(self, overcharged)
 	CombatVFX.spawn_dash_burst(self, global_position + Vector2(0.0, -4.0), _dash_dir, overcharged)
 	_spawn_dash_afterimage()
+	var pm := GameProgress.current
+	if pm != null:
+		pm.unlock_achievement("first_dash")
 
 
 func _spawn_dash_afterimage() -> void:

@@ -65,6 +65,9 @@ func _on_menu_btn_pressed() -> void:
 	if cur == null or cur.get("is_special_stage") != true:
 		var pm := GameProgress.ensure(get_tree())
 		if pm:
-			pm.pause_journey_timer()
-			pm.save_progress()
+			if pm.is_practice_mode():
+				pm.exit_practice_mode()
+			else:
+				pm.pause_journey_timer()
+				pm.save_progress()
 	get_tree().change_scene_to_file("res://Scenes/MainMenu.tscn")
