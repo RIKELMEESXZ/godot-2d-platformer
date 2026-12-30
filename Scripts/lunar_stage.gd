@@ -29,6 +29,8 @@ var _respawn_pos: Vector2 = SPAWN_POS
 var _goal_pos: Vector2 = Vector2(1820.0, 224.0)
 var _time: float = 0.0
 var _portal_ring: ColorRect = null
+var _last_hud_key: String = ""
+var _last_time_str: String = ""
 
 
 func _ready() -> void:
@@ -40,6 +42,8 @@ func _ready() -> void:
 		pm.stage_coins_earned = 0
 		if not pm.coins_changed.is_connected(_on_coins_changed):
 			pm.coins_changed.connect(_on_coins_changed)
+		if not pm.wallet_changed.is_connected(_on_coins_changed):
+			pm.wallet_changed.connect(_on_coins_changed)
 
 	_build_lunar_layout()
 	_setup_lunar_dust()
@@ -48,7 +52,7 @@ func _ready() -> void:
 		player.global_position = SPAWN_POS
 		player.scale = Vector2(2.0, 2.0)
 		player.gravity_scale = 0.56
-		if pm and pm.is_player_grown:
+		if pm and pm.is_player_grown and not pm.has_active_mascot():
 			player.try_grow(true)
 
 	_update_hud()
@@ -73,6 +77,15 @@ func handle_special_stage_death(body: Node, source_pos: Vector2 = Vector2.INF) -
 	if source_pos != Vector2.INF and is_instance_valid(body) and body.has_method("is_shield_blocking_from"):
 		if body.is_shield_blocking_from(source_pos):
 			body.on_shield_blocked()
+			var kpet := get_tree().get_first_node_in_group("kyra_pet")
+			if is_instance_valid(kpet) and kpet.has_method("try_defensive_counter"):
+				kpet.try_defensive_counter(source_pos)
+			return
+	var active_pet := get_tree().get_first_node_in_group("kyra_pet")
+	if is_instance_valid(active_pet) and active_pet.has_method("try_mantle_absorb"):
+		if active_pet.try_mantle_absorb():
+			if is_instance_valid(body) and body.has_method("grant_brief_invuln"):
+				body.grant_brief_invuln(0.55)
 			return
 	if is_instance_valid(body) and body.has_method("absorb_hit_with_growth") and body.get("is_grown") == true:
 		body.absorb_hit_with_growth()
@@ -94,14 +107,21 @@ func _on_coins_changed(_new_coins: int) -> void:
 func _update_hud() -> void:
 	var pm := GameProgress.current
 	var cur_coins := pm.coins if pm else 0
-	if stage_label:
-		stage_label.text = stage_title
-	if lives_label:
-		lives_label.text = "VIDAS: %d" % local_lives
-	if coins_label:
-		coins_label.text = "MOEDAS: %d" % cur_coins
-	if time_label:
-		time_label.text = GameProgress.format_time_ms(int(local_elapsed * 1000.0))
+	var cur_wallet := pm.coin_wallet if pm else 0
+	var key := "%s|%d|%d|%d" % [stage_title, local_lives, cur_coins, cur_wallet]
+	if key != _last_hud_key:
+		_last_hud_key = key
+		if stage_label:
+			stage_label.text = stage_title
+		if lives_label:
+			lives_label.text = "VIDAS: %d" % local_lives
+		if coins_label:
+			coins_label.text = "MOEDAS: %d | CART: %d" % [cur_coins, cur_wallet]
+	var t_str := GameProgress.format_time_ms(int(local_elapsed * 1000.0))
+	if t_str != _last_time_str:
+		_last_time_str = t_str
+		if time_label:
+			time_label.text = t_str
 
 
 func _build_lunar_layout() -> void:

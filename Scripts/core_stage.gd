@@ -30,6 +30,9 @@ var _goal_pos: Vector2 = Vector2(1832.0, 224.0)
 var _time: float = 0.0
 var _portal_ring: ColorRect = null
 var _geysers: Array[Dictionary] = []
+var _last_hud_key: String = ""
+var _last_time_str: String = ""
+var _lava_glow: ColorRect = null
 
 
 func _ready() -> void:
@@ -41,18 +44,35 @@ func _ready() -> void:
 		pm.stage_coins_earned = 0
 		if not pm.coins_changed.is_connected(_on_coins_changed):
 			pm.coins_changed.connect(_on_coins_changed)
+		if not pm.wallet_changed.is_connected(_on_coins_changed):
+			pm.wallet_changed.connect(_on_coins_changed)
 
 	_build_core_layout()
 	_setup_volcanic_embers()
+	_setup_lava_ambient_glow()
 
 	if is_instance_valid(player):
 		player.global_position = SPAWN_POS
 		player.scale = Vector2(2.0, 2.0)
 		player.gravity_scale = 1.0
-		if pm and pm.is_player_grown:
+		if pm and pm.is_player_grown and not pm.has_active_mascot():
 			player.try_grow(true)
 
 	_update_hud()
+
+
+func _setup_lava_ambient_glow() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "LavaAmbientGlow"
+	layer.layer = 1
+	add_child(layer)
+	_lava_glow = ColorRect.new()
+	_lava_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lava_glow.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_lava_glow.offset_top = -30.0
+	_lava_glow.offset_bottom = 0.0
+	_lava_glow.color = Color(0.98, 0.36, 0.08, 0.14)
+	layer.add_child(_lava_glow)
 
 
 func _process(delta: float) -> void:
@@ -63,14 +83,35 @@ func _process(delta: float) -> void:
 		_update_geysers()
 	if is_instance_valid(_portal_ring):
 		_portal_ring.rotation = _time * 2.1
+	if is_instance_valid(_lava_glow):
+		_lava_glow.color.a = 0.11 + 0.05 * sin(_time * 2.8)
 	if not stage_completed and is_instance_valid(player) and player.global_position.y > 416.0:
 		handle_special_stage_death(player)
 
 
-func handle_special_stage_death(body: Node) -> void:
+func handle_special_stage_death(body: Node, source_pos: Vector2 = Vector2.INF) -> void:
 	if stage_completed:
 		return
 	if is_instance_valid(body) and body.has_method("is_invulnerable") and body.is_invulnerable():
+		return
+	if source_pos != Vector2.INF and is_instance_valid(body) and body.has_method("is_shield_blocking_from"):
+		if body.is_shield_blocking_from(source_pos):
+			body.on_shield_blocked()
+			var kpet := get_tree().get_first_node_in_group("kyra_pet")
+			if is_instance_valid(kpet) and kpet.has_method("try_defensive_counter"):
+				kpet.try_defensive_counter(source_pos)
+			return
+	var active_pet := get_tree().get_first_node_in_group("kyra_pet")
+	if is_instance_valid(active_pet) and active_pet.has_method("try_mantle_absorb"):
+		if active_pet.try_mantle_absorb():
+			if is_instance_valid(body) and body.has_method("grant_brief_invuln"):
+				body.grant_brief_invuln(0.55)
+			return
+	if is_instance_valid(body) and body.has_method("absorb_hit_with_growth") and body.get("is_grown") == true:
+		body.absorb_hit_with_growth()
+		var pm := GameProgress.current
+		if pm:
+			pm.is_player_grown = false
 		return
 	local_lives = maxi(1, local_lives - 1) if local_lives > 1 else 5
 	_update_hud()
@@ -85,14 +126,21 @@ func _on_coins_changed(_new_coins: int) -> void:
 func _update_hud() -> void:
 	var pm := GameProgress.current
 	var cur_coins := pm.coins if pm else 0
-	if stage_label:
-		stage_label.text = stage_title
-	if lives_label:
-		lives_label.text = "VIDAS: %d" % local_lives
-	if coins_label:
-		coins_label.text = "MOEDAS: %d" % cur_coins
-	if time_label:
-		time_label.text = GameProgress.format_time_ms(int(local_elapsed * 1000.0))
+	var cur_wallet := pm.coin_wallet if pm else 0
+	var key := "%s|%d|%d|%d" % [stage_title, local_lives, cur_coins, cur_wallet]
+	if key != _last_hud_key:
+		_last_hud_key = key
+		if stage_label:
+			stage_label.text = stage_title
+		if lives_label:
+			lives_label.text = "VIDAS: %d" % local_lives
+		if coins_label:
+			coins_label.text = "MOEDAS: %d | CART: %d" % [cur_coins, cur_wallet]
+	var t_str := GameProgress.format_time_ms(int(local_elapsed * 1000.0))
+	if t_str != _last_time_str:
+		_last_time_str = t_str
+		if time_label:
+			time_label.text = t_str
 
 
 func _build_core_layout() -> void:

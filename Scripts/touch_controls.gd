@@ -1,7 +1,7 @@
 extends CanvasLayer
 
 const TOUCH_TEX: Texture2D = preload("res://pastas/ui/touch_buttons.png")
-const HIT_PADDING: float = 5.0
+const HIT_PADDING: float = 6.5
 
 @onready var root_control: Control = $Root
 @onready var gameplay_controls: Control = $Root/GameplayControls
@@ -222,27 +222,27 @@ func _update_safe_layout() -> void:
 
 	if jump_btn:
 		jump_btn.offset_right = -pad_right
-		jump_btn.offset_left = -(pad_right + 44.0)
+		jump_btn.offset_left = -(pad_right + 46.0)
 		jump_btn.offset_bottom = -pad_bottom
-		jump_btn.offset_top = -(pad_bottom + 44.0)
+		jump_btn.offset_top = -(pad_bottom + 46.0)
 
 	if attack_btn:
 		attack_btn.offset_right = -(pad_right + 56.0)
-		attack_btn.offset_left = -(pad_right + 98.0)
+		attack_btn.offset_left = -(pad_right + 100.0)
 		attack_btn.offset_bottom = -pad_bottom
-		attack_btn.offset_top = -(pad_bottom + 42.0)
+		attack_btn.offset_top = -(pad_bottom + 44.0)
 
 	if shield_btn:
 		shield_btn.offset_right = -(pad_right + 58.0)
-		shield_btn.offset_left = -(pad_right + 94.0)
-		shield_btn.offset_bottom = -(pad_bottom + 52.0)
-		shield_btn.offset_top = -(pad_bottom + 88.0)
+		shield_btn.offset_left = -(pad_right + 96.0)
+		shield_btn.offset_bottom = -(pad_bottom + 54.0)
+		shield_btn.offset_top = -(pad_bottom + 92.0)
 
 	if dash_btn:
 		dash_btn.offset_right = -pad_right
-		dash_btn.offset_left = -(pad_right + 36.0)
-		dash_btn.offset_bottom = -(pad_bottom + 52.0)
-		dash_btn.offset_top = -(pad_bottom + 88.0)
+		dash_btn.offset_left = -(pad_right + 38.0)
+		dash_btn.offset_bottom = -(pad_bottom + 54.0)
+		dash_btn.offset_top = -(pad_bottom + 92.0)
 
 	if pause_btn:
 		pause_btn.offset_right = -maxf(8.0, pad_right - 4.0)
@@ -257,22 +257,22 @@ func _update_safe_layout() -> void:
 		_context_btn.offset_top = -(pad_bottom + 42.0)
 
 	if kyra_bijuu_btn:
-		kyra_bijuu_btn.offset_right = -(pad_right + 108.0)
-		kyra_bijuu_btn.offset_left = -(pad_right + 142.0)
+		kyra_bijuu_btn.offset_right = -(pad_right + 110.0)
+		kyra_bijuu_btn.offset_left = -(pad_right + 146.0)
 		kyra_bijuu_btn.offset_bottom = -pad_bottom
-		kyra_bijuu_btn.offset_top = -(pad_bottom + 30.0)
+		kyra_bijuu_btn.offset_top = -(pad_bottom + 32.0)
 
 	if kyra_mode_btn:
-		kyra_mode_btn.offset_right = -(pad_right + 108.0)
-		kyra_mode_btn.offset_left = -(pad_right + 142.0)
-		kyra_mode_btn.offset_bottom = -(pad_bottom + 44.0)
-		kyra_mode_btn.offset_top = -(pad_bottom + 74.0)
+		kyra_mode_btn.offset_right = -(pad_right + 110.0)
+		kyra_mode_btn.offset_left = -(pad_right + 146.0)
+		kyra_mode_btn.offset_bottom = -(pad_bottom + 46.0)
+		kyra_mode_btn.offset_top = -(pad_bottom + 78.0)
 
 	if kyra_mount_btn:
-		kyra_mount_btn.offset_right = -(pad_right + 150.0)
-		kyra_mount_btn.offset_left = -(pad_right + 184.0)
+		kyra_mount_btn.offset_right = -(pad_right + 154.0)
+		kyra_mount_btn.offset_left = -(pad_right + 190.0)
 		kyra_mount_btn.offset_bottom = -pad_bottom
-		kyra_mount_btn.offset_top = -(pad_bottom + 30.0)
+		kyra_mount_btn.offset_top = -(pad_bottom + 32.0)
 
 
 func _create_mascot_touch_buttons() -> void:
@@ -621,3 +621,9 @@ func _apply_button_visuals() -> void:
 	if pause_btn:
 		var pause_active := (_pause_finger != -1) or get_tree().paused
 		pause_btn.texture = _tex_pressed["pause"] if pause_active else _tex_normal["pause"]
+	if kyra_bijuu_btn:
+		kyra_bijuu_btn.modulate = Color(1.35, 1.35, 1.35, 1.0) if _touch_holding["kyra_bijuu"] else Color.WHITE
+	if kyra_mode_btn:
+		kyra_mode_btn.modulate = Color(1.35, 1.35, 1.35, 1.0) if _touch_holding["kyra_mode"] else Color.WHITE
+	if kyra_mount_btn:
+		kyra_mount_btn.modulate = Color(1.35, 1.35, 1.35, 1.0) if _touch_holding["kyra_mount"] else Color.WHITE

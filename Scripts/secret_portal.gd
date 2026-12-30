@@ -44,11 +44,19 @@ func _process(delta: float) -> void:
 		outer_ring.scale = Vector2(sc, sc)
 	if inner_core:
 		inner_core.rotation = -_time * 2.6
+	queue_redraw()
 
 	if _activating or not is_instance_valid(_player_inside):
 		return
 	if (Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("ui_up")) and not _player_inside.input_locked:
 		trigger_interaction(_player_inside)
+
+
+func _draw() -> void:
+	var pulse := 0.55 + 0.30 * sin(_time * 4.2)
+	var rad := 16.0 + sin(_time * 3.0) * 2.0
+	draw_arc(Vector2.ZERO, rad, _time * 1.4, _time * 1.4 + TAU * 0.78, 18, Color(portal_color.r, portal_color.g, portal_color.b, pulse * 0.65), 1.6)
+	draw_arc(Vector2.ZERO, rad * 0.68, -_time * 2.2, -_time * 2.2 + TAU * 0.65, 14, Color(0.90, 0.96, 1.0, pulse * 0.55), 1.2)
 
 
 func _on_body_entered(body: Node2D) -> void:

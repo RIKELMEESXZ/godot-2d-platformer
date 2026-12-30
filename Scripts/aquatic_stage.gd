@@ -28,6 +28,9 @@ var _respawn_pos: Vector2 = SPAWN_POS
 var _goal_pos: Vector2 = Vector2(1832.0, 196.0)
 var _time: float = 0.0
 var _portal_ring: ColorRect = null
+var _last_hud_key: String = ""
+var _last_time_str: String = ""
+var _caustic_tint: ColorRect = null
 
 
 func _ready() -> void:
@@ -39,19 +42,36 @@ func _ready() -> void:
 		pm.stage_coins_earned = 0
 		if not pm.coins_changed.is_connected(_on_coins_changed):
 			pm.coins_changed.connect(_on_coins_changed)
+		if not pm.wallet_changed.is_connected(_on_coins_changed):
+			pm.wallet_changed.connect(_on_coins_changed)
 
 	_build_aquatic_layout()
 	_setup_underwater_bubbles()
+	_setup_water_shimmer()
 
 	if is_instance_valid(player):
 		player.global_position = SPAWN_POS
 		player.scale = Vector2(2.0, 2.0)
 		player.water_mode = true
 		player.gravity_scale = 0.24
-		if pm and pm.is_player_grown:
+		if pm and pm.is_player_grown and not pm.has_active_mascot():
 			player.try_grow(true)
 
 	_update_hud()
+
+
+func _setup_water_shimmer() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "AquaticAmbientShimmer"
+	layer.layer = 1
+	add_child(layer)
+	_caustic_tint = ColorRect.new()
+	_caustic_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_caustic_tint.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_caustic_tint.offset_top = 0.0
+	_caustic_tint.offset_bottom = 44.0
+	_caustic_tint.color = Color(0.14, 0.82, 0.94, 0.10)
+	layer.add_child(_caustic_tint)
 
 
 func _process(delta: float) -> void:
@@ -61,14 +81,35 @@ func _process(delta: float) -> void:
 		_update_hud()
 	if is_instance_valid(_portal_ring):
 		_portal_ring.rotation = _time * 1.7
+	if is_instance_valid(_caustic_tint):
+		_caustic_tint.color.a = 0.08 + 0.04 * sin(_time * 2.2)
 	if not stage_completed and is_instance_valid(player) and player.global_position.y > 416.0:
 		handle_special_stage_death(player)
 
 
-func handle_special_stage_death(body: Node) -> void:
+func handle_special_stage_death(body: Node, source_pos: Vector2 = Vector2.INF) -> void:
 	if stage_completed:
 		return
 	if is_instance_valid(body) and body.has_method("is_invulnerable") and body.is_invulnerable():
+		return
+	if source_pos != Vector2.INF and is_instance_valid(body) and body.has_method("is_shield_blocking_from"):
+		if body.is_shield_blocking_from(source_pos):
+			body.on_shield_blocked()
+			var kpet := get_tree().get_first_node_in_group("kyra_pet")
+			if is_instance_valid(kpet) and kpet.has_method("try_defensive_counter"):
+				kpet.try_defensive_counter(source_pos)
+			return
+	var active_pet := get_tree().get_first_node_in_group("kyra_pet")
+	if is_instance_valid(active_pet) and active_pet.has_method("try_mantle_absorb"):
+		if active_pet.try_mantle_absorb():
+			if is_instance_valid(body) and body.has_method("grant_brief_invuln"):
+				body.grant_brief_invuln(0.55)
+			return
+	if is_instance_valid(body) and body.has_method("absorb_hit_with_growth") and body.get("is_grown") == true:
+		body.absorb_hit_with_growth()
+		var pm := GameProgress.current
+		if pm:
+			pm.is_player_grown = false
 		return
 	local_lives = maxi(1, local_lives - 1) if local_lives > 1 else 5
 	_update_hud()
@@ -83,14 +124,21 @@ func _on_coins_changed(_new_coins: int) -> void:
 func _update_hud() -> void:
 	var pm := GameProgress.current
 	var cur_coins := pm.coins if pm else 0
-	if stage_label:
-		stage_label.text = stage_title
-	if lives_label:
-		lives_label.text = "VIDAS: %d" % local_lives
-	if coins_label:
-		coins_label.text = "MOEDAS: %d" % cur_coins
-	if time_label:
-		time_label.text = GameProgress.format_time_ms(int(local_elapsed * 1000.0))
+	var cur_wallet := pm.coin_wallet if pm else 0
+	var key := "%s|%d|%d|%d" % [stage_title, local_lives, cur_coins, cur_wallet]
+	if key != _last_hud_key:
+		_last_hud_key = key
+		if stage_label:
+			stage_label.text = stage_title
+		if lives_label:
+			lives_label.text = "VIDAS: %d" % local_lives
+		if coins_label:
+			coins_label.text = "MOEDAS: %d | CART: %d" % [cur_coins, cur_wallet]
+	var t_str := GameProgress.format_time_ms(int(local_elapsed * 1000.0))
+	if t_str != _last_time_str:
+		_last_time_str = t_str
+		if time_label:
+			time_label.text = t_str
 
 
 func _build_aquatic_layout() -> void:

@@ -127,12 +127,28 @@ func _build_overlay() -> void:
 
 
 func _style_for_target(target_scene: String) -> Dictionary:
+	if target_scene.ends_with("Main.tscn"):
+		return {"text": "FASE 1 - CAVERNA AZUL", "color": Color("#38bdf8")}
 	if target_scene.ends_with("stage_2_crimson.tscn"):
 		return {"text": "FASE 2 - GRUTA CARMESIM", "color": Color("#fb7185")}
 	if target_scene.ends_with("stage_3_depths.tscn"):
 		return {"text": "FASE 3 - PROFUNDEZAS SUBTERRÂNEAS", "color": Color("#c084fc")}
 	if target_scene.ends_with("sanctuary_boss_arena.tscn"):
 		return {"text": "SENHOR DO SANTUÁRIO", "color": Color("#c084fc")}
+	if target_scene.ends_with("world2_boss_arena.tscn"):
+		return {"text": "GUARDIÃO ORBITAL", "color": Color("#c084fc")}
+	if target_scene.contains("world2_stage"):
+		return {"text": "MUNDO 2 - SUPERFÍCIE LUNAR", "color": Color("#a855f7")}
+	if target_scene.ends_with("world3_boss_arena.tscn"):
+		return {"text": "TITÃ MAGMÁTICO", "color": Color("#f97316")}
+	if target_scene.contains("world3_stage"):
+		return {"text": "MUNDO 3 - NÚCLEO DA TERRA", "color": Color("#fb923c")}
+	if target_scene.ends_with("world4_boss_arena.tscn"):
+		return {"text": "LEVIATÃ ABISSAL", "color": Color("#06b6d4")}
+	if target_scene.contains("world4_stage"):
+		return {"text": "MUNDO 4 - REINO AQUÁTICO", "color": Color("#22d3ee")}
+	if target_scene.ends_with("stage_christmas.tscn"):
+		return {"text": "FASE ESPECIAL DE NATAL", "color": Color("#fbbf24")}
 	if target_scene.ends_with("journey_complete.tscn"):
 		return {"text": "SANTUÁRIO ALCANÇADO!", "color": Color("#3ddc84")}
 	return {"text": "AVANÇANDO...", "color": Color("#7dd3fc")}
@@ -179,6 +195,7 @@ func _run_transition_sequence(target_scene: String, player: Node2D, accent: Colo
 	_banner_label.modulate.a = 0.0
 	_vortex_glow.modulate = Color(accent.r, accent.g, accent.b, 0.0)
 	_vortex_glow.scale = Vector2(0.35, 0.35)
+	_vortex_particles.amount = 10 if GameSettings.is_low_perf_mode() else 20
 	_vortex_particles.color = accent
 	_vortex_particles.restart()
 	_vortex_particles.emitting = true
@@ -217,11 +234,13 @@ func _run_transition_sequence(target_scene: String, player: Node2D, accent: Colo
 	await tree.process_frame
 	await tree.process_frame
 
-	# Manter controles travados durante o fade-in da nova fase
+	# Manter controles travados durante o fade-in da nova fase + brilho de chegada do portal
 	var new_players := tree.get_nodes_in_group("player")
 	for np in new_players:
 		if is_instance_valid(np) and np.has_method("set_input_locked"):
 			np.set_input_locked(true)
+			if np is Node2D:
+				CombatVFX.spawn_portal_burst(np, (np as Node2D).global_position, accent)
 
 	if midpoint_hold > 0.0:
 		await tree.create_timer(midpoint_hold, true).timeout

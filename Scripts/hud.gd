@@ -264,14 +264,28 @@ func _create_dash_indicator() -> void:
 	_dash_bar_fill.color = Color("#38bdf8")
 	_dash_bar_bg.add_child(_dash_bar_fill)
 
+	var coin_pill := PanelContainer.new()
+	coin_pill.name = "CoinPill"
+	coin_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coin_pill.position = Vector2(80.0, 23.0)
+	var cst := StyleBoxFlat.new()
+	cst.bg_color = Color(0.03, 0.06, 0.12, 0.78)
+	cst.border_color = Color(0.98, 0.75, 0.14, 0.55)
+	cst.set_border_width_all(1)
+	cst.content_margin_left = 4.0
+	cst.content_margin_right = 5.0
+	cst.content_margin_top = 1.0
+	cst.content_margin_bottom = 1.0
+	coin_pill.add_theme_stylebox_override("panel", cst)
+	root_ctrl.add_child(coin_pill)
+
 	_coin_label = Label.new()
 	_coin_label.name = "CoinLabel"
 	_coin_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_coin_label.position = Vector2(82.0, 24.0)
 	_coin_label.add_theme_color_override("font_color", Color("#fbbf24"))
 	_coin_label.add_theme_font_size_override("font_size", 10)
-	_coin_label.text = "MOEDAS: 0"
-	root_ctrl.add_child(_coin_label)
+	_coin_label.text = "MOEDAS: 0 | CART: 0"
+	coin_pill.add_child(_coin_label)
 
 
 func _update_dash_indicator() -> void:
