@@ -29,9 +29,9 @@ Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte 
 
 ## Sobre o Projeto
 
-**Android Cavern** é um jogo de plataforma 2D retrô inspirado na atmosfera das fases subterrâneas clássicas de *Super Mario World*. Você controla uma adaptação em pixel art do robô verde do Android em uma expedição contínua por **três regiões subterrâneas conectadas**, enfrentando obstáculos de precisão, inimigos, um sistema de três vidas com checkpoints e um cronômetro de speedrun integrado.
+**Android Cavern** é um jogo de plataforma 2D retrô inspirado na atmosfera das fases subterrâneas clássicas de *Super Mario World*. Você controla uma adaptação em pixel art do robô verde do Android em uma expedição contínua por **três regiões subterrâneas conectadas** e pela **Arena do Senhor do Santuário**, enfrentando obstáculos de precisão, inimigos, combate corpo a corpo, sistema de cinco vidas com checkpoints e cronômetro de speedrun por fase.
 
-O projeto combina pixel art nítida em resolução interna `640 × 320` (filtro `Nearest` e `Pixel Snap`), paralaxe multicamada, iluminação ambiental discreta e suporte tanto para **Desktop** (HD/Full HD com escala inteira) quanto para **Web** (WebGL 2.0 / WebAssembly).
+O projeto combina pixel art moderna em resolução interna preservada de `640 × 320` (filtro `Nearest` e `Pixel Snap`), paralaxe exclusiva por bioma, rochas estratificadas com bevels e sombras suaves de ambiente, reflexos luminosos, shaders leves compatíveis com WebGL 2.0, iluminação dinâmica (`PointLight2D` / `CanvasModulate`) e suporte completo para **Desktop** e **Web** (computadores e celulares).
 
 ---
 
@@ -40,22 +40,24 @@ O projeto combina pixel art nítida em resolução interna `640 × 320` (filtro 
 A jornada avança progressivamente para níveis mais profundos do mundo subterrâneo, conectados por portais de transição dentro do próprio cenário (com bloqueio de progressão que impede pular fases antes de concluir a anterior):
 
 ### 1. Fase 1 — Caverna Azul (`Scenes/Main.tscn`)
-Região introdutória com paleta azul-profunda, cristais luminosos, estalactites, primeiros obstáculos, esteiras, jump pads, inimigos e três checkpoints. A passagem carmesim na saída conduz à segunda região.
+Região introdutória modernizada com rochas estratificadas em tons safira, paralaxe exclusiva com cachoeiras subterrâneas ao fundo, musgo bioluminescente, cristais azuis com reflexos no piso, raios volumétricos sutis, sombras suaves de ambiente, obstáculos clássicos e checkpoints até a passagem carmesim.
 
 ![Fase 1 — Caverna Azul](docs/images/fase_1_caverna_azul.png)
 
 ### 2. Fase 2 — Gruta Carmesim (`Scenes/stage_2_crimson.tscn`)
-Região vulcânica de desafio intermediário com tons vermelhos e alaranjados, partículas de brasas, sequências de saltos mais exigentes, esteiras, correntes de vento, inimigos e três checkpoints até o portal abissal.
+Região vulcânica de desafio intermediário com rochas basálticas detalhadas, cascatas de magma no horizonte, veios incandescentes, cristais vermelhos e alaranjados com reflexos no piso, névoa térmica sutil (`cavern_atmosphere.gdshader`), brasas flutuantes, sequências de saltos exigentes, esteiras, ventos e inimigos até o portal abissal.
 
 ![Fase 2 — Gruta Carmesim](docs/images/fase_2_gruta_carmesim.png)
 
 ### 3. Fase 3 — Profundezas Subterrâneas (`Scenes/stage_3_depths.tscn`) e Arena do Chefe (`Scenes/sanctuary_boss_arena.tscn`)
-Região mais profunda e desafiadora da expedição, com estética mineral violeta/índigo, cristais ametista maiores, iluminação dramática, obstáculos combinados, três checkpoints e o Portal do Santuário que conduz à batalha final contra o **Senhor do Santuário**.
+Região mais profunda e desafiadora da expedição, com alvenaria antiga esculpida, arcos góticos subterrâneos, correntes suspensas, monolitos e braseiros rúnicos que antecipam o Santuário, iluminação violeta/azul localizada, partículas arcanas e o Portal do Santuário.
 
 ![Fase 3 — Profundezas Subterrâneas](docs/images/fase_3_profundezas.png)
 
 ### Chefe Final — Senhor do Santuário (`Scenes/sanctuary_lord.tscn` e `Scenes/boss_hud.tscn`)
-- **Arena Exclusiva (`Scenes/sanctuary_boss_arena.tscn`):** câmara antiga iluminada em azul e roxo com câmera travada, limites sólidos e plataformas táticas laterais.
+- **Arena Exclusiva Modernizada (`Scenes/sanctuary_boss_arena.tscn`):** catedral subterrânea antiga em pixel art (`sanctuary_arena_bg.png`) com arcos abobadados, inscrições rúnicas pulsantes (`rune_pulse.gdshader`), colunas esculpidas, iluminação azul, roxa e dourada reativa às fases do chefe, condutores de energia nas extremidades, plataformas flutuantes rúnicas, piso de obsidiana com reflexos (`sanctuary_floor_reflection.gdshader`) e partículas flutuantes.
+
+![Arena do Senhor do Santuário](docs/images/arena_senhor_do_santuario.png)
 - **Três Fases de Batalha (`18` HP):** **Fase 1 — Despertar** (`Orb Sombrio` + `Avanço do Guardião`), **Fase 2 — Ira** (`Onda Sísmica` com alerta visual + cadência mais intensa) e **Fase 3 — Desespero** (`Salto Teleporte + Impacto` com coluna luminosa de aviso), todas com sinais visuais claros e efeitos sonoros exclusivos.
 - **Regra Global de Projéteis Preservada:** o chefe utiliza `ProjectileCooldown`, garantindo intervalo mínimo real de `3,0s` entre projéteis (sem rajadas e sem reinício indevido em mudanças de fase ou pausas).
 - **HUD Dedicada e Conclusão Integrada:** barra de vida animada com nome do chefe e indicador de fase sem sobrepor os controles touchscreen; ao ser derrotado, encerra a Fase 3 (contabilizando o tempo da luta dentro da Fase 3, sem criar uma 4ª fase) e conduz à tela final `journey_complete.tscn`. Em caso de Game Over na Fase 3/Chefe, a tela permite retornar diretamente ao checkpoint da Fase 3 com 5 vidas.
@@ -116,7 +118,7 @@ Região mais profunda e desafiadora da expedição, com estética mineral violet
 O jogo conta com a arquitetura completa de **cronômetro individual por fase e ranking de speedrun** integrada ao progresso:
 
 - **Cronômetro Individual por Fase e Total (`00:00.000`):** contabiliza separadamente o tempo jogável da **Fase 1**, **Fase 2** e **Fase 3** (excluindo pausas e animações de transição de portal) e soma os três valores para o tempo total da campanha.
-- **Tela de Conclusão da Jornada (`Scenes/journey_complete.tscn`):** apresenta ilustração exclusiva em pixel art do santuário subterrâneo (`pastas/ui/victory_sanctuary_bg.png`) com um detalhe secreto escondido para jogadores atentos, protagonista Android em destaque, tempo total, tempos individuais das três fases, cristais coletados (`X/24`), campo de apelido validado (`3–16` caracteres `[A-Za-z0-9_]`) e botões para ranking, nova jornada e menu principal.
+- **Tela de Conclusão da Jornada (`Scenes/journey_complete.tscn`):** apresenta ilustração exclusiva em pixel art do santuário subterrâneo (`pastas/ui/victory_sanctuary_bg.png`) com um detalhe secreto escondido para jogadores atentos, protagonista Android em destaque, tempo total, tempos individuais das três fases, cristais coletados (`X/24`), campo de nome com suporte a acentos, espaços e teclado virtual nativo no Android (`3–16` caracteres) e botões para ranking, nova jornada e menu principal.
 - **Tela de Ranking por Fase (`Scenes/ranking.tscn` e `Scripts/ranking_client.gd`):** exibe `POS`, `JOGADOR`, `FASE 1`, `FASE 2`, `FASE 3`, `TOTAL` e `DATA` (com layout adaptável em 2 linhas para telas móveis estreitas e retrocompatibilidade `--:--` para registros antigos), ordenado pelo menor tempo total com persistência local automática (Desktop + Web `localStorage`) e suporte a sincronização online.
 - **Backend Supabase (`supabase/`):** o repositório inclui a migração SQL PostgreSQL com RLS (`supabase/migrations/001_speedrun_ranking.sql`), as Edge Functions `submit-run` e `get-ranking` e o guia de implantação (`supabase/README.md`). Para ativar o servidor global em produção, basta configurar a URL e a chave pública (`anon`) do projeto Supabase em `Scripts/ranking_client.gd`.
 
@@ -175,9 +177,10 @@ Os controles virtuais em pixel art aparecem automaticamente em dispositivos com 
 
 ```text
 .
-├── Scenes/          # Cenas (.tscn): menus, 3 fases, jogador, inimigos, HUD, pausa, ranking e controles touch
-├── Scripts/         # Scripts GDScript (.gd): física, combate, ProgressManager, RankingClient e interfaces
-├── pastas/          # Sprites, tilesets, fontes bitmap, tema UI e recursos gráficos em pixel art
+├── Scenes/          # Cenas (.tscn): menus, 3 fases, arena do chefe, jogador, inimigos, HUD, pausa, ranking e touch
+├── Scripts/         # Scripts GDScript (.gd): física, combate, ambientação, ProgressManager, RankingClient e interfaces
+├── Shaders/         # Shaders leves WebGL 2.0 (atmosfera/névoa, brilho rúnico e reflexo no piso da arena)
+├── pastas/          # Sprites, tilesets, cenários modernos 2D, fontes bitmap, tema UI e áudio retrô
 ├── web/             # Shell HTML responsivo para exportação Web (detecção cross-browser de toque e tela cheia)
 ├── supabase/        # Migração SQL, Edge Functions (submit-run / get-ranking) e instruções de deploy do ranking
 ├── docs/images/     # Capturas reais do jogo usadas nesta documentação (ignoradas pela Godot via docs/.gdignore)
