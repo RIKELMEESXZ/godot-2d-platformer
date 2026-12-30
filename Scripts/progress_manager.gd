@@ -22,7 +22,7 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.23.0"
+const GAME_VERSION: String = "1.17.0"
 const MAX_LIVES: int = 5
 const COINS_PER_EXTRA_LIFE: int = 100
 const COINS_FOR_GROWTH: int = 15
@@ -50,7 +50,7 @@ const STAGES: Dictionary = {
 	"stage_1": {
 		"scene_path": "res://Scenes/Main.tscn",
 		"initial_checkpoint_id": "stage_1_start",
-		"initial_spawn": Vector2(92.0, 264.0),
+		"initial_spawn": Vector2(49.0, 264.0),
 		"next_stage_id": "stage_2",
 		"required_stage_id": "",
 		"completion_scene": "res://Scenes/stage_2_crimson.tscn",
@@ -83,7 +83,7 @@ const STAGES: Dictionary = {
 var lives: int = MAX_LIVES
 var current_stage_id: String = DEFAULT_STAGE_ID
 var current_checkpoint_id: String = "stage_1_start"
-var respawn_position: Vector2 = Vector2(92.0, 264.0)
+var respawn_position: Vector2 = Vector2(49.0, 264.0)
 var activated_checkpoints: Array[String] = ["stage_1_start"]
 var completed_stages: Array[String] = []
 var collected_crystals: Array[String] = []
@@ -91,9 +91,6 @@ var coins: int = 0
 var stage_coins_earned: int = 0
 var collected_coin_ids: Array[String] = []
 var is_player_grown: bool = false
-var kyra_energy: float = 35.0
-var kyra_evolved: bool = false
-var kyra_evolution_coins: int = 0
 var has_saved_progress: bool = false
 
 # Cronometro geral e por fase de speedrun (referencia temporal monotonica em milissegundos)
@@ -130,8 +127,6 @@ var _toast_layer: CanvasLayer = null
 var _death_locked: bool = false
 var _timer_running: bool = false
 var _timer_anchor_msec: int = 0
-var _run_started_msec: int = 0
-var _stage_started_msec: int = 0
 var _timer_finished: bool = false
 var _timer_paused_by_tree: bool = false
 var _active_stage_timer_id: String = DEFAULT_STAGE_ID
@@ -220,13 +215,8 @@ static func format_time_ms(total_ms: int) -> String:
 
 
 static func format_time_short_ms(total_ms: int) -> String:
-	if total_ms <= 0:
+	if total_ms < 0:
 		return "--:--"
-	if total_ms < 1000:
-		var tenths := maxi(1, int(round(float(total_ms) / 100.0)))
-		if tenths >= 10:
-			return "00:01"
-		return "00:00.%d" % tenths
 	var mins := total_ms / 60000
 	var secs := (total_ms % 60000) / 1000
 	return "%02d:%02d" % [mins, secs]
@@ -251,17 +241,10 @@ func is_journey_timer_running() -> bool:
 func resume_journey_timer() -> void:
 	if _timer_finished or lives <= 0:
 		return
-	if STAGES.has(current_stage_id):
-		_active_stage_timer_id = current_stage_id
-	elif _active_stage_timer_id.is_empty() or not STAGES.has(_active_stage_timer_id):
-		_active_stage_timer_id = DEFAULT_STAGE_ID
+	if _active_stage_timer_id.is_empty() or not STAGES.has(_active_stage_timer_id):
+		_active_stage_timer_id = current_stage_id if STAGES.has(current_stage_id) else DEFAULT_STAGE_ID
 	if not _timer_running:
-		var now := Time.get_ticks_msec()
-		_timer_anchor_msec = now
-		if _run_started_msec <= 0:
-			_run_started_msec = now
-		if _stage_started_msec <= 0:
-			_stage_started_msec = now
+		_timer_anchor_msec = Time.get_ticks_msec()
 		_timer_running = true
 
 
@@ -270,9 +253,7 @@ func begin_stage_timer(stage_id: String) -> void:
 		return
 	if _timer_running:
 		_commit_timer_snapshot()
-	current_stage_id = stage_id
 	_active_stage_timer_id = stage_id
-	_stage_started_msec = Time.get_ticks_msec()
 	resume_journey_timer()
 
 
@@ -429,17 +410,6 @@ func record_secret_found(secret_id: String) -> void:
 func record_enemy_defeat(enemy_kind: String) -> void:
 	if enemy_kind == "shielded_sentinel":
 		unlock_achievement("sentinel_slayer")
-	if ExplorationManager.current != null:
-		ExplorationManager.current.on_enemy_defeated(enemy_kind)
-	if ProgressionManager.current != null:
-		var uid := "enemy_%s_%d" % [enemy_kind, Time.get_ticks_msec()]
-		ProgressionManager.current.award_xp(uid, 12, 8, 2)
-
-
-func clear_toast() -> void:
-	if is_instance_valid(_toast_layer):
-		_toast_layer.queue_free()
-		_toast_layer = null
 
 
 func _show_achievement_toast(title: String) -> void:
@@ -531,9 +501,6 @@ func reset_in_memory() -> void:
 	stage_coins_earned = 0
 	collected_coin_ids = []
 	is_player_grown = false
-	kyra_energy = 35.0
-	kyra_evolved = false
-	kyra_evolution_coins = 0
 	current_run_id = generate_uuid_v4()
 	journey_elapsed_ms = 0
 	stage_times_ms = {
@@ -547,21 +514,14 @@ func reset_in_memory() -> void:
 	_timer_running = false
 	_timer_finished = false
 	_timer_paused_by_tree = false
-	_run_started_msec = 0
-	_stage_started_msec = 0
 	_pending_stage_entry_id = ""
 	_restored_stage_ids = []
-	if PowerupManager.current != null:
-		PowerupManager.current.reset_for_new_journey()
 
 
 func start_new_journey() -> String:
 	practice_mode = ""
 	reset_in_memory()
 	clear_save_file()
-	var now := Time.get_ticks_msec()
-	_run_started_msec = now
-	_stage_started_msec = now
 	resume_journey_timer()
 	save_progress()
 	lives_changed.emit(lives)
@@ -645,28 +605,24 @@ func collect_coin(coin_id: String = "", value: int = 1, collector: Node = null) 
 				lives = clampi(lives + 1, 1, MAX_LIVES)
 				gained_lives += 1
 				lives_changed.emit(lives)
+			else:
+				if is_instance_valid(collector) and collector.has_method("try_grow"):
+					if collector.try_grow():
+						grew = true
+						is_player_grown = true
 			if is_instance_valid(collector):
 				CombatVFX.play_extra_life_sfx(collector)
 			extra_life_earned.emit(lives)
 
-	# Etapa 18: ao acumular moedas suficientes, QUEM CRESCE E EVOLUI E KYRA (o protagonista mantem tamanho normal!)
-	var pet := get_tree().get_first_node_in_group("kyra_pet") if get_tree() else null
-	if is_instance_valid(pet) and pet.has_method("on_coin_collected"):
-		if pet.on_coin_collected(amount):
-			grew = true
-	else:
-		kyra_evolution_coins += amount
-		if not kyra_evolved and kyra_evolution_coins >= COINS_FOR_GROWTH:
-			kyra_evolved = true
-			grew = true
+	# Crescimento automatico ao atingir o limiar de moedas da fase
+	if not is_player_grown and stage_coins_earned >= COINS_FOR_GROWTH:
+		if is_instance_valid(collector) and collector.has_method("try_grow"):
+			if collector.try_grow():
+				grew = true
+				is_player_grown = true
 
 	if total_coins_lifetime >= 100:
 		award_world_badge("coin_tycoon")
-
-	if ExplorationManager.current != null:
-		ExplorationManager.current.on_coin_collected(amount)
-	if PowerupManager.current != null:
-		PowerupManager.current.on_coin_collected(amount, collector)
 
 	coins_changed.emit(coins)
 	if not is_practice_mode():
@@ -711,19 +667,6 @@ func complete_world_stage(stage_key: String, elapsed_ms: int = 0) -> void:
 			world_best_times_ms[stage_key] = elapsed_ms
 	if stage_key == "world_2_boss":
 		award_world_badge("lunar_conqueror")
-		if ProgressionManager.current != null:
-			ProgressionManager.current.grant_equipment("eq_lunar_core")
-			ProgressionManager.current.award_xp("boss_w2", 65, 45, 20)
-	elif stage_key == "world_3_boss":
-		award_world_badge("core_master")
-		if ProgressionManager.current != null:
-			ProgressionManager.current.grant_equipment("eq_core_armor")
-			ProgressionManager.current.award_xp("boss_w3", 75, 50, 25)
-	elif stage_key == "world_4_boss":
-		award_world_badge("abyss_master")
-		if ProgressionManager.current != null:
-			ProgressionManager.current.grant_equipment("eq_aqua_kyra_ribbon")
-			ProgressionManager.current.award_xp("boss_w4", 90, 65, 30)
 	save_profile()
 
 
@@ -734,8 +677,6 @@ func award_world_badge(badge_id: String) -> bool:
 	save_profile()
 	var titles := {
 		"lunar_conqueror": "CONQUISTADOR LUNAR",
-		"core_master": "SENHOR DO MAGMA",
-		"abyss_master": "MESTRE DOS ABISMOS",
 		"coin_tycoon": "COLECIONADOR DE MOEDAS",
 		"secret_traveler": "VIAJANTE DE PORTAIS",
 	}
@@ -782,23 +723,13 @@ func handle_player_death(player: Node, source_pos: Vector2 = Vector2.INF, allow_
 	if is_instance_valid(player) and player.has_method("is_invulnerable") and player.is_invulnerable():
 		return false
 
-	# 1. Bloqueio ativo pelo Escudo frontal do protagonista + Contra-ataque Bijuu de Kyra
-	var kyra_pet := get_tree().get_first_node_in_group("kyra_pet") if get_tree() else null
+	# 1. Bloqueio ativo pelo Escudo frontal do protagonista (sem invulnerabilidade permanente)
 	if source_pos != Vector2.INF and is_instance_valid(player) and player.has_method("is_shield_blocking_from"):
 		if player.is_shield_blocking_from(source_pos):
 			player.on_shield_blocked()
-			if is_instance_valid(kyra_pet) and kyra_pet.has_method("try_defensive_counter"):
-				kyra_pet.try_defensive_counter(source_pos)
 			return false
 
-	# 1b. Protecao do Manto de Chakra (absorve 1 impacto sem descontar vida)
-	if is_instance_valid(kyra_pet) and kyra_pet.has_method("try_mantle_absorb"):
-		if kyra_pet.try_mantle_absorb():
-			if is_instance_valid(player) and "_invuln_timer" in player:
-				player._invuln_timer = maxf(player._invuln_timer, 0.85)
-			return false
-
-	# 2. Protecao da Forma Ampliada explicita (caso ativa): absorve 1 impacto sem perder vida
+	# 2. Protecao da Forma Ampliada: absorve 1 impacto e reverte para Forma Normal sem perder vida
 	if allow_growth_absorb and is_instance_valid(player) and player.has_method("absorb_hit_with_growth"):
 		if player.get("is_grown") == true:
 			player.absorb_hit_with_growth()
@@ -807,28 +738,12 @@ func handle_player_death(player: Node, source_pos: Vector2 = Vector2.INF, allow_
 				save_progress()
 			return false
 
-	# 2b. Protecao do Cristal de Protecao e Evolucao Fisica por Moedas (Etapa 20)
-	if allow_growth_absorb and PowerupManager.current != null:
-		var absorbed_by := PowerupManager.current.try_absorb_hit_with_protection(player)
-		if not absorbed_by.is_empty():
-			if is_instance_valid(player) and "_invuln_timer" in player:
-				player._invuln_timer = maxf(player._invuln_timer, 1.0)
-			if not is_practice_mode():
-				save_progress()
-			return false
-
-	# Garantir desmontagem segura antes de respawn ou Game Over
-	if is_instance_valid(kyra_pet) and kyra_pet.has_method("force_safe_dismount"):
-		kyra_pet.force_safe_dismount()
-
 	var active_scene := get_tree().current_scene if get_tree() else null
 	if active_scene != null and active_scene.has_method("handle_special_stage_death"):
 		active_scene.handle_special_stage_death(player)
 		return true
 
 	_death_locked = true
-	if PowerupManager.current != null:
-		PowerupManager.current.on_player_died()
 	lives = clampi(lives - 1, 0, MAX_LIVES)
 	lives_changed.emit(lives)
 
@@ -917,8 +832,6 @@ func on_stage_loaded(stage_id: String) -> void:
 	if _pending_stage_entry_id == stage_id:
 		_pending_stage_entry_id = ""
 		current_stage_id = stage_id
-		_active_stage_timer_id = stage_id
-		_stage_started_msec = Time.get_ticks_msec()
 		current_checkpoint_id = init_cp
 		respawn_position = init_spawn
 		if init_cp not in activated_checkpoints:
@@ -931,10 +844,7 @@ func on_stage_loaded(stage_id: String) -> void:
 		checkpoint_activated.emit(init_cp, stage_id)
 		return
 
-	# Garantir que o checkpoint ativo e o cronometro pertocam sempre a fase carregada
-	_active_stage_timer_id = stage_id
-	if _stage_started_msec <= 0:
-		_stage_started_msec = Time.get_ticks_msec()
+	# Garantir que o checkpoint ativo pertenca sempre a fase carregada (nunca usar checkpoint de fase anterior)
 	if current_stage_id != stage_id or not current_checkpoint_id.begins_with(stage_id + "_"):
 		current_stage_id = stage_id
 		current_checkpoint_id = init_cp
@@ -957,12 +867,7 @@ func complete_stage(stage_id: String) -> String:
 	if stage_id in completed_stages:
 		return ""
 
-	_active_stage_timer_id = stage_id
 	pause_journey_timer()
-	# Garantir que uma fase realmente jogada e concluida nunca grave 0ms por pausa/transicao instantanea
-	if int(stage_times_ms.get(stage_id, 0)) <= 0:
-		var fallback_stage_ms := maxi(1, Time.get_ticks_msec() - _stage_started_msec) if _stage_started_msec > 0 else 1
-		stage_times_ms[stage_id] = mini(fallback_stage_ms, OnlineRanking.MAX_VALID_TIME_MS)
 	completed_stages.append(stage_id)
 
 	var stage_data: Dictionary = STAGES[stage_id]
@@ -975,23 +880,12 @@ func complete_stage(stage_id: String) -> String:
 		target_scene = STAGES[next_id]["scene_path"]
 		save_progress()
 	elif is_journey_completed():
-		# Jornada completa (Fase 3 concluida): finalizar cronometro e garantir tempo total > 0 valido
-		var prev_elapsed := maxi(0, journey_elapsed_ms)
+		# Jornada completa (Fase 3 concluida): finalizar cronometro e preparar registro no ranking
 		var final_ms := _finish_journey_timer()
 		var s1_ms := maxi(0, int(stage_times_ms.get("stage_1", 0)))
 		var s2_ms := maxi(0, int(stage_times_ms.get("stage_2", 0)))
 		var s3_ms := maxi(0, int(stage_times_ms.get("stage_3", 0)))
-		var sum_ms := s1_ms + s2_ms + s3_ms
-		if sum_ms > 0:
-			final_ms = sum_ms
-		elif prev_elapsed > 0:
-			final_ms = prev_elapsed
-			s3_ms = prev_elapsed
-			stage_times_ms["stage_3"] = s3_ms
-		else:
-			final_ms = maxi(1, Time.get_ticks_msec() - _run_started_msec) if _run_started_msec > 0 else 1
-			s3_ms = final_ms
-			stage_times_ms["stage_3"] = s3_ms
+		final_ms = s1_ms + s2_ms + s3_ms
 		journey_elapsed_ms = final_ms
 		if current_run_id.is_empty():
 			current_run_id = generate_uuid_v4()
@@ -1192,11 +1086,6 @@ func build_save_data() -> Dictionary:
 		"coins": maxi(0, coins),
 		"collected_coin_ids": collected_coin_ids.duplicate(),
 		"is_player_grown": is_player_grown,
-		"kyra_energy": clampf(kyra_energy, 0.0, 100.0),
-		"kyra_evolved": kyra_evolved,
-		"kyra_evolution_coins": maxi(0, kyra_evolution_coins),
-		"hero_form_tier": PowerupManager.current.hero_form_tier if PowerupManager.current != null else 0,
-		"hero_evo_coins": PowerupManager.current.hero_evo_coins if PowerupManager.current != null else 0,
 		"lives": clampi(lives, 0, MAX_LIVES),
 		"journey_elapsed_ms": maxi(0, journey_elapsed_ms),
 		"stage_times_ms": {
@@ -1304,12 +1193,6 @@ func load_progress(custom_path: String = SAVE_PATH) -> bool:
 			if not cn_str.is_empty() and cn_str not in collected_coin_ids:
 				collected_coin_ids.append(cn_str)
 	is_player_grown = bool(dict.get("is_player_grown", false))
-	kyra_energy = clampf(float(dict.get("kyra_energy", 35.0)), 0.0, 100.0)
-	kyra_evolved = bool(dict.get("kyra_evolved", false))
-	kyra_evolution_coins = maxi(0, int(dict.get("kyra_evolution_coins", 0)))
-	if PowerupManager.current != null:
-		PowerupManager.current.hero_evo_coins = maxi(0, int(dict.get("hero_evo_coins", 0)))
-		PowerupManager.current.hero_form_tier = clampi(int(dict.get("hero_form_tier", 0)), 0, PowerupCatalog.HERO_FORM_SPIRITUAL)
 	coins_changed.emit(coins)
 
 	_death_locked = false

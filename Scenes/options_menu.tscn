@@ -75,7 +75,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="UI/Center"]
-custom_minimum_size = Vector2(588, 0)
+custom_minimum_size = Vector2(410, 0)
 layout_mode = 2
 
 [node name="Content" type="VBoxContainer" parent="UI/Center/Panel"]
@@ -103,9 +103,9 @@ color = Color(0.258824, 0.356863, 0.533333, 0.85)
 
 [node name="Grid" type="GridContainer" parent="UI/Center/Panel/Content"]
 layout_mode = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 4
-columns = 4
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 3
+columns = 2
 
 [node name="AudioLbl" type="Label" parent="UI/Center/Panel/Content/Grid"]
 layout_mode = 2
@@ -114,7 +114,7 @@ size_flags_vertical = 4
 text = "ÁUDIO (EFEITOS)"
 
 [node name="AudioBtn" type="Button" parent="UI/Center/Panel/Content/Grid"]
-custom_minimum_size = Vector2(116, 0)
+custom_minimum_size = Vector2(156, 0)
 layout_mode = 2
 text = "ALTO"
 
@@ -125,7 +125,7 @@ size_flags_vertical = 4
 text = "MÚSICA (TRILHA)"
 
 [node name="MusicBtn" type="Button" parent="UI/Center/Panel/Content/Grid"]
-custom_minimum_size = Vector2(116, 0)
+custom_minimum_size = Vector2(156, 0)
 layout_mode = 2
 text = "ALTO"
 
@@ -136,43 +136,9 @@ size_flags_vertical = 4
 text = "QUALIDADE VISUAL"
 
 [node name="QualityBtn" type="Button" parent="UI/Center/Panel/Content/Grid"]
-custom_minimum_size = Vector2(116, 0)
+custom_minimum_size = Vector2(156, 0)
 layout_mode = 2
 text = "AUTO"
-
-[node name="DifficultyLbl" type="Label" parent="UI/Center/Panel/Content/Grid"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-text = "DIFICULDADE"
-
-[node name="DifficultyBtn" type="Button" parent="UI/Center/Panel/Content/Grid"]
-custom_minimum_size = Vector2(116, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.99, 0.85, 0.36, 1)
-text = "NORMAL"
-
-[node name="ShakeLbl" type="Label" parent="UI/Center/Panel/Content/Grid"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-text = "TREMOR DE TELA"
-
-[node name="ShakeBtn" type="Button" parent="UI/Center/Panel/Content/Grid"]
-custom_minimum_size = Vector2(116, 0)
-layout_mode = 2
-text = "LIGADO"
-
-[node name="TouchOpacityLbl" type="Label" parent="UI/Center/Panel/Content/Grid"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-text = "OPACIDADE TOUCH"
-
-[node name="TouchOpacityBtn" type="Button" parent="UI/Center/Panel/Content/Grid"]
-custom_minimum_size = Vector2(116, 0)
-layout_mode = 2
-text = "100 PCT"
 
 [node name="FullscreenLbl" type="Label" parent="UI/Center/Panel/Content/Grid"]
 layout_mode = 2
@@ -181,7 +147,7 @@ size_flags_vertical = 4
 text = "MODO DE TELA"
 
 [node name="FullscreenBtn" type="Button" parent="UI/Center/Panel/Content/Grid"]
-custom_minimum_size = Vector2(116, 0)
+custom_minimum_size = Vector2(156, 0)
 layout_mode = 2
 text = "JANELA"
 
@@ -189,10 +155,10 @@ text = "JANELA"
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-text = "JANELA"
+text = "TAMANHO DA JANELA"
 
 [node name="WindowSizeBtn" type="Button" parent="UI/Center/Panel/Content/Grid"]
-custom_minimum_size = Vector2(116, 0)
+custom_minimum_size = Vector2(156, 0)
 layout_mode = 2
 text = "1280X720 (HD)"
 
@@ -200,10 +166,10 @@ text = "1280X720 (HD)"
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-text = "ESCALA PIXEL"
+text = "ESCALA PIXEL ART"
 
 [node name="ScaleModeBtn" type="Button" parent="UI/Center/Panel/Content/Grid"]
-custom_minimum_size = Vector2(116, 0)
+custom_minimum_size = Vector2(156, 0)
 layout_mode = 2
 text = "INTEIRA"
 
@@ -214,7 +180,7 @@ size_flags_vertical = 4
 text = "V-SYNC"
 
 [node name="VsyncBtn" type="Button" parent="UI/Center/Panel/Content/Grid"]
-custom_minimum_size = Vector2(116, 0)
+custom_minimum_size = Vector2(156, 0)
 layout_mode = 2
 text = "LIGADO"
 
@@ -232,9 +198,6 @@ text = "VOLTAR"
 [connection signal="pressed" from="UI/Center/Panel/Content/Grid/AudioBtn" to="." method="_on_audio_btn_pressed"]
 [connection signal="pressed" from="UI/Center/Panel/Content/Grid/MusicBtn" to="." method="_on_music_btn_pressed"]
 [connection signal="pressed" from="UI/Center/Panel/Content/Grid/QualityBtn" to="." method="_on_quality_btn_pressed"]
-[connection signal="pressed" from="UI/Center/Panel/Content/Grid/DifficultyBtn" to="." method="_on_difficulty_btn_pressed"]
-[connection signal="pressed" from="UI/Center/Panel/Content/Grid/ShakeBtn" to="." method="_on_shake_btn_pressed"]
-[connection signal="pressed" from="UI/Center/Panel/Content/Grid/TouchOpacityBtn" to="." method="_on_touch_opacity_btn_pressed"]
 [connection signal="pressed" from="UI/Center/Panel/Content/Grid/FullscreenBtn" to="." method="_on_fullscreen_btn_pressed"]
 [connection signal="pressed" from="UI/Center/Panel/Content/Grid/WindowSizeBtn" to="." method="_on_window_size_btn_pressed"]
 [connection signal="pressed" from="UI/Center/Panel/Content/Grid/ScaleModeBtn" to="." method="_on_scale_mode_btn_pressed"]

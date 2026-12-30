@@ -115,10 +115,6 @@ func _init_stage_refs() -> void:
 		var detected := pm.get_stage_id_for_scene(scene_path)
 		if not detected.is_empty():
 			_stage_id = detected
-			var st := PortalTransition.current
-			var in_transition := st != null and st.is_transitioning
-			if not in_transition and not pm.is_journey_completed() and not pm.is_practice_mode():
-				pm.begin_stage_timer(_stage_id)
 
 	total_enemies = get_tree().get_nodes_in_group("enemy").size()
 	var remaining_crystals := get_tree().get_nodes_in_group("crystal").size()

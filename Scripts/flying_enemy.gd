@@ -112,11 +112,8 @@ func _physics_process(delta: float) -> void:
 				if player != null and to_home.length() <= patrol_radius_x * 0.65 and _should_start_chase(player):
 					current_state = State.CHASE
 
-	var diff_mult: float = GameSettings.get_difficulty_enemy_speed_mult()
-	velocity = velocity.move_toward(desired_velocity * diff_mult, steering_accel * diff_mult * delta)
+	velocity = velocity.move_toward(desired_velocity, steering_accel * delta)
 	move_and_slide()
-	if sprite and _hurt_timer <= 0.0:
-		sprite.self_modulate = Color(1.20, 0.88, 0.94, 1.0) if current_state == State.CHASE else Color.WHITE
 
 	if current_state == State.PATROL and is_on_wall():
 		_patrol_dir = -_patrol_dir

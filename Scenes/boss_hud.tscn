@@ -38,26 +38,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="TopCenter" type="Control" parent="Root"]
+[node name="TopCenter" type="CenterContainer" parent="Root"]
 layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
+anchors_preset = 10
 anchor_right = 1.0
-offset_left = -336.0
 offset_top = 30.0
-offset_right = -46.0
 offset_bottom = 60.0
-grow_horizontal = 0
+grow_horizontal = 2
 mouse_filter = 2
 
 [node name="BossPanel" type="PanelContainer" parent="Root/TopCenter"]
 custom_minimum_size = Vector2(290, 0)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_boss_panel")
 
@@ -115,8 +107,8 @@ color = Color(0.862745, 0.14902, 0.14902, 1)
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 92.0
-offset_bottom = 116.0
+offset_top = 66.0
+offset_bottom = 90.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.847059, 0.705882, 0.996078, 1)

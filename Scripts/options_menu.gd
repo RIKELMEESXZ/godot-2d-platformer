@@ -4,9 +4,6 @@ extends Control
 @onready var audio_btn: Button = $UI/Center/Panel/Content/Grid/AudioBtn
 @onready var music_btn: Button = $UI/Center/Panel/Content/Grid/MusicBtn
 @onready var quality_btn: Button = $UI/Center/Panel/Content/Grid/QualityBtn
-@onready var difficulty_btn: Button = $UI/Center/Panel/Content/Grid/DifficultyBtn
-@onready var shake_btn: Button = $UI/Center/Panel/Content/Grid/ShakeBtn
-@onready var touch_opacity_btn: Button = $UI/Center/Panel/Content/Grid/TouchOpacityBtn
 @onready var fullscreen_btn: Button = $UI/Center/Panel/Content/Grid/FullscreenBtn
 @onready var window_size_btn: Button = $UI/Center/Panel/Content/Grid/WindowSizeBtn
 @onready var scale_mode_btn: Button = $UI/Center/Panel/Content/Grid/ScaleModeBtn
@@ -51,15 +48,6 @@ func _refresh_labels() -> void:
 	if quality_btn:
 		quality_btn.text = GameSettings.get_quality_preset_label()
 
-	if difficulty_btn:
-		difficulty_btn.text = GameSettings.get_difficulty_label()
-
-	if shake_btn:
-		shake_btn.text = "LIGADO" if GameSettings.is_screen_shake_enabled() else "DESLIGADO"
-
-	if touch_opacity_btn:
-		touch_opacity_btn.text = GameSettings.get_touch_opacity_label()
-
 	fullscreen_btn.text = "TELA CHEIA" if is_fs else "JANELA"
 
 	window_size_btn.text = "AUTO (WEB)" if is_web else GameSettings.get_current_window_preset_label()
@@ -85,21 +73,6 @@ func _on_music_btn_pressed() -> void:
 
 func _on_quality_btn_pressed() -> void:
 	GameSettings.cycle_quality_preset()
-	_refresh_labels()
-
-
-func _on_difficulty_btn_pressed() -> void:
-	GameSettings.cycle_difficulty()
-	_refresh_labels()
-
-
-func _on_shake_btn_pressed() -> void:
-	GameSettings.toggle_screen_shake()
-	_refresh_labels()
-
-
-func _on_touch_opacity_btn_pressed() -> void:
-	GameSettings.cycle_touch_opacity()
 	_refresh_labels()
 
 

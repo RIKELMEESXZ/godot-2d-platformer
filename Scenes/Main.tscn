@@ -60,7 +60,7 @@ radius = 69.260376
 [node name="Main" type="Node2D"]
 
 [node name="CharacterBody2D" parent="." instance=ExtResource("2_rgh2o")]
-position = Vector2(92, 264)
+position = Vector2(49, 264)
 scale = Vector2(2, 2)
 slide_on_ceiling = false
 
@@ -109,7 +109,7 @@ script = ExtResource("16_ugenv")
 [node name="TouchControls" parent="." instance=ExtResource("21_touch")]
 
 [node name="CheckpointStart" parent="." instance=ExtResource("19_cp")]
-position = Vector2(92, 272)
+position = Vector2(49, 272)
 checkpoint_id = "stage_1_start"
 stage_id = "stage_1"
 is_initial = true
@@ -273,15 +273,15 @@ position = Vector2(460, 218)
 position = Vector2(650, 310)
 
 [node name="BreakableWall1" parent="." instance=ExtResource("25_bwall")]
-position = Vector2(624, 256)
+position = Vector2(22, 256)
 secret_id = "secret_stage_1"
 
 [node name="SecretPortalLunar" parent="." instance=ExtResource("27_sportal")]
-position = Vector2(524, 188)
+position = Vector2(216, 250)
 portal_id = "cavern_to_lunar_1"
 target_scene = "res://Scenes/world2_stage1.tscn"
 target_world_id = "world_2"
-prompt_text = "[W] PORTAL LUNAR"
+prompt_text = "[↑] PORTAL LUNAR"
 
 [node name="Coin1" parent="." instance=ExtResource("26_coin")]
 position = Vector2(128, 254)

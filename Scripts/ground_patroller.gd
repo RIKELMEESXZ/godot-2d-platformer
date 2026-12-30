@@ -97,13 +97,10 @@ func _physics_process(delta: float) -> void:
 			else:
 				velocity.x = 0.0
 
-	var diff_mult: float = GameSettings.get_difficulty_enemy_speed_mult()
-	var target_speed := (alert_speed if is_player_detected else patrol_speed) * diff_mult
+	var target_speed := alert_speed if is_player_detected else patrol_speed
 	if is_on_floor() and not _can_move_in_dir(dir):
 		target_speed = 0.0
 	velocity.x = lerpf(velocity.x, float(dir) * target_speed, 10.0 * delta)
-	if sprite and _hurt_timer <= 0.0:
-		sprite.self_modulate = Color(1.18, 0.92, 0.92, 1.0) if is_player_detected else Color.WHITE
 
 	move_and_slide()
 

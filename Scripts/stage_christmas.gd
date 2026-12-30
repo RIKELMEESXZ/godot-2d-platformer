@@ -58,9 +58,6 @@ func _ready() -> void:
 	if is_instance_valid(player):
 		player.global_position = SPAWN_POS
 		player.scale = Vector2(2.0, 2.0)
-		# Pulo especial exclusivo da Fase de Natal: clique rapido ~2x altura, segurar ~4x altura
-		player.jump_height_scale = 2.0
-		player.jump_cut_override = 0.64
 
 	_update_hud()
 

@@ -38,7 +38,7 @@ func _run() -> void:
 
 	# 2. Menu Principal -> CREDITOS -> Validacao completa + captura + VOLTAR
 	await _goto("res://Scenes/MainMenu.tscn")
-	var cred_btn := current_scene.find_child("creditos_btn", true, false) as Button
+	var cred_btn := current_scene.get_node_or_null("UI/Margin/Layout/MenuPanel/MenuButtons/creditos_btn") as Button
 	_check(cred_btn != null and cred_btn.visible, "Botao CREDITOS presente no Menu Principal")
 	cred_btn.pressed.emit()
 	for _i in range(60):

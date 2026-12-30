@@ -10,25 +10,14 @@ const BGM_STAGE_3: AudioStreamWAV = preload("res://pastas/audio/bgm_stage3_depth
 const BGM_BOSS: AudioStreamWAV = preload("res://pastas/audio/bgm_boss.wav")
 const BGM_WORLD2_LUNAR: AudioStreamWAV = preload("res://pastas/audio/bgm_world2_lunar.wav")
 const BGM_WORLD2_BOSS: AudioStreamWAV = preload("res://pastas/audio/bgm_world2_boss.wav")
-const BGM_WORLD3_CORE: AudioStreamWAV = preload("res://pastas/audio/bgm_world3_core.wav")
-const BGM_WORLD3_BOSS: AudioStreamWAV = preload("res://pastas/audio/bgm_world3_boss.wav")
-const BGM_WORLD4_AQUATIC: AudioStreamWAV = preload("res://pastas/audio/bgm_world4_aquatic.wav")
-const BGM_WORLD4_BOSS: AudioStreamWAV = preload("res://pastas/audio/bgm_world4_boss.wav")
-const AMB_CAVERN: AudioStreamWAV = preload("res://pastas/audio/amb_cavern_drip.wav")
-const AMB_LUNAR: AudioStreamWAV = preload("res://pastas/audio/amb_lunar_space.wav")
-const AMB_CORE: AudioStreamWAV = preload("res://pastas/audio/amb_core_lava.wav")
-const AMB_AQUATIC: AudioStreamWAV = preload("res://pastas/audio/amb_aquatic_deep.wav")
 
 const BASE_MUSIC_DB: float = -12.0
-const BASE_AMBIENT_DB: float = -21.0
 const FADE_DURATION: float = 0.42
 
 var current_track_id: String = ""
-var current_ambient_id: String = ""
 var _last_scene_path: String = ""
 var _player_a: AudioStreamPlayer = null
 var _player_b: AudioStreamPlayer = null
-var _ambient_player: AudioStreamPlayer = null
 var _active_player: AudioStreamPlayer = null
 var _fade_tween: Tween = null
 var _pending_web_unlock: bool = false
@@ -76,12 +65,6 @@ func _ready() -> void:
 	_player_b.volume_db = -40.0
 	add_child(_player_b)
 
-	_ambient_player = AudioStreamPlayer.new()
-	_ambient_player.name = "AmbientPlayer"
-	_ambient_player.bus = "Music"
-	_ambient_player.volume_db = BASE_AMBIENT_DB
-	add_child(_ambient_player)
-
 	_active_player = _player_a
 	_pending_web_unlock = OS.has_feature("web")
 
@@ -117,43 +100,6 @@ func _sync_track_for_scene(scene_path: String) -> void:
 	var target := _resolve_track_id(scene_path)
 	if not target.is_empty():
 		play_track(target)
-	_sync_ambient_for_scene(scene_path)
-
-
-func _sync_ambient_for_scene(scene_path: String) -> void:
-	if _ambient_player == null:
-		return
-	var amb_id := ""
-	var src: AudioStreamWAV = null
-	if scene_path.ends_with("Main.tscn") or scene_path.ends_with("stage_2_crimson.tscn") or scene_path.ends_with("stage_3_depths.tscn"):
-		amb_id = "cavern"
-		src = AMB_CAVERN
-	elif scene_path.contains("world2_stage"):
-		amb_id = "lunar"
-		src = AMB_LUNAR
-	elif scene_path.contains("world3_stage"):
-		amb_id = "core"
-		src = AMB_CORE
-	elif scene_path.contains("world4_stage"):
-		amb_id = "aquatic"
-		src = AMB_AQUATIC
-
-	if amb_id.is_empty() or src == null:
-		current_ambient_id = ""
-		if _ambient_player.playing:
-			_ambient_player.stop()
-		return
-	if amb_id == current_ambient_id and _ambient_player.playing:
-		return
-	current_ambient_id = amb_id
-	var dup := src.duplicate() as AudioStreamWAV
-	if dup != null:
-		dup.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		dup.loop_begin = 0
-		dup.loop_end = int(dup.data.size() / 2)
-		_ambient_player.stream = dup
-		_ambient_player.volume_db = BASE_AMBIENT_DB
-		_ambient_player.play()
 
 
 func _resolve_track_id(scene_path: String) -> String:
@@ -167,26 +113,8 @@ func _resolve_track_id(scene_path: String) -> String:
 		return "boss"
 	if scene_path.ends_with("world2_boss_arena.tscn"):
 		return "world2_boss"
-	if scene_path.contains("world2_stage"):
+	if scene_path.contains("world2_stage") or scene_path.ends_with("procedural_stage.tscn"):
 		return "world2_lunar"
-	if scene_path.ends_with("world3_boss_arena.tscn"):
-		return "world3_boss"
-	if scene_path.contains("world3_stage"):
-		return "world3_core"
-	if scene_path.ends_with("world4_boss_arena.tscn"):
-		return "world4_boss"
-	if scene_path.contains("world4_stage"):
-		return "world4_aquatic"
-	if scene_path.ends_with("procedural_stage.tscn"):
-		const ProcScript = preload("res://Scripts/procedural_stage.gd")
-		var pb: String = ProcScript.requested_biome
-		if pb == "lunar":
-			return "world2_lunar"
-		if pb == "core":
-			return "world3_core"
-		if pb == "aquatic":
-			return "world4_aquatic"
-		return "stage_1"
 	if scene_path.ends_with("MainMenu.tscn") or scene_path.ends_with("options_menu.tscn") or scene_path.ends_with("ranking.tscn") or scene_path.ends_with("titlescream.tscn") or scene_path.ends_with("stage_select.tscn") or scene_path.ends_with("world_select.tscn"):
 		return "menu"
 	return ""
@@ -209,14 +137,6 @@ func _get_stream_for_id(track_id: String) -> AudioStreamWAV:
 			src = BGM_WORLD2_LUNAR
 		"world2_boss":
 			src = BGM_WORLD2_BOSS
-		"world3_core":
-			src = BGM_WORLD3_CORE
-		"world3_boss":
-			src = BGM_WORLD3_BOSS
-		"world4_aquatic":
-			src = BGM_WORLD4_AQUATIC
-		"world4_boss":
-			src = BGM_WORLD4_BOSS
 		_:
 			return null
 	if src == null:
@@ -258,10 +178,9 @@ func play_track(track_id: String) -> void:
 
 func stop_music() -> void:
 	current_track_id = ""
-	current_ambient_id = ""
 	if _fade_tween != null and _fade_tween.is_valid():
 		_fade_tween.kill()
-	for p in [_player_a, _player_b, _ambient_player]:
+	for p in [_player_a, _player_b]:
 		if is_instance_valid(p) and p.playing:
 			p.stop()
 
