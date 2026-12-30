@@ -22,7 +22,7 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.18.0"
+const GAME_VERSION: String = "1.19.0"
 const MAX_LIVES: int = 5
 const COINS_PER_EXTRA_LIFE: int = 100
 const COINS_FOR_GROWTH: int = 15
@@ -413,6 +413,8 @@ func record_secret_found(secret_id: String) -> void:
 func record_enemy_defeat(enemy_kind: String) -> void:
 	if enemy_kind == "shielded_sentinel":
 		unlock_achievement("sentinel_slayer")
+	if ExplorationManager.current != null:
+		ExplorationManager.current.on_enemy_defeated(enemy_kind)
 
 
 func _show_achievement_toast(title: String) -> void:
@@ -628,6 +630,9 @@ func collect_coin(coin_id: String = "", value: int = 1, collector: Node = null) 
 
 	if total_coins_lifetime >= 100:
 		award_world_badge("coin_tycoon")
+
+	if ExplorationManager.current != null:
+		ExplorationManager.current.on_coin_collected(amount)
 
 	coins_changed.emit(coins)
 	if not is_practice_mode():

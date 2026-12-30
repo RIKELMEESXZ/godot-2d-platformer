@@ -102,6 +102,8 @@ func cast_bijuu_bomb(origin: Vector2, facing_dir: Vector2, energy: NaturalEnergy
 
 	CombatVFX.spawn_portal_burst(host, origin + d * 10.0, Color("#c084fc"))
 	_play_sfx(SFX_BIJUU, host, -5.0)
+	if ExplorationManager.current != null:
+		ExplorationManager.current.on_kyra_skill_used()
 	bijuu_fired.emit(false, false)
 	return orb
 
@@ -133,6 +135,8 @@ func cast_super_bijuu(origin: Vector2, facing_dir: Vector2, energy: NaturalEnerg
 
 	CombatVFX.spawn_portal_burst(host, origin + d * 12.0, Color("#f43f5e"))
 	_play_sfx(SFX_SUPER, host, -3.5)
+	if ExplorationManager.current != null:
+		ExplorationManager.current.on_kyra_skill_used()
 	bijuu_fired.emit(true, false)
 	return orb
 
@@ -182,8 +186,16 @@ func cast_shockwave(origin: Vector2, energy: NaturalEnergy, mantle: ChakraMantle
 					p.queue_free()
 					cleared_proj += 1
 
+	# Romper barreiras espirituais proximas com a Onda de Choque da Kyra
+	for b in tree.get_nodes_in_group("spirit_barrier"):
+		if is_instance_valid(b) and b is Node2D:
+			if (b as Node2D).global_position.distance_to(origin) <= radius + 20.0 and b.has_method("shatter_by_kyra"):
+				b.shatter_by_kyra()
+
 	_spawn_shockwave_ring(host, origin, radius, Color("#fbbf24") if is_baryon_active else Color("#38bdf8"))
 	_play_sfx(SFX_SHOCK, host, -4.5)
+	if ExplorationManager.current != null:
+		ExplorationManager.current.on_kyra_skill_used()
 	shockwave_cast.emit(hit_enemies, cleared_proj)
 	return {"ok": true, "enemies": hit_enemies, "projectiles": cleared_proj}
 
@@ -257,6 +269,8 @@ func activate_baryon(evolution: PetEvolution, energy: NaturalEnergy, mantle: Cha
 	if host != null and host.is_inside_tree():
 		CombatVFX.spawn_portal_burst(host, host.global_position, Color("#ef4444"))
 		_play_sfx(SFX_BARYON, host, -4.0)
+	if ExplorationManager.current != null:
+		ExplorationManager.current.on_kyra_skill_used()
 	baryon_activated.emit()
 	return true
 

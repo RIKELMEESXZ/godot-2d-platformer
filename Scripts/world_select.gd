@@ -37,11 +37,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build_world_cards() -> void:
 	var pm := GameProgress.ensure(get_tree())
+	var em := ExplorationManager.ensure(get_tree())
 	if summary_label and pm:
-		summary_label.text = "MOEDAS: %d  |  CRISTAIS: %d/24  |  SELOS: %d" % [
+		var exp_pct: int = em.get_overall_completion_percent() if em else 0
+		summary_label.text = "MOEDAS: %d | CRISTAIS: %d/24 | EXPLORAÇÃO: %d PCT" % [
 			pm.total_coins_lifetime,
 			pm.get_total_collected_crystals(),
-			pm.world_badges.size(),
+			exp_pct,
 		]
 
 	if worlds_grid == null:
@@ -116,11 +118,16 @@ func _build_world_cards() -> void:
 			var b_id: String = str(w.get("badge_id", ""))
 			var b_title: String = str(w.get("badge_title", ""))
 			var conquered := pm != null and ((not b_id.is_empty() and b_id in pm.world_badges) or (b_id == "sanctuary_victor" and pm.is_achievement_unlocked("sanctuary_victor")))
+			var ws_info: Dictionary = em.get_world_summary(str(w["id"])) if em else {}
+			var exp_tag := " | SEG %d/%d REL %d/%d" % [
+				int(ws_info.get("secrets", 0)), int(ws_info.get("secrets_total", 2)),
+				int(ws_info.get("relics", 0)), int(ws_info.get("relics_total", 2)),
+			]
 			if conquered:
-				status.text = "CONQUISTADO [%s]" % b_title
+				status.text = "CONQUISTADO [%s]%s" % [b_title, exp_tag]
 				status.add_theme_color_override("font_color", Color("#3ddc84"))
 			else:
-				status.text = "JOGÁVEL (3 FASES + ARENA)"
+				status.text = "JOGÁVEL (3 FASES + ARENA)%s" % exp_tag
 				status.add_theme_color_override("font_color", Color("#7dd3fc"))
 			vbox.add_child(status)
 		else:
@@ -165,6 +172,10 @@ func _on_proc_aquatic_btn_pressed() -> void:
 	const ProcScript = preload("res://Scripts/procedural_stage.gd")
 	ProcScript.configure_next_run(0, "aquatic")
 	get_tree().change_scene_to_file("res://Scenes/procedural_stage.tscn")
+
+
+func _on_exploration_btn_pressed() -> void:
+	get_tree().change_scene_to_file("res://Scenes/exploration_journal.tscn")
 
 
 func _on_back_btn_pressed() -> void:

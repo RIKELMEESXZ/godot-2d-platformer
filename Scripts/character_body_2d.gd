@@ -100,6 +100,7 @@ func _ready() -> void:
 		# Anexar Kyra (Mascote Espiritual + HUD + Fontes de Energia Natural) automaticamente nas fases dos 4 mundos
 		if parent_scene != null:
 			KyraSystem.attach_to_stage(parent_scene, self)
+			ExplorationSpawner.attach_to_stage(parent_scene, self)
 
 
 func set_input_locked(locked: bool) -> void:

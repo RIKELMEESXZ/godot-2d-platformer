@@ -33,6 +33,7 @@ var facing_dir: float = 1.0
 var _time: float = 0.0
 var _is_moving: bool = false
 var _last_state_label: String = ""
+var is_sensing_secret: bool = false
 
 
 func _ready() -> void:
@@ -120,6 +121,7 @@ func _physics_process(delta: float) -> void:
 		mount_ctrl.sync_player_mantle_aura(mantle.is_active)
 
 	_update_animation()
+	_update_secret_sense()
 	queue_redraw()
 	_sync_progress_snapshot()
 
@@ -252,6 +254,31 @@ func _draw() -> void:
 		var alpha := 0.75 if (mantle and mantle.is_active) or (abilities and abilities.is_baryon_active) else 0.42
 		draw_line(p0, p1, Color(tail_col.r, tail_col.g, tail_col.b, alpha), 2.0)
 
+	# Sentido espiritual da Kyra: sinaliza segredo ou barreira runica proxima
+	if is_sensing_secret:
+		var sy: float = -34.0 + sin(_time * 7.0) * 2.5
+		var pulse_c := Color("#38bdf8") if int(_time * 6.0) % 2 == 0 else Color("#fbbf24")
+		draw_circle(Vector2(0.0, sy), 6.5, Color(0.04, 0.08, 0.18, 0.85))
+		draw_arc(Vector2(0.0, sy), 6.5, 0.0, TAU, 14, pulse_c, 1.5)
+		draw_line(Vector2(0.0, sy - 3.5), Vector2(0.0, sy + 1.0), pulse_c, 2.0)
+		draw_circle(Vector2(0.0, sy + 3.2), 1.2, pulse_c)
+
+
+func _update_secret_sense() -> void:
+	is_sensing_secret = false
+	if not is_inside_tree():
+		return
+	for sz in get_tree().get_nodes_in_group("secret_zone"):
+		if is_instance_valid(sz) and sz is Node2D and sz.get("discovered") == false:
+			if (sz as Node2D).global_position.distance_to(global_position) <= 165.0:
+				is_sensing_secret = true
+				return
+	for sb in get_tree().get_nodes_in_group("spirit_barrier"):
+		if is_instance_valid(sb) and sb is Node2D and sb.get("is_broken") == false:
+			if (sb as Node2D).global_position.distance_to(global_position) <= 165.0:
+				is_sensing_secret = true
+				return
+
 
 func _on_evolution_started() -> void:
 	# Cancelar Modo Baryon imediatamente ao evoluir (nunca coexistem!)
@@ -268,6 +295,8 @@ func _on_evolution_started() -> void:
 
 func _on_evolution_completed() -> void:
 	CombatVFX.spawn_portal_burst(self, global_position, Color("#3ddc84"))
+	if ExplorationManager.current != null:
+		ExplorationManager.current.on_kyra_mount_or_evolve()
 	_sync_visual_form()
 	_sync_progress_snapshot()
 
@@ -278,7 +307,9 @@ func _on_mantle_activated() -> void:
 	_sync_visual_form()
 
 
-func _on_mount_state_changed(_mounted: bool) -> void:
+func _on_mount_state_changed(mounted: bool) -> void:
+	if mounted and ExplorationManager.current != null:
+		ExplorationManager.current.on_kyra_mount_or_evolve()
 	_sync_visual_form()
 
 

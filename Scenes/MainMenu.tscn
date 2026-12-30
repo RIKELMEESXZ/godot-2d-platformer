@@ -301,6 +301,13 @@ custom_minimum_size = Vector2(56, 2)
 layout_mode = 2
 color = Color(0.682353, 0.184314, 0.270588, 0.95)
 
+[node name="ExplorationBtn" type="Button" parent="UI/Margin/Layout/BrandArea"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.24, 0.86, 0.52, 1)
+text = "EXPLORAÇÃO (0 PCT)"
+
 [node name="BrandSpacer" type="Control" parent="UI/Margin/Layout/BrandArea"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -473,6 +480,7 @@ libraries = {
 }
 autoplay = "reveal"
 
+[connection signal="pressed" from="UI/Margin/Layout/BrandArea/ExplorationBtn" to="." method="_on_exploration_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/START_btn" to="." method="_on_start_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/new_game_btn" to="." method="_on_new_game_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/worlds_btn" to="." method="_on_worlds_btn_pressed"]

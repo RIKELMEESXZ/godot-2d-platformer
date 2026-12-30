@@ -67,12 +67,16 @@ func _explode() -> void:
 		return
 	_exploded = true
 
-	# Explosao em area da Bomba Bijuu Sobrecarregada atingindo multiplos inimigos proximos
+	# Explosao em area da Bomba Bijuu Sobrecarregada atingindo multiplos inimigos e barreiras espirituais proximas
 	if splash_radius > 0.0 and is_inside_tree():
 		for e in get_tree().get_nodes_in_group("enemy"):
 			if is_instance_valid(e) and e is Node2D:
 				if (e as Node2D).global_position.distance_to(global_position) <= splash_radius:
 					_apply_hit(e)
+		for b in get_tree().get_nodes_in_group("spirit_barrier"):
+			if is_instance_valid(b) and b is Node2D:
+				if (b as Node2D).global_position.distance_to(global_position) <= splash_radius and b.has_method("shatter_by_kyra"):
+					b.shatter_by_kyra()
 
 	# Visual de explosao espiritual
 	var col := Color("#f43f5e") if is_super else (Color("#38bdf8") if is_counter else Color("#c084fc"))
@@ -85,6 +89,10 @@ func _explode() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if _exploded or body.is_in_group("player") or body.is_in_group("kyra_pet"):
 		return
+	if body.is_in_group("spirit_barrier") and body.has_method("shatter_by_kyra"):
+		body.shatter_by_kyra()
+		_explode()
+		return
 	if body.is_in_group("enemy"):
 		_apply_hit(body)
 		_explode()
@@ -95,6 +103,12 @@ func _on_body_entered(body: Node2D) -> void:
 func _on_area_entered(area: Area2D) -> void:
 	if _exploded:
 		return
+	if area.is_in_group("spirit_barrier_area"):
+		var barrier := area.get_parent()
+		if barrier != null and barrier.has_method("shatter_by_kyra"):
+			barrier.shatter_by_kyra()
+			_explode()
+			return
 	if area.is_in_group("enemy_hurtbox"):
 		var enemy := area.get_parent()
 		if enemy != null:
