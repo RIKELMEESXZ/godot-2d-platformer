@@ -22,7 +22,7 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.19.0"
+const GAME_VERSION: String = "1.20.0"
 const MAX_LIVES: int = 5
 const COINS_PER_EXTRA_LIFE: int = 100
 const COINS_FOR_GROWTH: int = 15
@@ -130,6 +130,8 @@ var _toast_layer: CanvasLayer = null
 var _death_locked: bool = false
 var _timer_running: bool = false
 var _timer_anchor_msec: int = 0
+var _run_started_msec: int = 0
+var _stage_started_msec: int = 0
 var _timer_finished: bool = false
 var _timer_paused_by_tree: bool = false
 var _active_stage_timer_id: String = DEFAULT_STAGE_ID
@@ -218,8 +220,13 @@ static func format_time_ms(total_ms: int) -> String:
 
 
 static func format_time_short_ms(total_ms: int) -> String:
-	if total_ms < 0:
+	if total_ms <= 0:
 		return "--:--"
+	if total_ms < 1000:
+		var tenths := maxi(1, int(round(float(total_ms) / 100.0)))
+		if tenths >= 10:
+			return "00:01"
+		return "00:00.%d" % tenths
 	var mins := total_ms / 60000
 	var secs := (total_ms % 60000) / 1000
 	return "%02d:%02d" % [mins, secs]
@@ -244,10 +251,17 @@ func is_journey_timer_running() -> bool:
 func resume_journey_timer() -> void:
 	if _timer_finished or lives <= 0:
 		return
-	if _active_stage_timer_id.is_empty() or not STAGES.has(_active_stage_timer_id):
-		_active_stage_timer_id = current_stage_id if STAGES.has(current_stage_id) else DEFAULT_STAGE_ID
+	if STAGES.has(current_stage_id):
+		_active_stage_timer_id = current_stage_id
+	elif _active_stage_timer_id.is_empty() or not STAGES.has(_active_stage_timer_id):
+		_active_stage_timer_id = DEFAULT_STAGE_ID
 	if not _timer_running:
-		_timer_anchor_msec = Time.get_ticks_msec()
+		var now := Time.get_ticks_msec()
+		_timer_anchor_msec = now
+		if _run_started_msec <= 0:
+			_run_started_msec = now
+		if _stage_started_msec <= 0:
+			_stage_started_msec = now
 		_timer_running = true
 
 
@@ -256,7 +270,9 @@ func begin_stage_timer(stage_id: String) -> void:
 		return
 	if _timer_running:
 		_commit_timer_snapshot()
+	current_stage_id = stage_id
 	_active_stage_timer_id = stage_id
+	_stage_started_msec = Time.get_ticks_msec()
 	resume_journey_timer()
 
 
@@ -522,14 +538,21 @@ func reset_in_memory() -> void:
 	_timer_running = false
 	_timer_finished = false
 	_timer_paused_by_tree = false
+	_run_started_msec = 0
+	_stage_started_msec = 0
 	_pending_stage_entry_id = ""
 	_restored_stage_ids = []
+	if PowerupManager.current != null:
+		PowerupManager.current.reset_for_new_journey()
 
 
 func start_new_journey() -> String:
 	practice_mode = ""
 	reset_in_memory()
 	clear_save_file()
+	var now := Time.get_ticks_msec()
+	_run_started_msec = now
+	_stage_started_msec = now
 	resume_journey_timer()
 	save_progress()
 	lives_changed.emit(lives)
@@ -633,6 +656,8 @@ func collect_coin(coin_id: String = "", value: int = 1, collector: Node = null) 
 
 	if ExplorationManager.current != null:
 		ExplorationManager.current.on_coin_collected(amount)
+	if PowerupManager.current != null:
+		PowerupManager.current.on_coin_collected(amount, collector)
 
 	coins_changed.emit(coins)
 	if not is_practice_mode():
@@ -755,11 +780,21 @@ func handle_player_death(player: Node, source_pos: Vector2 = Vector2.INF, allow_
 				player._invuln_timer = maxf(player._invuln_timer, 0.85)
 			return false
 
-	# 2. Protecao da Forma Ampliada (caso ativa): absorve 1 impacto sem perder vida
+	# 2. Protecao da Forma Ampliada explicita (caso ativa): absorve 1 impacto sem perder vida
 	if allow_growth_absorb and is_instance_valid(player) and player.has_method("absorb_hit_with_growth"):
 		if player.get("is_grown") == true:
 			player.absorb_hit_with_growth()
 			is_player_grown = false
+			if not is_practice_mode():
+				save_progress()
+			return false
+
+	# 2b. Protecao do Cristal de Protecao e Evolucao Fisica por Moedas (Etapa 20)
+	if allow_growth_absorb and PowerupManager.current != null:
+		var absorbed_by := PowerupManager.current.try_absorb_hit_with_protection(player)
+		if not absorbed_by.is_empty():
+			if is_instance_valid(player) and "_invuln_timer" in player:
+				player._invuln_timer = maxf(player._invuln_timer, 1.0)
 			if not is_practice_mode():
 				save_progress()
 			return false
@@ -774,6 +809,8 @@ func handle_player_death(player: Node, source_pos: Vector2 = Vector2.INF, allow_
 		return true
 
 	_death_locked = true
+	if PowerupManager.current != null:
+		PowerupManager.current.on_player_died()
 	lives = clampi(lives - 1, 0, MAX_LIVES)
 	lives_changed.emit(lives)
 
@@ -862,6 +899,8 @@ func on_stage_loaded(stage_id: String) -> void:
 	if _pending_stage_entry_id == stage_id:
 		_pending_stage_entry_id = ""
 		current_stage_id = stage_id
+		_active_stage_timer_id = stage_id
+		_stage_started_msec = Time.get_ticks_msec()
 		current_checkpoint_id = init_cp
 		respawn_position = init_spawn
 		if init_cp not in activated_checkpoints:
@@ -874,7 +913,10 @@ func on_stage_loaded(stage_id: String) -> void:
 		checkpoint_activated.emit(init_cp, stage_id)
 		return
 
-	# Garantir que o checkpoint ativo pertenca sempre a fase carregada (nunca usar checkpoint de fase anterior)
+	# Garantir que o checkpoint ativo e o cronometro pertocam sempre a fase carregada
+	_active_stage_timer_id = stage_id
+	if _stage_started_msec <= 0:
+		_stage_started_msec = Time.get_ticks_msec()
 	if current_stage_id != stage_id or not current_checkpoint_id.begins_with(stage_id + "_"):
 		current_stage_id = stage_id
 		current_checkpoint_id = init_cp
@@ -897,7 +939,12 @@ func complete_stage(stage_id: String) -> String:
 	if stage_id in completed_stages:
 		return ""
 
+	_active_stage_timer_id = stage_id
 	pause_journey_timer()
+	# Garantir que uma fase realmente jogada e concluida nunca grave 0ms por pausa/transicao instantanea
+	if int(stage_times_ms.get(stage_id, 0)) <= 0:
+		var fallback_stage_ms := maxi(1, Time.get_ticks_msec() - _stage_started_msec) if _stage_started_msec > 0 else 1
+		stage_times_ms[stage_id] = mini(fallback_stage_ms, OnlineRanking.MAX_VALID_TIME_MS)
 	completed_stages.append(stage_id)
 
 	var stage_data: Dictionary = STAGES[stage_id]
@@ -910,12 +957,23 @@ func complete_stage(stage_id: String) -> String:
 		target_scene = STAGES[next_id]["scene_path"]
 		save_progress()
 	elif is_journey_completed():
-		# Jornada completa (Fase 3 concluida): finalizar cronometro e preparar registro no ranking
+		# Jornada completa (Fase 3 concluida): finalizar cronometro e garantir tempo total > 0 valido
+		var prev_elapsed := maxi(0, journey_elapsed_ms)
 		var final_ms := _finish_journey_timer()
 		var s1_ms := maxi(0, int(stage_times_ms.get("stage_1", 0)))
 		var s2_ms := maxi(0, int(stage_times_ms.get("stage_2", 0)))
 		var s3_ms := maxi(0, int(stage_times_ms.get("stage_3", 0)))
-		final_ms = s1_ms + s2_ms + s3_ms
+		var sum_ms := s1_ms + s2_ms + s3_ms
+		if sum_ms > 0:
+			final_ms = sum_ms
+		elif prev_elapsed > 0:
+			final_ms = prev_elapsed
+			s3_ms = prev_elapsed
+			stage_times_ms["stage_3"] = s3_ms
+		else:
+			final_ms = maxi(1, Time.get_ticks_msec() - _run_started_msec) if _run_started_msec > 0 else 1
+			s3_ms = final_ms
+			stage_times_ms["stage_3"] = s3_ms
 		journey_elapsed_ms = final_ms
 		if current_run_id.is_empty():
 			current_run_id = generate_uuid_v4()
@@ -1119,6 +1177,8 @@ func build_save_data() -> Dictionary:
 		"kyra_energy": clampf(kyra_energy, 0.0, 100.0),
 		"kyra_evolved": kyra_evolved,
 		"kyra_evolution_coins": maxi(0, kyra_evolution_coins),
+		"hero_form_tier": PowerupManager.current.hero_form_tier if PowerupManager.current != null else 0,
+		"hero_evo_coins": PowerupManager.current.hero_evo_coins if PowerupManager.current != null else 0,
 		"lives": clampi(lives, 0, MAX_LIVES),
 		"journey_elapsed_ms": maxi(0, journey_elapsed_ms),
 		"stage_times_ms": {
@@ -1229,6 +1289,9 @@ func load_progress(custom_path: String = SAVE_PATH) -> bool:
 	kyra_energy = clampf(float(dict.get("kyra_energy", 35.0)), 0.0, 100.0)
 	kyra_evolved = bool(dict.get("kyra_evolved", false))
 	kyra_evolution_coins = maxi(0, int(dict.get("kyra_evolution_coins", 0)))
+	if PowerupManager.current != null:
+		PowerupManager.current.hero_evo_coins = maxi(0, int(dict.get("hero_evo_coins", 0)))
+		PowerupManager.current.hero_form_tier = clampi(int(dict.get("hero_form_tier", 0)), 0, PowerupCatalog.HERO_FORM_SPIRITUAL)
 	coins_changed.emit(coins)
 
 	_death_locked = false

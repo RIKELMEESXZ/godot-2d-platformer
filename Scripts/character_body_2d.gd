@@ -62,6 +62,9 @@ var _overcharge_strike_timer: float = 0.0
 var is_grown: bool = false
 var _pending_growth: bool = false
 var _base_sprite_scale: Vector2 = Vector2(0.27, 0.27)
+var _base_sprite_pos: Vector2 = Vector2.ZERO
+var hero_form_tier: int = 0
+var _aura_time: float = 0.0
 var _shield_active: bool = false
 var _shield_energy: float = SHIELD_MAX_ENERGY
 var _shield_lockout_timer: float = 0.0
@@ -78,6 +81,7 @@ func _ready() -> void:
 	add_to_group("player")
 	if sprite_2d:
 		_base_sprite_scale = sprite_2d.scale
+		_base_sprite_pos = sprite_2d.position
 	AttackSprite.modulate.a = 0.0
 	AttackArea2D.get_node("CollisionShape2D").disabled = true
 	_create_shield_visual()
@@ -101,6 +105,10 @@ func _ready() -> void:
 		if parent_scene != null:
 			KyraSystem.attach_to_stage(parent_scene, self)
 			ExplorationSpawner.attach_to_stage(parent_scene, self)
+			PowerupSpawner.attach_to_stage(parent_scene, self)
+	var pwm := PowerupManager.ensure(get_tree())
+	if pwm != null and pwm.hero_form_tier > 0:
+		apply_hero_evolution_form(pwm.hero_form_tier, false)
 
 
 func set_input_locked(locked: bool) -> void:
@@ -143,7 +151,11 @@ func _physics_process(delta: float) -> void:
 
 	var x_input: float = Input.get_axis("ui_left", "ui_right")
 	var mount_mult: float = float(get_meta("kyra_speed_mult", 1.0))
-	var move_cap := MAX_SPEED * mount_mult * (0.45 if _shield_active else (0.78 if water_mode else 1.0))
+	var pu_speed: float = PowerupManager.current.get_speed_multiplier() if PowerupManager.current != null else 1.0
+	var move_cap := MAX_SPEED * minf(mount_mult * pu_speed, 1.48) * (0.45 if _shield_active else (0.78 if water_mode else 1.0))
+	_aura_time += delta
+	if hero_form_tier > 0 or (PowerupManager.current != null and not PowerupManager.current.active_buffs.is_empty()):
+		queue_redraw()
 	var accel_rate := (ACCELERATION * 0.65) if water_mode else ACCELERATION
 	var fric_rate := (FRICTION * 0.55) if water_mode else FRICTION
 	var velocity_weight_x: float = 1.0 - exp(-(accel_rate if x_input else fric_rate) * delta)
@@ -207,7 +219,8 @@ func _physics_process(delta: float) -> void:
 
 	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
 		var mount_j := MountController.MOUNT_JUMP_MULTIPLIER if bool(get_meta("kyra_mounted", false)) else 1.0
-		velocity.y = JUMP_HEIGHT * jump_height_scale * mount_j
+		var pu_jump := PowerupManager.current.get_jump_multiplier() if PowerupManager.current != null else 1.0
+		velocity.y = JUMP_HEIGHT * jump_height_scale * mount_j * pu_jump
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
 		CombatVFX.play_jump_sfx(self)
@@ -335,6 +348,56 @@ func absorb_hit_with_growth() -> void:
 		tw.tween_property(sprite_2d, "scale", _base_sprite_scale, 0.18)
 	CombatVFX.play_shrink_sfx(self)
 	add_camera_shake(2.0, 0.12)
+
+
+func apply_hero_evolution_form(new_tier: int, animate: bool = true) -> bool:
+	var clamped: int = clampi(new_tier, PowerupCatalog.HERO_FORM_NORMAL, PowerupCatalog.HERO_FORM_SPIRITUAL)
+	if clamped > hero_form_tier and not can_grow_safely():
+		return false
+	hero_form_tier = clamped
+	var mult: float = 1.0
+	var tint := Color.WHITE
+	if clamped == PowerupCatalog.HERO_FORM_AMPLIFIED:
+		mult = 1.18
+		tint = Color(0.92, 1.12, 0.98, 1.0)
+	elif clamped == PowerupCatalog.HERO_FORM_SPIRITUAL:
+		mult = 1.24
+		tint = Color(1.12, 1.06, 0.85, 1.0)
+
+	if sprite_2d:
+		var target_sc := _base_sprite_scale * mult
+		# Ancorar estritamente nos pes: eleva apenas o centro visual do sprite sem deslocar pes ou colisao
+		var target_pos := Vector2(_base_sprite_pos.x, _base_sprite_pos.y - (mult - 1.0) * 14.0)
+		if animate:
+			var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(sprite_2d, "scale", target_sc, 0.24)
+			tw.tween_property(sprite_2d, "position", target_pos, 0.24)
+		else:
+			sprite_2d.scale = target_sc
+			sprite_2d.position = target_pos
+		sprite_2d.self_modulate = tint
+	queue_redraw()
+	return true
+
+
+func _draw() -> void:
+	var pwm := PowerupManager.current
+	# Aura visual da Evolucao do Personagem (Ampliada / Espiritual)
+	if hero_form_tier >= PowerupCatalog.HERO_FORM_AMPLIFIED:
+		var col := PowerupCatalog.get_form_color(hero_form_tier)
+		var pulse := 0.24 + sin(_aura_time * 5.2) * 0.10
+		var rad := 14.0 if hero_form_tier == PowerupCatalog.HERO_FORM_SPIRITUAL else 11.0
+		draw_arc(Vector2(0.0, -4.0), rad, 0.0, TAU, 18, Color(col.r, col.g, col.b, pulse + 0.35), 1.4)
+		if hero_form_tier == PowerupCatalog.HERO_FORM_SPIRITUAL:
+			for i: int in range(3):
+				var ang := _aura_time * 3.8 + float(i) * (TAU / 3.0)
+				draw_circle(Vector2(cos(ang) * 13.0, -4.0 + sin(ang) * 8.0), 1.8, Color("#fef08a"))
+	# Barreira visual do Cristal de Protecao
+	if pwm != null and pwm.has_powerup("SHIELD_CRYSTAL"):
+		draw_arc(Vector2(0.0, -3.0), 15.5, _aura_time * 2.0, _aura_time * 2.0 + TAU * 0.85, 20, Color(0.22, 0.82, 1.0, 0.88), 1.8)
+	# Halo de ressonancia com Essencia da Kyra
+	if pwm != null and pwm.has_powerup("KYRA_ESSENCE"):
+		draw_arc(Vector2(0.0, -4.0), 17.0, -_aura_time * 3.0, -_aura_time * 3.0 + PI * 1.3, 18, Color(0.75, 0.52, 0.99, 0.80), 1.5)
 
 
 func is_stomping_over(enemy: Node2D) -> bool:
@@ -570,6 +633,8 @@ func _apply_hit_to_enemy(enemy: Node2D) -> void:
 	if _attack_is_overcharged and not enemy.is_in_group("boss"):
 		dmg = attack_damage + 1
 		applied_overcharge = true
+	if PowerupManager.current != null and not enemy.is_in_group("boss"):
+		dmg += PowerupManager.current.get_bonus_melee_damage()
 
 	if enemy.has_method("take_attack_damage_from"):
 		enemy.take_attack_damage_from(dmg, _attack_sequence_id, global_position)
@@ -589,6 +654,11 @@ func _apply_hit_to_enemy(enemy: Node2D) -> void:
 
 
 func _on_attack_area_entered(area: Area2D) -> void:
+	if area.is_in_group("reward_block_area"):
+		var blk := area.get_parent()
+		if blk != null and blk.has_method("shatter"):
+			blk.shatter(self)
+			return
 	if area.is_in_group("enemy_hurtbox"):
 		var enemy = area.get_parent()
 		if enemy is Node2D:

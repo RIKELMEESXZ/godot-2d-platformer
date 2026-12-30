@@ -363,6 +363,28 @@ const QUESTS: Array[Dictionary] = [
 		"reward_energy": 50.0,
 		"extra_life": true,
 	},
+	{
+		"id": "q_hero_evolution",
+		"category": "EVOLUÇÃO",
+		"title": "DESPERTAR DO NÚCLEO",
+		"desc": "ALCANCE A FORMA AMPLIADA OU ESPIRITUAL COM MOEDAS.",
+		"goal": 1,
+		"auto_active": true,
+		"reward_coins": 30,
+		"reward_energy": 35.0,
+		"extra_life": false,
+	},
+	{
+		"id": "q_powerup_collector",
+		"category": "POWER-UPS",
+		"title": "MESTRE DOS POWER-UPS",
+		"desc": "COLETE 3 POWER-UPS PELOS MUNDOS.",
+		"goal": 3,
+		"auto_active": true,
+		"reward_coins": 35,
+		"reward_energy": 35.0,
+		"extra_life": false,
+	},
 ]
 
 

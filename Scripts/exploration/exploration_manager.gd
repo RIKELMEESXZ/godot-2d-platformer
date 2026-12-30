@@ -38,6 +38,8 @@ var total_coins_tracked: int = 0
 var total_enemies_defeated: int = 0
 var total_kyra_skills_used: int = 0
 var kyra_mount_achieved: bool = false
+var max_hero_evolution_tier: int = 0
+var total_powerups_tracked: int = 0
 
 var _toast_layer: CanvasLayer = null
 
@@ -89,6 +91,8 @@ func reset_exploration(persist: bool = true) -> void:
 	total_enemies_defeated = 0
 	total_kyra_skills_used = 0
 	kyra_mount_achieved = false
+	max_hero_evolution_tier = 0
+	total_powerups_tracked = 0
 	_seed_default_quests()
 	if persist:
 		save_exploration()
@@ -301,6 +305,19 @@ func on_kyra_mount_or_evolve() -> void:
 	save_exploration()
 
 
+func on_hero_evolved(tier: int) -> void:
+	if tier > max_hero_evolution_tier:
+		max_hero_evolution_tier = tier
+	_recompute_all_quests()
+	save_exploration()
+
+
+func on_powerup_collected(_powerup_id: String) -> void:
+	total_powerups_tracked += 1
+	_recompute_all_quests()
+	save_exploration()
+
+
 func _recompute_all_quests() -> void:
 	_set_quest_value("q_first_expedition", discovered_secrets.size() + talked_npcs.size())
 	_set_quest_value("q_secret_hunter", discovered_secrets.size())
@@ -312,6 +329,8 @@ func _recompute_all_quests() -> void:
 	_set_quest_value("q_chest_raider", opened_chests.size())
 	_set_quest_value("q_npc_chronicles", talked_npcs.size())
 	_set_quest_value("q_challenge_champion", completed_challenges.size())
+	_set_quest_value("q_hero_evolution", 1 if max_hero_evolution_tier >= 1 else 0)
+	_set_quest_value("q_powerup_collector", total_powerups_tracked)
 
 
 func _set_quest_value(quest_id: String, raw_val: int) -> void:
@@ -511,6 +530,8 @@ func _serialize() -> Dictionary:
 		"total_enemies_defeated": total_enemies_defeated,
 		"total_kyra_skills_used": total_kyra_skills_used,
 		"kyra_mount_achieved": kyra_mount_achieved,
+		"max_hero_evolution_tier": max_hero_evolution_tier,
+		"total_powerups_tracked": total_powerups_tracked,
 	}
 
 
@@ -568,6 +589,8 @@ func load_exploration() -> bool:
 	total_enemies_defeated = int(d.get("total_enemies_defeated", 0))
 	total_kyra_skills_used = int(d.get("total_kyra_skills_used", 0))
 	kyra_mount_achieved = bool(d.get("kyra_mount_achieved", false))
+	max_hero_evolution_tier = int(d.get("max_hero_evolution_tier", 0))
+	total_powerups_tracked = int(d.get("total_powerups_tracked", 0))
 	_seed_default_quests()
 	return true
 

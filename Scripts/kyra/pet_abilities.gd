@@ -85,7 +85,8 @@ func cast_bijuu_bomb(origin: Vector2, facing_dir: Vector2, energy: NaturalEnergy
 		return null
 	if not energy.spend(BIJUU_COST):
 		return null
-	bijuu_cd = BIJUU_COOLDOWN * (0.75 if is_baryon_active else 1.0)
+	var cd_scale := PowerupManager.current.get_kyra_cooldown_scale() if PowerupManager.current != null else 1.0
+	bijuu_cd = BIJUU_COOLDOWN * (0.75 if is_baryon_active else 1.0) * cd_scale
 	_seq_id += 1
 
 	var orb := BIJUU_ORB_SCENE.instantiate()
@@ -117,7 +118,8 @@ func cast_super_bijuu(origin: Vector2, facing_dir: Vector2, energy: NaturalEnerg
 		return null
 	if not energy.spend(SUPER_BIJUU_COST):
 		return null
-	super_cd = SUPER_BIJUU_COOLDOWN
+	var cd_scale := PowerupManager.current.get_kyra_cooldown_scale() if PowerupManager.current != null else 1.0
+	super_cd = SUPER_BIJUU_COOLDOWN * cd_scale
 	_seq_id += 1
 
 	var orb := BIJUU_ORB_SCENE.instantiate()
@@ -150,7 +152,8 @@ func cast_shockwave(origin: Vector2, energy: NaturalEnergy, mantle: ChakraMantle
 		return {"ok": false, "enemies": 0, "projectiles": 0}
 	if not energy.spend(SHOCKWAVE_COST):
 		return {"ok": false, "enemies": 0, "projectiles": 0}
-	shockwave_cd = SHOCKWAVE_COOLDOWN
+	var cd_scale := PowerupManager.current.get_kyra_cooldown_scale() if PowerupManager.current != null else 1.0
+	shockwave_cd = SHOCKWAVE_COOLDOWN * cd_scale
 	_seq_id += 1
 
 	var radius := SHOCKWAVE_RADIUS * (1.25 if is_baryon_active else 1.0)

@@ -24,7 +24,8 @@ func tick_passive(delta: float, draining: bool = false) -> void:
 	if draining:
 		return
 	if current_energy < max_energy:
-		current_energy = minf(max_energy, current_energy + PASSIVE_REGEN_PER_SEC * delta)
+		var boost := PowerupManager.current.get_kyra_passive_regen_scale() if PowerupManager.current != null else 1.0
+		current_energy = minf(max_energy, current_energy + PASSIVE_REGEN_PER_SEC * boost * delta)
 		energy_changed.emit(current_energy, max_energy)
 
 

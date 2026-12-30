@@ -101,7 +101,7 @@ theme_override_constants/separation = 6
 [node name="TabQuestsBtn" type="Button" parent="UI/Margin/RootVBox/TabRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "MISSÕES (10)"
+text = "MISSÕES (12)"
 
 [node name="TabRelicsBtn" type="Button" parent="UI/Margin/RootVBox/TabRow"]
 layout_mode = 2
