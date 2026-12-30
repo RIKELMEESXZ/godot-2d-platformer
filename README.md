@@ -27,6 +27,37 @@ Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte 
 
 ---
 
+## Novidades — Etapa 21 (`v1.21.0` — Evolução Avançada, Árvore de Habilidades, XP/Níveis, Inventário, Loja, Dificuldades e Ranking v2)
+
+- **Ranking Global v2 & Validação Definitiva (`Scripts/ranking_client.gd`, `ranking.gd`, `supabase/migrations/002_global_ranking_v2.sql`):**
+  - Confirmado o benchmark de **Rikelme Moreira `[DEMO 10X]`** (`00:28.230`, `F1: 00:01`, `F2: 00:00.9`, `F3: 00:26`, ZERO `00:00`), agora separado dos **recordes humanos competitivos** com filtros por categoria (`TODOS`, `COMPETITIVO`, `MUNDOS`, `CHEFES`, `SEED`), filtro por dificuldade, fila offline persistente e status claro do servidor Supabase.
+- **Evolução Prioritária da Kyra vs Modo Solo (`CharacterBody2D` + `ProgressionManager`):**
+  - **Com Kyra ativa:** o crescimento físico por moedas ocorre exclusivamente na **Kyra** (`15` moedas → Montaria de 9 caudas), mantendo o protagonista em tamanho físico normal (`1,0×`) com melhorias espirituais.
+  - **Sem Kyra (Modo Solo):** o protagonista cresce fisicamente ancorado nos pés (**Normal `1,0×` → Ampliada `1,18×` → Espiritual Avançada `1,24×`**).
+- **Árvore de Habilidades Persistente (`16` habilidades em 4 categorias):**
+  - **Mobilidade:** *Passo Veloz*, *Salto Duplo*, *Agilidade em Paredes (Wall-Slide + Wall-Jump)* e *Fluxo Abissal & Dash*.
+  - **Espada:** *Combo Triplo (3 golpes)*, *Golpe Aéreo & Pogo*, *Golpe Carregado* e *Onda de Energia*.
+  - **Escudo:** *Núcleo do Escudo*, *Defesa Perfeita (sem custo + XP)*, *Reflexo Espiritual* e *Égide Temporária*.
+  - **Kyra:** *Reserva Espiritual (120)*, *Bijuu Aprimorada*, *Onda e Contra-ataque* e *Mestria da Montaria e Manto*.
+- **Experiência & Níveis (`Nv. 1..50` para Herói e Kyra):** progressão com curva crescente, concessão de `SP` e `Gemas de Expedição` e proteção anti-farming por fonte única.
+- **Equipamentos, Inventário (`12` itens / `6` slots / `4` raridades) e Recompensas Exclusivas por Mundo:** *Espada Cristalina*, *Égide de Quartzo* (Cavernas), *Amuleto Gravitacional*, *Núcleo Cósmico* (Lua), *Lâmina Magmática*, *Armadura de Obsidiana* (Núcleo), *Brânquia Abissal*, *Fita das Marés da Kyra* (Aquático) e *Núcleo do Santuário*.
+- **Loja Interna (`Gemas de Expedição`) & Modos de Dificuldade (`Explorador`, `Normal`, `Veterano`):** compras exclusivamente com recursos conquistados no jogo (zero dinheiro real, zero conflito com `100 moedas = +1 vida`), nova tela **`PROGRESSO`** (`Scenes/progression_hub.tscn`) e seletor de dificuldade em `Opções` e `Progresso`.
+- **Documentação Técnica Completa:** [CONTEXTO_PERMANENTE.md](docs/CONTEXTO_PERMANENTE.md), [ROADMAP.md](docs/ROADMAP.md), [BALANCEAMENTO.md](docs/BALANCEAMENTO.md) e [ARQUITETURA.md](docs/ARQUITETURA.md).
+
+| Ranking v2 — Filtros, Fila Offline & Rikelme `00:28.230` | Árvore de Habilidades (`16` Habilidades em 4 Categorias) |
+| :---: | :---: |
+| ![Ranking v2 v1.21.0](docs/images/stage21_ranking_v2.png) | ![Árvore de Habilidades](docs/images/stage21_progression_skills.png) |
+
+| Inventário (`6` Slots & Recompensas dos 4 Mundos) | Loja de Recompensas (`Gemas de Expedição`) |
+| :---: | :---: |
+| ![Inventário v1.21.0](docs/images/stage21_progression_inventory.png) | ![Loja de Recompensas](docs/images/stage21_progression_shop.png) |
+
+| Evolução Física no Modo Solo (Sem Kyra) |
+| :---: |
+| ![Evolução Física Modo Solo](docs/images/stage21_solo_vs_kyra_evo.png) |
+
+---
+
 ## Novidades — Etapa 20 (`v1.20.0` — Correção do Ranking, Evolução do Personagem por Moedas e 6 Power-Ups)
 
 - **Correção Prioritária do Tempo Zerado no Ranking (`Scripts/progress_manager.gd`, `ranking_client.gd`, `ranking.gd`, `hud.gd`):**

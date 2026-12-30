@@ -35,10 +35,10 @@ func _run() -> void:
 	var pwm := PowerupManager.ensure(self)
 	var capture: bool = (root.size == Vector2i(1280, 720))
 
-	# 0. Versao oficial v1.20.0 sincronizada e catalogo completo de 6 power-ups
+	# 0. Versao oficial sincronizada e catalogo completo de 6 power-ups
 	var cfg_ver: String = str(ProjectSettings.get_setting("application/config/version", ""))
-	_check(GameProgress.GAME_VERSION == "1.20.0" and cfg_ver == "1.20.0",
-		"0a. Versao oficial v1.20.0 sincronizada (%s)" % cfg_ver)
+	_check(GameProgress.GAME_VERSION == cfg_ver and not cfg_ver.is_empty(),
+		"0a. Versao oficial sincronizada (%s)" % cfg_ver)
 	_check(PowerupCatalog.POWERUPS.size() == 6 and ExplorationCatalog.QUESTS.size() == 12,
 		"0b. Catalogo completo: 6 power-ups originais e 12 missoes integradas")
 

@@ -7,7 +7,7 @@
 - **Repositório:** https://github.com/RIKELMEESXZ/godot-2d-platformer/
 - **Jogo publicado:** https://rikelmeesxz.github.io/godot-2d-platformer/
 - **Branch principal de desenvolvimento:** `develop`
-- **Última versão concluída:** `v1.20.0` (Release: https://github.com/RIKELMEESXZ/godot-2d-platformer/releases/tag/v1.20.0)
+- **Última versão concluída:** `v1.21.0` (Release: https://github.com/RIKELMEESXZ/godot-2d-platformer/releases/tag/v1.21.0)
 
 ---
 
@@ -194,3 +194,26 @@ Arquitetura modular em `Scripts/kyra/`:
   - Teste em dispositivo Android físico (atualmente validado em Godot 4.8 e viewports mobile emulados).
   - Integração (`merge`) de `develop` → `main` quando autorizada.
   - Ideias futuras: loja de melhorias cosméticas com moedas excedentes, desafios de coleta cronometrados por mundo e efeitos combinados adicionais entre Kyra Baryon/Manto e Forma Espiritual.
+
+---
+
+## 12. ETAPA 21 — EVOLUÇÃO AVANÇADA, ÁRVORE DE HABILIDADES, XP/NÍVEIS, INVENTÁRIO, LOJA, DIFICULDADES E RANKING V2 (`v1.21.0`)
+
+- **Versão atualizada:** `v1.21.0` (fonte única `GameProgress.GAME_VERSION` + `project.godot`).
+- **Validação Definitiva do Ranking & Arquitetura Global v2 (`Scripts/ranking_client.gd`, `ranking.gd`, `supabase/migrations/002_global_ranking_v2.sql`):**
+  - Confirmados os **10 tempos originais** do benchmark de **Rikelme Moreira** em `benchmark_10_runs.json` (`28467, 28206, 28195, 28197, 28220, 28206, 28209, 28202, 28191, 28205 ms`; média exata `28.229,8 ms`, arredondado `28.230 ms` → `00:28.230`, `F2 = 00:00.9`, ZERO `00:00`).
+  - Separação clara entre resultados automatizados (`DEMO 10X`) e recordes humanos competitivos (`COMPETITIVO`), filtros por categoria (`TODOS`, `COMPETITIVO`, `MUNDOS`, `CHEFES`, `SEED`) e por dificuldade (`EXPLORADOR`, `NORMAL`, `VETERANO`).
+  - Fila offline persistente (`ranking_sync_queue.json` + Web `localStorage`) e mensagem transparente de status do servidor.
+  - Migração SQL v2 (`supabase/migrations/002_global_ranking_v2.sql`) pronta para ativação externa assim que URL pública + chave `anon` forem fornecidas.
+- **Regra Definitiva de Evolução Prioritária da Kyra (`CharacterBody2D` + `KyraSystem` + `ProgressionManager`):**
+  - **Com Kyra ativa (`kyra_companion_enabled = true`):** o crescimento físico por moedas ocorre exclusivamente na **Kyra** (`15` moedas → Montaria); o protagonista permanece em tamanho físico normal (`1,0×`) recebendo melhorias espirituais (aura, defesa em cascata e sinergia).
+  - **Sem Kyra (`kyra_companion_enabled = false`, modo solo):** o protagonista cresce fisicamente (`1,18×` Ampliada / `1,24×` Espiritual Avançada) ancorado estritamente nos pés.
+- **Novo Autoload `Progression` (`Scripts/progression/` + `Scenes/progression_hub.tscn`):**
+  - **Experiência & Níveis:** Herói (`Nv. 1..50`) + Kyra (`Nv. 1..50`) com curva progressiva, pontos de habilidade (`SP`), `Gemas de Expedição` e proteção anti-farming por `granted_xp_sources`.
+  - **Árvore de Habilidades (`16` habilidades em 4 categorias com pré-requisitos):** Mobilidade (*Passo Veloz*, *Salto Duplo*, *Agilidade em Paredes / Wall Jump*, *Fluxo Abissal & Dash*), Espada (*Combo Triplo*, *Golpe Aéreo & Pogo*, *Golpe Carregado*, *Onda de Energia*), Escudo (*Núcleo do Escudo*, *Defesa Perfeita*, *Reflexo Espiritual*, *Égide Temporária*) e Kyra (*Reserva Espiritual 120*, *Bijuu Aprimorada*, *Onda e Contra-ataque*, *Mestria da Montaria*).
+  - **Equipamentos & Inventário (`12` itens em 6 slots e 4 raridades):** recompensas exclusivas para os 4 mundos (*Espada Cristalina*, *Égide de Quartzo*, *Amuleto Gravitacional*, *Núcleo Cósmico*, *Lâmina Magmática*, *Armadura de Obsidiana*, *Brânquia Abissal*, *Fita das Marés da Kyra*, *Núcleo do Santuário*, etc.).
+  - **Loja Interna (`Gemas de Expedição`):** equipamentos, power-ups, elixir de energia, tomos SP (máx. 3) e auras cosméticas — sem dinheiro real e sem conflitar com `100 moedas = +1 vida`.
+  - **Dificuldades (`Explorador`, `Normal`, `Veterano`):** configuráveis em `Opções` e `Progresso`, alterando velocidade inimiga, escudo, invulnerabilidade, regeneração da Kyra e multiplicadores de XP/Gemas.
+- **Documentação Permanente Expandida:** criados `docs/ROADMAP.md`, `docs/BALANCEAMENTO.md` e `docs/ARQUITETURA.md`.
+- **Testes validados (`0` falhas):** `test_stage21_progression_ranking.gd` (`19/19` em **6 resoluções**: `1280×720`, `1920×1080`, `1024×768`, `1680×720`, `844×390`, `720×1280`) + todas as **13 suítes de regressão** (`Stage 20 Ranking` `12/12`, `Stage 20 Powerups` `26/26`, `Stage 19` `34/34`, `Stage 18` `25/25`, `Stage 17.1` `31/31`, `Stage 17` `32/32`, `Stage 16` `21/21`, `touch`, `Stage 14` `24/24`, `gameplay`, `lives_5` `12/12`, `Stage 9` `35/35`, `Stage 12 Boss` `21/21`).
+- **Pendências reais:** ativação de credenciais externas Supabase, teste em smartphone Android físico e `merge` `develop` → `main` após autorização.

@@ -50,7 +50,7 @@ func _run() -> void:
 
 	# 1. MainMenu: botao EXPLORACAO presente e zero sobreposicao com CommandsPanel
 	await _goto("res://Scenes/MainMenu.tscn")
-	var exp_btn := current_scene.get_node_or_null("UI/Margin/Layout/BrandArea/ExplorationBtn") as Button
+	var exp_btn := current_scene.get_node_or_null("UI/Margin/Layout/BrandArea/BrandButtons/ExplorationBtn") as Button
 	var mp := current_scene.get_node_or_null("UI/Margin/Layout/MenuPanel") as Control
 	var cp := current_scene.get_node_or_null("UI/CommandsMargin/CommandsPanel") as Control
 	_check(exp_btn != null and mp != null and cp != null and not mp.get_global_rect().intersects(cp.get_global_rect()),
