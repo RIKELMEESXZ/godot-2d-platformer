@@ -320,6 +320,12 @@ func _play_sfx(stream: AudioStreamWAV, vol_db: float = -5.0) -> void:
 	p.play()
 
 
+func clear_toast() -> void:
+	if is_instance_valid(_toast_layer):
+		_toast_layer.queue_free()
+		_toast_layer = null
+
+
 func _show_toast(msg: String, border_col: Color) -> void:
 	if not is_inside_tree():
 		return

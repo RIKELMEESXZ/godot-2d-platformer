@@ -8,7 +8,8 @@ extends Control
 @onready var start_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/START_btn
 @onready var new_game_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/new_game_btn
 @onready var sair_btn: Button = $UI/Margin/Layout/MenuPanel/MenuButtons/sair_btn
-@onready var exploration_btn: Button = $UI/Margin/Layout/BrandArea/ExplorationBtn
+@onready var exploration_btn: Button = $UI/Margin/Layout/BrandArea/BrandButtons/ExplorationBtn
+@onready var progress_btn: Button = $UI/Margin/Layout/BrandArea/BrandButtons/ProgressBtn
 @onready var commands_panel: PanelContainer = $UI/CommandsMargin/CommandsPanel
 @onready var confirm_overlay: Control = $ConfirmNewGameOverlay
 @onready var confirm_yes_btn: Button = $ConfirmNewGameOverlay/Center/Panel/Content/Actions/ConfirmYesBtn
@@ -37,6 +38,9 @@ func _ready() -> void:
 	var em := ExplorationManager.ensure(get_tree())
 	if exploration_btn and em:
 		exploration_btn.text = "EXPLORAÇÃO (%d PCT)" % em.get_overall_completion_percent()
+	var prog := ProgressionManager.ensure(get_tree())
+	if progress_btn and prog:
+		progress_btn.text = "PROGRESSO (NV.%d)" % prog.hero_level
 	if start_btn:
 		start_btn.grab_focus()
 
@@ -119,6 +123,10 @@ func _on_worlds_btn_pressed() -> void:
 
 func _on_exploration_btn_pressed() -> void:
 	get_tree().change_scene_to_file("res://Scenes/exploration_journal.tscn")
+
+
+func _on_progress_btn_pressed() -> void:
+	get_tree().change_scene_to_file("res://Scenes/progression_hub.tscn")
 
 
 func _on_christmas_btn_pressed() -> void:

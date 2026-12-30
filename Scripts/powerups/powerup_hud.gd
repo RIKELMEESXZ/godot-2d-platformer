@@ -75,12 +75,14 @@ func _refresh() -> void:
 		return
 	var fname: String = PowerupCatalog.get_form_name(pwm.hero_form_tier)
 	var fcol: Color = PowerupCatalog.get_form_color(pwm.hero_form_tier)
+	var prog := ProgressionManager.current
+	var lv_prefix := ("NV.%d %s | " % [prog.hero_level, GameSettings.get_difficulty_label().substr(0, 4)]) if prog != null else ""
 	if pwm.hero_form_tier == PowerupCatalog.HERO_FORM_NORMAL:
-		_form_label.text = "FORMA: NORMAL (%d/25M)" % mini(pwm.hero_evo_coins, 25)
+		_form_label.text = "%sFORMA: NORMAL (%d/25M)" % [lv_prefix, mini(pwm.hero_evo_coins, 25)]
 	elif pwm.hero_form_tier == PowerupCatalog.HERO_FORM_AMPLIFIED:
-		_form_label.text = "FORMA: AMPLIADA (%d/50M)" % mini(pwm.hero_evo_coins, 50)
+		_form_label.text = "%sFORMA: AMPLIADA (%d/50M)" % [lv_prefix, mini(pwm.hero_evo_coins, 50)]
 	else:
-		_form_label.text = "FORMA: ESPIRITUAL"
+		_form_label.text = "%sFORMA: ESPIRITUAL" % lv_prefix
 	_form_label.add_theme_color_override("font_color", fcol)
 
 	var buff_txt: String = pwm.get_hud_buff_summary()

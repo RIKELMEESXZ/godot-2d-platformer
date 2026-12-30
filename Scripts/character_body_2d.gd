@@ -65,6 +65,13 @@ var _base_sprite_scale: Vector2 = Vector2(0.27, 0.27)
 var _base_sprite_pos: Vector2 = Vector2.ZERO
 var hero_form_tier: int = 0
 var _aura_time: float = 0.0
+var _air_jumps_left: int = 0
+var _combo_step: int = 0
+var _combo_window_timer: float = 0.0
+var _attack_hold_time: float = 0.0
+var _attack_is_charged: bool = false
+var _shield_raise_timer: float = 0.0
+var last_guard_was_perfect: bool = false
 var _shield_active: bool = false
 var _shield_energy: float = SHIELD_MAX_ENERGY
 var _shield_lockout_timer: float = 0.0
@@ -152,8 +159,13 @@ func _physics_process(delta: float) -> void:
 	var x_input: float = Input.get_axis("ui_left", "ui_right")
 	var mount_mult: float = float(get_meta("kyra_speed_mult", 1.0))
 	var pu_speed: float = PowerupManager.current.get_speed_multiplier() if PowerupManager.current != null else 1.0
-	var move_cap := MAX_SPEED * minf(mount_mult * pu_speed, 1.48) * (0.45 if _shield_active else (0.78 if water_mode else 1.0))
+	var prog_speed: float = ProgressionManager.current.get_speed_multiplier() if ProgressionManager.current != null else 1.0
+	var move_cap := MAX_SPEED * minf(mount_mult * pu_speed * prog_speed, 1.54) * (0.45 if _shield_active else (0.78 if water_mode else 1.0))
 	_aura_time += delta
+	if _combo_window_timer > 0.0:
+		_combo_window_timer = maxf(0.0, _combo_window_timer - delta)
+		if _combo_window_timer <= 0.0:
+			_combo_step = 0
 	if hero_form_tier > 0 or (PowerupManager.current != null and not PowerupManager.current.active_buffs.is_empty()):
 		queue_redraw()
 	var accel_rate := (ACCELERATION * 0.65) if water_mode else ACCELERATION
@@ -206,24 +218,46 @@ func _physics_process(delta: float) -> void:
 		_animation(x_input)
 		return
 
-	# Coyote Time e Jump Buffer (preservando forca/altura maxima original do pulo)
+	# Coyote Time, Jump Buffer, Salto Duplo e Salto de Parede (Arvore de Habilidades)
+	var prog := ProgressionManager.current
 	if is_on_floor():
 		_coyote_timer = COYOTE_TIME
+		_air_jumps_left = 1 if (prog != null and prog.has_skill("mob_double_jump")) else 0
 	else:
 		_coyote_timer = maxf(0.0, _coyote_timer - delta)
+
+	# Deslizamento suave em paredes quando habilidade Agilidade em Paredes estiver ativa
+	var on_wall_slide := (not is_on_floor()) and is_on_wall_only() and velocity.y > 0.0 and prog != null and prog.has_skill("mob_wall_slide")
+	if on_wall_slide:
+		velocity.y = minf(velocity.y, 68.0)
 
 	if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_up"):
 		_jump_buffer_timer = JUMP_BUFFER_TIME
 	else:
 		_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
 
-	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
+	if _jump_buffer_timer > 0.0:
 		var mount_j := MountController.MOUNT_JUMP_MULTIPLIER if bool(get_meta("kyra_mounted", false)) else 1.0
 		var pu_jump := PowerupManager.current.get_jump_multiplier() if PowerupManager.current != null else 1.0
-		velocity.y = JUMP_HEIGHT * jump_height_scale * mount_j * pu_jump
-		_jump_buffer_timer = 0.0
-		_coyote_timer = 0.0
-		CombatVFX.play_jump_sfx(self)
+		var prog_jump := prog.get_jump_multiplier() if prog != null else 1.0
+		if _coyote_timer > 0.0:
+			velocity.y = JUMP_HEIGHT * jump_height_scale * mount_j * pu_jump * prog_jump
+			_jump_buffer_timer = 0.0
+			_coyote_timer = 0.0
+			CombatVFX.play_jump_sfx(self)
+		elif on_wall_slide:
+			var wn := get_wall_normal()
+			velocity.x = wn.x * 168.0
+			velocity.y = JUMP_HEIGHT * 0.92 * jump_height_scale * prog_jump
+			_jump_buffer_timer = 0.0
+			CombatVFX.play_jump_sfx(self)
+			CombatVFX.spawn_portal_burst(self, global_position, Color("#7dd3fc"))
+		elif _air_jumps_left > 0:
+			_air_jumps_left -= 1
+			velocity.y = JUMP_HEIGHT * 0.90 * jump_height_scale * pu_jump * prog_jump
+			_jump_buffer_timer = 0.0
+			CombatVFX.play_jump_sfx(self)
+			CombatVFX.spawn_portal_burst(self, global_position + Vector2(0.0, 6.0), Color("#fbbf24"))
 
 	# Controle variavel da altura do pulo ao soltar o botao durante a subida
 	var cut_mult := jump_cut_override if jump_cut_override > 0.0 else JUMP_CUT_MULTIPLIER
@@ -260,13 +294,22 @@ func is_shield_blocking_from(source_pos: Vector2) -> bool:
 
 
 func on_shield_blocked() -> void:
-	_shield_energy = maxf(0.0, _shield_energy - 0.45)
-	if _shield_energy <= 0.05:
-		_shield_active = false
-		_shield_lockout_timer = SHIELD_BREAK_COOLDOWN
+	var prog := ProgressionManager.current
+	var is_perfect := _shield_raise_timer <= 0.22 and prog != null and prog.has_skill("shd_perfect")
+	last_guard_was_perfect = is_perfect
+	if not is_perfect:
+		_shield_energy = maxf(0.0, _shield_energy - 0.45)
+		if _shield_energy <= 0.05:
+			_shield_active = false
+			_shield_lockout_timer = SHIELD_BREAK_COOLDOWN
+	else:
+		if prog != null:
+			prog.award_xp("perfect_guard_%d" % Time.get_ticks_msec(), 10, 6, 2)
+		CombatVFX.spawn_portal_burst(self, global_position, Color("#fbbf24"))
 	var facing := 1.0 if look_dir.x >= 0.0 else -1.0
-	velocity.x = -facing * 95.0
-	_invuln_timer = maxf(_invuln_timer, 0.25)
+	velocity.x = -facing * (55.0 if is_perfect else 95.0)
+	var extra_fort := 0.35 if (prog != null and prog.has_skill("shd_fortitude")) else 0.0
+	_invuln_timer = maxf(_invuln_timer, (0.35 if is_perfect else 0.25) + extra_fort)
 	CombatVFX.play_shield_block_sfx(self)
 	CombatVFX.spawn_shield_block_spark(self, global_position + Vector2(facing * 9.0, -4.0), facing)
 	add_camera_shake(1.6, 0.09)
@@ -286,10 +329,17 @@ func _create_shield_visual() -> void:
 
 
 func _update_shield(delta: float) -> void:
+	var cap_mult := ProgressionManager.current.get_shield_capacity_multiplier() if ProgressionManager.current != null else 1.0
+	var max_sh := SHIELD_MAX_ENERGY * cap_mult
 	if _shield_lockout_timer > 0.0:
 		_shield_lockout_timer = maxf(0.0, _shield_lockout_timer - delta)
 		_shield_active = false
+		_shield_raise_timer = 0.0
 	elif InputMap.has_action("shield") and Input.is_action_pressed("shield") and _dash_timer <= 0.0 and Attack_duration_timer <= 0.0 and _shield_energy > 0.05:
+		if not _shield_active:
+			_shield_raise_timer = 0.0
+		else:
+			_shield_raise_timer += delta
 		_shield_active = true
 		_shield_energy = maxf(0.0, _shield_energy - delta)
 		if _shield_energy <= 0.0:
@@ -297,7 +347,8 @@ func _update_shield(delta: float) -> void:
 			_shield_lockout_timer = SHIELD_BREAK_COOLDOWN
 	else:
 		_shield_active = false
-		_shield_energy = minf(SHIELD_MAX_ENERGY, _shield_energy + SHIELD_RECHARGE_RATE * delta)
+		_shield_raise_timer = 0.0
+		_shield_energy = minf(max_sh, _shield_energy + SHIELD_RECHARGE_RATE * cap_mult * delta)
 	_update_shield_visual()
 
 
@@ -352,29 +403,32 @@ func absorb_hit_with_growth() -> void:
 
 func apply_hero_evolution_form(new_tier: int, animate: bool = true) -> bool:
 	var clamped: int = clampi(new_tier, PowerupCatalog.HERO_FORM_NORMAL, PowerupCatalog.HERO_FORM_SPIRITUAL)
-	if clamped > hero_form_tier and not can_grow_safely():
+	# Regra obrigatoria Etapa 18/21: com Kyra acompanhando o protagonista, o crescimento fisico por moedas ocorre na Kyra;
+	# o protagonista permanece com tamanho normal (1.0x) e recebe apenas melhorias espirituais (aura/sinergia)!
+	var has_kyra: bool = is_inside_tree() and get_tree().get_first_node_in_group("kyra_pet") != null
+	if not has_kyra and clamped > hero_form_tier and not can_grow_safely():
 		return false
 	hero_form_tier = clamped
 	var mult: float = 1.0
 	var tint := Color.WHITE
 	if clamped == PowerupCatalog.HERO_FORM_AMPLIFIED:
-		mult = 1.18
+		mult = 1.0 if has_kyra else 1.18
 		tint = Color(0.92, 1.12, 0.98, 1.0)
 	elif clamped == PowerupCatalog.HERO_FORM_SPIRITUAL:
-		mult = 1.24
+		mult = 1.0 if has_kyra else 1.24
 		tint = Color(1.12, 1.06, 0.85, 1.0)
 
 	if sprite_2d:
 		var target_sc := _base_sprite_scale * mult
-		# Ancorar estritamente nos pes: eleva apenas o centro visual do sprite sem deslocar pes ou colisao
 		var target_pos := Vector2(_base_sprite_pos.x, _base_sprite_pos.y - (mult - 1.0) * 14.0)
-		if animate:
-			var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			tw.tween_property(sprite_2d, "scale", target_sc, 0.24)
-			tw.tween_property(sprite_2d, "position", target_pos, 0.24)
-		else:
-			sprite_2d.scale = target_sc
-			sprite_2d.position = target_pos
+		if not is_grown:
+			if animate and not sprite_2d.scale.is_equal_approx(target_sc):
+				var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				tw.tween_property(sprite_2d, "scale", target_sc, 0.24)
+				tw.tween_property(sprite_2d, "position", target_pos, 0.24)
+			else:
+				sprite_2d.scale = target_sc
+				sprite_2d.position = target_pos
 		sprite_2d.self_modulate = tint
 	queue_redraw()
 	return true
@@ -579,16 +633,27 @@ func _start_attack() -> void:
 
 	_attack_sequence_id += 1
 	_attack_hit_any = false
+	var prog := ProgressionManager.current
+	if prog != null and prog.has_skill("swd_combo"):
+		_combo_step = (_combo_step % 3) + 1 if _combo_window_timer > 0.0 else 1
+		_combo_window_timer = 0.65
+	else:
+		_combo_step = 1
+	_attack_is_charged = prog != null and prog.has_skill("swd_charged") and _attack_hold_time >= 0.40
+	_attack_hold_time = 0.0
 	_attack_is_overcharged = is_overcharge_strike_ready()
 	if _attack_is_overcharged:
 		_overcharge_strike_timer = 0.0
 	hit_enemies.clear()
 	AttackArea2D.get_node("CollisionShape2D").disabled = false
 	Attack_duration_timer = TotalAttackDuration
-	_attack_cooldown_timer = ATTACK_COOLDOWN
+	_attack_cooldown_timer = ATTACK_COOLDOWN * (0.85 if _combo_step < 3 and prog != null and prog.has_skill("swd_combo") else 1.0)
 	AttackSprite.position.x = 0.0
-	AttackSprite.modulate = Color(1.0, 0.92, 0.35, 0.0) if _attack_is_overcharged else Color(1.0, 1.0, 1.0, 0.0)
-	AttackSprite.scale = Vector2(0.66, 0.66) if _attack_is_overcharged else Vector2(0.5, 0.5)
+	var combo_fin := (_combo_step == 3 or _attack_is_charged)
+	AttackSprite.modulate = Color(1.0, 0.92, 0.35, 0.0) if (_attack_is_overcharged or combo_fin) else Color(1.0, 1.0, 1.0, 0.0)
+	AttackSprite.scale = Vector2(0.66, 0.66) if (_attack_is_overcharged or combo_fin) else Vector2(0.5, 0.5)
+	if combo_fin and prog != null and prog.has_skill("swd_wave"):
+		CombatVFX.spawn_portal_burst(self, global_position + Vector2((1.0 if look_dir.x >= 0.0 else -1.0) * 18.0, -4.0), Color("#38bdf8"))
 
 	CombatVFX.play_attack_sfx(self)
 
@@ -635,6 +700,13 @@ func _apply_hit_to_enemy(enemy: Node2D) -> void:
 		applied_overcharge = true
 	if PowerupManager.current != null and not enemy.is_in_group("boss"):
 		dmg += PowerupManager.current.get_bonus_melee_damage()
+	if ProgressionManager.current != null and not enemy.is_in_group("boss"):
+		dmg += ProgressionManager.current.get_melee_damage_bonus()
+		if _combo_step == 3 or _attack_is_charged:
+			dmg += 1
+		# Ataque descendente aereo com impulso (Pogo) quando habilidade ativa
+		if (not is_on_floor()) and look_dir.y > 0.0 and ProgressionManager.current.has_skill("swd_air_pogo"):
+			velocity.y = -210.0
 
 	if enemy.has_method("take_attack_damage_from"):
 		enemy.take_attack_damage_from(dmg, _attack_sequence_id, global_position)

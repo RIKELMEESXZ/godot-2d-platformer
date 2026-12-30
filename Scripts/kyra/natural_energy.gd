@@ -14,7 +14,7 @@ var total_absorbed_stage: float = 0.0
 
 
 func setup(initial_energy: float, biome: String = "cavern") -> void:
-	max_energy = MAX_ENERGY
+	max_energy = ProgressionManager.current.get_kyra_max_energy() if ProgressionManager.current != null else MAX_ENERGY
 	current_energy = clampf(initial_energy, 0.0, max_energy)
 	current_biome = biome
 	energy_changed.emit(current_energy, max_energy)
@@ -23,9 +23,12 @@ func setup(initial_energy: float, biome: String = "cavern") -> void:
 func tick_passive(delta: float, draining: bool = false) -> void:
 	if draining:
 		return
+	var target_max := ProgressionManager.current.get_kyra_max_energy() if ProgressionManager.current != null else MAX_ENERGY
+	max_energy = target_max
 	if current_energy < max_energy:
 		var boost := PowerupManager.current.get_kyra_passive_regen_scale() if PowerupManager.current != null else 1.0
-		current_energy = minf(max_energy, current_energy + PASSIVE_REGEN_PER_SEC * boost * delta)
+		var prog_boost := ProgressionManager.current.get_kyra_regen_multiplier() if ProgressionManager.current != null else 1.0
+		current_energy = minf(max_energy, current_energy + PASSIVE_REGEN_PER_SEC * boost * prog_boost * delta)
 		energy_changed.emit(current_energy, max_energy)
 
 

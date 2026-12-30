@@ -180,6 +180,16 @@ func discover_secret(secret_id: String) -> bool:
 	_play_sfx(SFX_SECRET, -5.0)
 	_show_toast("SEGREDO DESCOBERTO: %s" % s_name, Color("#38bdf8"))
 	_grant_reward(8, 15.0, false)
+	if ProgressionManager.current != null:
+		ProgressionManager.current.award_xp("secret_" + secret_id, 25, 18, 8)
+		if secret_id == "secret_w1_1":
+			ProgressionManager.current.grant_equipment("eq_cavern_blade")
+		elif secret_id == "secret_w2_1":
+			ProgressionManager.current.grant_equipment("eq_lunar_amulet")
+		elif secret_id == "secret_w3_1":
+			ProgressionManager.current.grant_equipment("eq_core_blade")
+		elif secret_id == "secret_w4_1":
+			ProgressionManager.current.grant_equipment("eq_aqua_amulet")
 	_recompute_all_quests()
 	save_exploration()
 	secret_discovered.emit(secret_id, s_name)
@@ -207,6 +217,10 @@ func collect_relic(relic_id: String) -> bool:
 	collected_relics.append(relic_id)
 	var r_name: String = str(r["name"])
 	_grant_reward(int(r.get("reward_coins", 12)), float(r.get("reward_energy", 20.0)), false)
+	if ProgressionManager.current != null:
+		ProgressionManager.current.award_xp("relic_" + relic_id, 30, 22, 10)
+		if relic_id == "relic_w1_seal":
+			ProgressionManager.current.grant_equipment("eq_cavern_aegis")
 	_play_sfx(SFX_RELIC, -4.5)
 	_show_toast("RELÍQUIA: %s (%d/%d)" % [r_name, collected_relics.size(), ExplorationCatalog.RELICS.size()], Color("#fbbf24"))
 	_recompute_all_quests()
@@ -264,6 +278,10 @@ func complete_challenge(challenge_id: String) -> Dictionary:
 	if first_time:
 		completed_challenges.append(challenge_id)
 		_grant_reward(int(ch.get("reward_coins", 25)), float(ch.get("reward_energy", 35.0)), bool(ch.get("extra_life", false)))
+		if ProgressionManager.current != null:
+			ProgressionManager.current.award_xp("challenge_" + challenge_id, 45, 35, 15)
+			if completed_challenges.size() >= 2:
+				ProgressionManager.current.grant_equipment("eq_sanctuary_core")
 		_play_sfx(SFX_CHALLENGE, -4.0)
 		_show_toast("DESAFIO CONCLUÍDO: %s" % str(ch["name"]), Color("#3ddc84"))
 		_recompute_all_quests()

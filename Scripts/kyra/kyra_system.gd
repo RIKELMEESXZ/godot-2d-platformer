@@ -24,6 +24,8 @@ static func infer_biome_from_scene(scene: Node) -> String:
 static func attach_to_stage(stage: Node, player: CharacterBody2D) -> Node:
 	if stage == null or not is_instance_valid(player):
 		return null
+	if ProgressionManager.current != null and not ProgressionManager.current.kyra_companion_enabled:
+		return null
 	var existing := stage.get_node_or_null("KyraPet")
 	if existing != null:
 		return existing

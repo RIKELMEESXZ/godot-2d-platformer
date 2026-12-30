@@ -22,7 +22,7 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.20.0"
+const GAME_VERSION: String = "1.21.0"
 const MAX_LIVES: int = 5
 const COINS_PER_EXTRA_LIFE: int = 100
 const COINS_FOR_GROWTH: int = 15
@@ -431,6 +431,15 @@ func record_enemy_defeat(enemy_kind: String) -> void:
 		unlock_achievement("sentinel_slayer")
 	if ExplorationManager.current != null:
 		ExplorationManager.current.on_enemy_defeated(enemy_kind)
+	if ProgressionManager.current != null:
+		var uid := "enemy_%s_%d" % [enemy_kind, Time.get_ticks_msec()]
+		ProgressionManager.current.award_xp(uid, 12, 8, 2)
+
+
+func clear_toast() -> void:
+	if is_instance_valid(_toast_layer):
+		_toast_layer.queue_free()
+		_toast_layer = null
 
 
 func _show_achievement_toast(title: String) -> void:
@@ -702,10 +711,19 @@ func complete_world_stage(stage_key: String, elapsed_ms: int = 0) -> void:
 			world_best_times_ms[stage_key] = elapsed_ms
 	if stage_key == "world_2_boss":
 		award_world_badge("lunar_conqueror")
+		if ProgressionManager.current != null:
+			ProgressionManager.current.grant_equipment("eq_lunar_core")
+			ProgressionManager.current.award_xp("boss_w2", 65, 45, 20)
 	elif stage_key == "world_3_boss":
 		award_world_badge("core_master")
+		if ProgressionManager.current != null:
+			ProgressionManager.current.grant_equipment("eq_core_armor")
+			ProgressionManager.current.award_xp("boss_w3", 75, 50, 25)
 	elif stage_key == "world_4_boss":
 		award_world_badge("abyss_master")
+		if ProgressionManager.current != null:
+			ProgressionManager.current.grant_equipment("eq_aqua_kyra_ribbon")
+			ProgressionManager.current.award_xp("boss_w4", 90, 65, 30)
 	save_profile()
 
 
