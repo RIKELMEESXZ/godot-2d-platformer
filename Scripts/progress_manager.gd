@@ -22,7 +22,7 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.24.0"
+const GAME_VERSION: String = "1.24.1"
 const MAX_LIVES: int = 5
 const COINS_PER_EXTRA_LIFE: int = 100
 const COINS_FOR_GROWTH: int = 15

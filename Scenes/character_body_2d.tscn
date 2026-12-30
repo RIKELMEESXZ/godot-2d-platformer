@@ -1,8 +1,8 @@
 [gd_scene load_steps=15 format=3 uid="uid://b7l4h8suro47"]
 
-[ext_resource type="Texture2D" path="res://pastas/modern_chars/android_3d_sheet.png" id="1_88kja"]
+[ext_resource type="Texture2D" uid="uid://dp6ktpjlvdqus" path="res://pastas/player/android/android_player.png" id="1_88kja"]
 [ext_resource type="Script" uid="uid://btl028gecv1q" path="res://Scripts/character_body_2d.gd" id="1_it8n0"]
-[ext_resource type="Texture2D" path="res://pastas/modern_chars/android_slash_3d.png" id="2_it8n0"]
+[ext_resource type="Texture2D" path="res://pastas/player/android/android_slash.png" id="2_it8n0"]
 
 [sub_resource type="Animation" id="Animation_fxof2"]
 length = 0.001
@@ -165,9 +165,9 @@ collision_mask = 1
 script = ExtResource("1_it8n0")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-scale = Vector2(0.27, 0.27)
+texture_filter = 1
 texture = ExtResource("1_88kja")
-offset = Vector2(0, -14)
+offset = Vector2(0, -4)
 hframes = 4
 vframes = 5
 
@@ -183,8 +183,8 @@ shape = SubResource("RectangleShape2D_6d06k")
 [node name="Attack" type="Node2D" parent="."]
 
 [node name="Sprite2D" type="Sprite2D" parent="Attack"]
+texture_filter = 1
 position = Vector2(4, -0.5)
-scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_it8n0")
 
 [node name="AttackArea2D" type="Area2D" parent="Attack/Sprite2D"]

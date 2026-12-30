@@ -1,7 +1,10 @@
 extends Control
 
+const CLASSIC_2D_HERO_TEX: Texture2D = preload("res://pastas/player/android/android_player.png")
+
 @onready var parallax_bg: ParallaxBackground = $ParallaxBackground
 @onready var anim_player: AnimationPlayer = $AnimationPlayer
+@onready var android_hero: Sprite2D = $ShowcaseLayer/HeroAnchor/AndroidHero
 @onready var hero_anim: AnimationPlayer = $ShowcaseLayer/HeroAnchor/AndroidHero/HeroAnim
 @onready var blue_light: PointLight2D = $ShowcaseLayer/HeroAnchor/BlueCrystalLight
 @onready var crimson_light: PointLight2D = $ShowcaseLayer/HeroAnchor/CrimsonCrystalLight
@@ -25,6 +28,9 @@ func _ready() -> void:
 		pm.pause_journey_timer()
 	if anim_player and anim_player.has_animation("reveal"):
 		anim_player.play("reveal")
+	if android_hero:
+		android_hero.texture = CLASSIC_2D_HERO_TEX
+		android_hero.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if hero_anim and hero_anim.has_animation("idle"):
 		hero_anim.play("idle")
 	if confirm_overlay:

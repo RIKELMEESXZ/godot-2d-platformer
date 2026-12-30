@@ -1,5 +1,12 @@
 extends CharacterBody2D
 
+# Referencia centralizada permanente dos sprites 2D classicos do protagonista Android (CC BY 3.0)
+const CLASSIC_2D_BODY_TEX: Texture2D = preload("res://pastas/player/android/android_player.png")
+const CLASSIC_2D_SLASH_TEX: Texture2D = preload("res://pastas/player/android/android_slash.png")
+const BASE_2D_SCALE: Vector2 = Vector2.ONE
+const BASE_2D_OFFSET: Vector2 = Vector2(0.0, -4.0)
+const GROWN_2D_OFFSET: Vector2 = Vector2(0.0, -5.0)
+
 @onready var frame_anim: AnimationPlayer = $Sprite2D/frame_anim
 @onready var sprite_2d: Sprite2D = $Sprite2D
 @onready var AttackParent: Node2D = $Attack
@@ -61,7 +68,9 @@ var _dash_ghost_timer: float = 0.0
 var _overcharge_strike_timer: float = 0.0
 var is_grown: bool = false
 var _pending_growth: bool = false
-var _base_sprite_scale: Vector2 = Vector2(0.27, 0.27)
+var _base_sprite_scale: Vector2 = BASE_2D_SCALE
+var _was_on_floor: bool = true
+var _land_squash_tween: Tween = null
 var _shield_active: bool = false
 var _shield_energy: float = SHIELD_MAX_ENERGY
 var _shield_lockout_timer: float = 0.0
@@ -76,8 +85,7 @@ var _shake_active: bool = false
 
 func _ready() -> void:
 	add_to_group("player")
-	if sprite_2d:
-		_base_sprite_scale = sprite_2d.scale
+	_enforce_classic_2d_visuals()
 	AttackSprite.modulate.a = 0.0
 	AttackArea2D.get_node("CollisionShape2D").disabled = true
 	_create_shield_visual()
@@ -100,6 +108,49 @@ func _ready() -> void:
 			if pm.is_player_grown:
 				call_deferred("try_grow", true)
 	ExplorationSpawner.attach_to_stage(get_parent(), self)
+
+
+func _enforce_classic_2d_visuals() -> void:
+	_base_sprite_scale = BASE_2D_SCALE
+	if sprite_2d:
+		sprite_2d.texture = CLASSIC_2D_BODY_TEX
+		sprite_2d.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite_2d.hframes = 4
+		sprite_2d.vframes = 5
+		sprite_2d.scale = _base_sprite_scale * (1.25 if is_grown else 1.0)
+		sprite_2d.offset = GROWN_2D_OFFSET if is_grown else BASE_2D_OFFSET
+	if AttackSprite:
+		AttackSprite.texture = CLASSIC_2D_SLASH_TEX
+		AttackSprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+func get_active_sprite_texture_path() -> String:
+	if sprite_2d and sprite_2d.texture:
+		return sprite_2d.texture.resource_path
+	return ""
+
+
+func play_victory_pose() -> void:
+	if frame_anim and frame_anim.has_animation("jump"):
+		frame_anim.speed_scale = 0.7
+		frame_anim.play("jump")
+
+
+func play_death_pose() -> void:
+	if frame_anim and frame_anim.has_animation("death"):
+		frame_anim.speed_scale = 1.0
+		frame_anim.play("death")
+
+
+func _trigger_landing_settle() -> void:
+	if sprite_2d == null:
+		return
+	var target_sc := _base_sprite_scale * (1.25 if is_grown else 1.0)
+	if is_instance_valid(_land_squash_tween):
+		_land_squash_tween.kill()
+	sprite_2d.scale = Vector2(target_sc.x * 1.12, target_sc.y * 0.88)
+	_land_squash_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_land_squash_tween.tween_property(sprite_2d, "scale", target_sc, 0.11)
 
 
 func set_input_locked(locked: bool) -> void:
@@ -307,13 +358,15 @@ func try_grow(silent: bool = false) -> bool:
 		return false
 	_pending_growth = false
 	is_grown = true
+	var target_sc := _base_sprite_scale * 1.25
 	if sprite_2d:
-		var target_sc := _base_sprite_scale * 1.25
 		if silent:
 			sprite_2d.scale = target_sc
+			sprite_2d.offset = GROWN_2D_OFFSET
 		else:
-			var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			tw.tween_property(sprite_2d, "scale", target_sc, 0.24)
+			tw.tween_property(sprite_2d, "offset", GROWN_2D_OFFSET, 0.24)
 	if not silent:
 		CombatVFX.play_grow_sfx(self)
 		CombatVFX.spawn_growth_burst(self, global_position + Vector2(0.0, -6.0))
@@ -330,8 +383,9 @@ func absorb_hit_with_growth() -> void:
 	_invuln_timer = 1.0
 	_hurt_anim_timer = 0.22
 	if sprite_2d:
-		var tw := create_tween()
+		var tw := create_tween().set_parallel(true)
 		tw.tween_property(sprite_2d, "scale", _base_sprite_scale, 0.18)
+		tw.tween_property(sprite_2d, "offset", BASE_2D_OFFSET, 0.18)
 	CombatVFX.play_shrink_sfx(self)
 	GameSettings.trigger_haptic_event("damage")
 	add_camera_shake(2.0, 0.12)
@@ -410,7 +464,8 @@ func _spawn_dash_afterimage() -> void:
 	if sprite_2d == null or sprite_2d.texture == null or get_parent() == null:
 		return
 	var ghost := Sprite2D.new()
-	ghost.texture = sprite_2d.texture
+	ghost.texture = CLASSIC_2D_BODY_TEX
+	ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ghost.hframes = sprite_2d.hframes
 	ghost.vframes = sprite_2d.vframes
 	ghost.frame = sprite_2d.frame
@@ -527,7 +582,7 @@ func _start_attack() -> void:
 	_attack_cooldown_timer = ATTACK_COOLDOWN
 	AttackSprite.position.x = 0.0
 	AttackSprite.modulate = Color(1.0, 0.92, 0.35, 0.0) if _attack_is_overcharged else Color(1.0, 1.0, 1.0, 0.0)
-	AttackSprite.scale = Vector2(0.66, 0.66) if _attack_is_overcharged else Vector2(0.5, 0.5)
+	AttackSprite.scale = Vector2(1.25, 1.25) if _attack_is_overcharged else Vector2(1.0, 1.0)
 
 	CombatVFX.play_attack_sfx(self)
 	GameSettings.trigger_haptic_event("attack")
@@ -542,19 +597,38 @@ func _start_attack() -> void:
 func _animation(x_input: float) -> void:
 	$Sprite2D.flip_h = false if look_dir.x > 0 else true
 
+	var on_ground := is_on_floor()
+	if on_ground and not _was_on_floor and not water_mode and _dash_timer <= 0.0:
+		_trigger_landing_settle()
+	_was_on_floor = on_ground
+
 	if _hurt_anim_timer > 0.0 and frame_anim.has_animation("hurt"):
+		frame_anim.speed_scale = 1.0
 		if frame_anim.current_animation != "hurt":
 			frame_anim.play("hurt")
 		return
 
 	if Attack_duration_timer > 0.0 and frame_anim.has_animation("attack"):
+		frame_anim.speed_scale = 1.0
 		if frame_anim.current_animation != "attack":
 			frame_anim.play("attack")
 		return
 
-	if is_on_floor():
-		frame_anim.play("walk" if x_input else "idle")
+	if _dash_timer > 0.0 and frame_anim.has_animation("walk"):
+		frame_anim.speed_scale = 1.65
+		frame_anim.play("walk")
+		return
+
+	if on_ground:
+		if absf(x_input) > 0.05:
+			var speed_ratio := clampf(absf(velocity.x) / maxf(1.0, MAX_SPEED), 0.55, 1.35)
+			frame_anim.speed_scale = 0.75 if _shield_active else speed_ratio
+			frame_anim.play("walk")
+		else:
+			frame_anim.speed_scale = 0.8 if _shield_active else 1.0
+			frame_anim.play("idle")
 	else:
+		frame_anim.speed_scale = 1.0
 		frame_anim.play("fall" if velocity.y > 0 else "jump")
 
 
