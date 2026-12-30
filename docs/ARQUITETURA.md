@@ -1,4 +1,4 @@
-# ANDROID CAVERN — ARQUITETURA (`v1.25.0`)
+# ANDROID CAVERN — ARQUITETURA (`v1.25.1`)
 
 ## 1. Visão Geral
 Projeto Godot Engine 4.8 em GDScript (`RK7 TTS & MR. MAGOO`), viewport interno pixel-perfect `640×320` com escalonamento responsivo (`integer` desktop / `fractional` Web) e renderizador `gl_compatibility` para Web (GitHub Pages sem threads).

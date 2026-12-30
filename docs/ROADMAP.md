@@ -1,6 +1,6 @@
 # ANDROID CAVERN — ROADMAP OFICIAL
 
-**Versão atual:** `v1.25.0` (Etapa 25 — Recuperação de Funcionalidades, Mascotes Opcionais, Skins 2D, Loja, Novo Game Over e Novos Créditos).  
+**Versão atual:** `v1.25.1` (Polimento, Otimização e Estabilidade sobre a Etapa 25 `v1.25.0`).  
 **Desenvolvedores:** `RK7 TTS & MR. MAGOO`  
 **Regras permanentes:** Manter exatamente **4 mundos**, **protagonista Android clássico em 2D** (com skins cosméticas 2D), **mascotes 100% opcionais** (`NENHUM` padrão), **loja somente com moedas do jogo** e **cenários limpos** (zero baús, blocos de poderes, blocos que desabam ou pedestais).
 

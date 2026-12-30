@@ -1,7 +1,7 @@
 # ANDROID CAVERN — CONTEXTO PERMANENTE DO PROJETO
 
 **Documento oficial de memória e regras permanentes do projeto.**  
-**Última atualização:** 30/12/2026 — Versão **`v1.25.0`** (Etapa 25 — Recuperação de Funcionalidades, Mascotes Opcionais, Skins 2D, Loja, Novo Game Over e Novos Créditos).
+**Última atualização:** 30/12/2026 — Versão **`v1.25.1`** (Polimento, Otimização e Estabilidade sobre a Etapa 25 `v1.25.0`).
 
 - **Engine:** Godot 4.8 (GDScript, GL Compatibility Web + Desktop)
 - **Desenvolvedores:** `RK7 TTS & MR. MAGOO`
@@ -26,7 +26,7 @@
 
 ---
 
-## 2. FUNCIONALIDADES ATUALMENTE DISPONÍVEIS (`v1.25.0`)
+## 2. FUNCIONALIDADES ATUALMENTE DISPONÍVEIS (`v1.25.1`)
 
 ### Estrutura dos 4 Mundos (12 Fases + 4 Arenas)
 | Mundo | Cor Temática | Fases | Chefe (9 HP, 3 fases) | Física Especial |
@@ -42,4 +42,5 @@
 - **Mascote Kyra + Arquitetura Reutilizável de 4 Mascotes (`Scripts/kyra/*`):** Recuperada seletivamente de `backup/pre-restore-v1.23.0` (commits originais `a8c2385`, `70c02ab`, `2297688`), sem `spirit_energy_node`, alimentada por energia natural + moedas + cristais, com cooldowns `1.2s` normal / `3.5s` carregado, evolução em `15` moedas, montaria, manto (exclusivo da evoluída) e modo especial da forma pequena (exclusivo antes da evolução), além de lentidão glacial do Boreal e onda luminosa do Astral.
 - **Movimentação, Combate e Gamepad (`Scripts/character_body_2d.gd`, `Scripts/combat_vfx.gd`, `project.godot`):** Recuperados de `backup/pre-restore-v1.23.0` (`f968b48` / `31bcc17`): Pulo Duplo, Wall Slide/Wall Jump, Air Dash, Combo 3 golpes, Golpe Carregado, Pogo aéreo, Guarda Perfeita com reflexão de projéteis (`Scripts/bullet.gd`), hit-stop, arcos de espada, SFX de passos/aterrissagem/combo e suporte completo a Gamepad.
 - **Novos Créditos (`Scenes/titlescream.tscn`):** `A REALIDADE DOS DESENVOLVEDORES` (`RK7 TTS & MR. MAGOO`, versão dinâmica `v1.25.0`, barra vermelha decorativa de sanidade mental `2%` e aviso CC BY 3.0).
+- **Polimento e Estabilidade (`v1.25.1`):** aceleração/desaceleração refinadas, tolerância de quina no teto, *wall-jump coyote* (`0.09s`), parada segura de Dash na parede, sombra suave de contato 2D no protagonista e mascotes, `recover_to_player()` anti-travamento de mascotes em respawn/portais, paridade completa de escudo/manto/forma ampliada nos Mundos 3 e 4, transições temáticas dos 4 mundos, halo em portais secretos, glow ambiental de lava/água, HUD com contraste reforçado (`CoinPill`), eliminação de alocações repetidas por frame em HUDs e limites otimizados de partículas/SFX para dispositivos móveis.
 - **Preservação Integral:** Fase Especial de Natal (`2×/4×`), 4 Desafios com Portais de Retorno, Exploração, Vibração Mobile calibrada, cooldown global `>= 3.0s` de projéteis inimigos e registro `[DEMO]` de **Rikelme Moreira** (`00:43 / 00:31 / 01:08 = 02:22`, `142000 ms`, `30/12/2026`).

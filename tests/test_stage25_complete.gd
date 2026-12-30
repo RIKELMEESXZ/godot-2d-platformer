@@ -83,10 +83,11 @@ func _run() -> void:
 	var rc := OnlineRanking.ensure(self)
 	_reset_clean_profile(pm)
 
-	# 1. Versao v1.25.0 sincronizada
+	# 1. Versao v1.25.1 sincronizada
 	var cfg_ver := str(ProjectSettings.get_setting("application/config/version", ""))
-	_check(cfg_ver == "1.25.0" and GameProgress.GAME_VERSION == "1.25.0" and GameProgress.get_display_version() == "v1.25.0",
-		"S25-01: Versao oficial v1.25.0 sincronizada entre project.godot e GameProgress")
+	var expected_disp := "v" + cfg_ver
+	_check(cfg_ver == "1.25.1" and GameProgress.GAME_VERSION == "1.25.1" and GameProgress.get_display_version() == expected_disp,
+		"S25-01: Versao oficial %s sincronizada entre project.godot e GameProgress" % expected_disp)
 
 	# 2. Menu Principal: LOJA, MASCOTE: NENHUM (padrao), Carteira e Android 2D
 	await _goto("res://Scenes/MainMenu.tscn", 5)
@@ -107,7 +108,7 @@ func _run() -> void:
 	var all_cred := _collect_all_label_texts(current_scene)
 	var cred_texts_ok := (
 		all_cred.contains("ANDROID CAVERN")
-		and all_cred.contains("v1.25.0")
+		and all_cred.contains(expected_disp)
 		and all_cred.contains("A REALIDADE DOS DESENVOLVEDORES")
 		and all_cred.contains("RK7 TTS & MR. MAGOO")
 		and all_cred.contains("Vozes da nossa cabeça")
@@ -448,6 +449,69 @@ func _run() -> void:
 	)
 	_check(has_demo_rikelme and xmas_ok and no_polluted_nodes,
 		"S25-12: Ranking Rikelme 02:22 preservado, Fase de Natal pulo 2x intacto e fases limpas sem blocos/pedestais artificiais")
+
+	# 12. Polimento v1.25.1: Paridade de escudo/mascote nos Mundos 3 e 4, recuperacao apos morte, multitouch simultaneo e transicoes 4 mundos
+	pm.equip_mascot("kyra")
+	pm.start_new_journey()
+	pm.pause_journey_timer()
+	await _goto("res://Scenes/world3_stage1.tscn", 6)
+	var p3 := current_scene.find_child("CharacterBody2D", true, false) as CharacterBody2D
+	var pet3 := current_scene.get_node_or_null("KyraPet") as PetController
+	var w3_lives_before: int = int(current_scene.get("local_lives"))
+	p3.set("_invuln_timer", 0.0)
+	p3.set("look_dir", Vector2.RIGHT)
+	p3.set("_shield_active", true)
+	p3.set("_shield_energy", 1.6)
+	current_scene.call("handle_special_stage_death", p3, p3.global_position + Vector2(30.0, 0.0))
+	var w3_shield_ok: bool = int(current_scene.get("local_lives")) == w3_lives_before
+	# Recuperacao do mascote ao respawnar o jogador
+	if pet3 != null:
+		pet3.global_position = Vector2(999.0, 999.0)
+	p3.call("respawn_at", Vector2(90.0, 220.0))
+	var pet_recovered_ok: bool = pet3 != null and pet3.global_position.distance_to(p3.global_position) < 60.0
+
+	await _goto("res://Scenes/world4_stage1.tscn", 6)
+	var p4 := current_scene.find_child("CharacterBody2D", true, false) as CharacterBody2D
+	var w4_lives_before: int = int(current_scene.get("local_lives"))
+	p4.set("_invuln_timer", 0.0)
+	p4.set("look_dir", Vector2.RIGHT)
+	p4.set("_shield_active", true)
+	p4.set("_shield_energy", 1.6)
+	current_scene.call("handle_special_stage_death", p4, p4.global_position + Vector2(30.0, 0.0))
+	var w4_shield_ok: bool = int(current_scene.get("local_lives")) == w4_lives_before
+	# Multitouch simultaneo (mover + pular + atacar + mascote sem sobreposicao)
+	var tc4 := current_scene.find_child("TouchControls", true, false)
+	var touch_no_overlap := true
+	var multitouch_ok := false
+	if tc4 != null:
+		tc4.call("set_force_visible", true)
+		await process_frame
+		var rects: Array[Rect2] = []
+		for bname in ["left_btn", "right_btn", "up_btn", "down_btn", "attack_btn", "shield_btn", "jump_btn", "dash_btn", "pause_btn", "kyra_bijuu_btn", "kyra_mode_btn", "kyra_mount_btn"]:
+			var b := tc4.get(bname) as Control
+			if b != null and b.visible:
+				rects.append(b.get_global_rect())
+		for a in range(rects.size()):
+			for b_idx in range(a + 1, rects.size()):
+				if rects[a].intersects(rects[b_idx]):
+					touch_no_overlap = false
+		tc4._active_touches[0] = "right"
+		tc4._active_touches[1] = "jump"
+		tc4._active_touches[2] = "attack"
+		tc4._active_touches[3] = "kyra_bijuu"
+		tc4._touch_order.assign([0, 1, 2, 3])
+		tc4.call("_sync_input_actions")
+		var th: Dictionary = tc4.get("_touch_holding")
+		multitouch_ok = bool(th.get("ui_right", false)) and bool(th.get("jump", false)) and bool(th.get("attack", false)) and bool(th.get("kyra_bijuu", false))
+		tc4.call("_release_all_gameplay_touches")
+	var st := PortalTransition.ensure(self)
+	var trans_4w_ok := (
+		str(st._style_for_target("res://Scenes/world2_stage1.tscn").get("text", "")).contains("MUNDO 2")
+		and str(st._style_for_target("res://Scenes/world3_stage1.tscn").get("text", "")).contains("MUNDO 3")
+		and str(st._style_for_target("res://Scenes/world4_stage1.tscn").get("text", "")).contains("MUNDO 4")
+	)
+	_check(w3_shield_ok and w4_shield_ok and pet_recovered_ok and touch_no_overlap and multitouch_ok and trans_4w_ok,
+		"S25-13: Polimento v1.25.1 OK (escudo M3=%s/M4=%s, mascote_respawn=%s, touch_limpo=%s, multitouch=%s, transicoes_4M=%s)" % [str(w3_shield_ok), str(w4_shield_ok), str(pet_recovered_ok), str(touch_no_overlap), str(multitouch_ok), str(trans_4w_ok)])
 
 	# Restaurar estado limpo ao finalizar
 	_reset_clean_profile(pm)

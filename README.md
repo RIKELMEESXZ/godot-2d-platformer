@@ -3,7 +3,7 @@
 🎮 **Jogue diretamente no navegador (Desktop e Celular):**  
 👉 **https://rikelmeesxz.github.io/godot-2d-platformer/**
 
-**Versão atual:** `v1.25.0` — *Loja de Skins 2D e Mascotes Opcionais, Carteira Permanente, Novo Game Over, Combate/Movimentação Recuperados e Novos Créditos*  
+**Versão atual:** `v1.25.1` — *Polimento, Otimização e Estabilidade sobre a Loja de Skins 2D, Mascotes Opcionais, Carteira Permanente e Novos Créditos*  
 **Engine:** Godot Engine 4.8 (GDScript) | **Desenvolvedores:** `RK7 TTS & MR. MAGOO`
 
 ![Menu Principal — Android Cavern v1.25.0](docs/images/s25_menu.png)
@@ -13,6 +13,14 @@
 ## Sobre o Jogo
 
 **Android Cavern** é um jogo de plataforma 2D clássico com exploração, combate corpo a corpo, segredos, desafios opcionais, personalização com moedas do jogo, mascotes opcionais e quatro mundos temáticos limpos — preservando o **Android clássico em 2D** e cenários sem poluição de blocos frágeis, baús, barreiras ou pedestais artificiais.
+
+---
+
+## Novidades da Versão `v1.25.1` (Polimento e Estabilidade)
+
+- **Movimentação e Combate Refinados:** aceleração/frenagem mais responsivas, tolerância de quina no teto, janela de *wall-jump coyote* (`0.09s`), parada limpa de Dash contra paredes, alcance de espada refinado (`14 px`), brilho dourado na janela ativa de **Guarda Perfeita** e sombras suaves de contato no protagonista 2D e mascotes.
+- **Mascotes e Mundos 2–4 Blindados:** recuperação imediata dos 4 mascotes após respawn/morte, proteção contra travamento em paredes/portais/transições e paridade completa de Escudo, Contra-Ataque, Manto e Forma Ampliada nos Mundos 2, 3 e 4.
+- **Visual, Transições e Desempenho Mobile:** banners temáticos em `StageTransition` para os 4 mundos, brilho de chegada em portais, halo animado nos portais secretos, efeitos ambientais leves em lava e água, contraste reforçado na HUD (`CoinPill`), redução de alocações por frame (`KyraHUD` e HUDs dos Mundos 2–4), limites enxutos de partículas/SFX em modo leve e controles touchscreen refinados com suporte multitouch simultâneo.
 
 ---
 
