@@ -123,7 +123,7 @@ func _refresh_kyra_toggle_button() -> void:
 	if kyra_toggle_btn == null:
 		return
 	var active := GameSettings.is_kyra_enabled()
-	kyra_toggle_btn.text = "MASCOTE KYRA: ATIVADO" if active else "MASCOTE KYRA: DESATIVADO"
+	kyra_toggle_btn.text = "MASCOTE KYRA: ATIVADA" if active else "MASCOTE KYRA: DESATIVADA"
 	kyra_toggle_btn.add_theme_color_override("font_color", Color("#c084fc") if active else Color("#94a3b8"))
 
 

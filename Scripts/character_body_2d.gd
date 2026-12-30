@@ -61,7 +61,7 @@ var _dash_ghost_timer: float = 0.0
 var _overcharge_strike_timer: float = 0.0
 var is_grown: bool = false
 var _pending_growth: bool = false
-var _base_sprite_scale: Vector2 = Vector2(0.27, 0.27)
+var _base_sprite_scale: Vector2 = Vector2.ONE
 var _base_sprite_pos: Vector2 = Vector2.ZERO
 var hero_form_tier: int = 0
 var _aura_time: float = 0.0
@@ -429,7 +429,7 @@ func apply_hero_evolution_form(new_tier: int, animate: bool = true) -> bool:
 
 	if sprite_2d:
 		var target_sc := _base_sprite_scale * mult
-		var target_pos := Vector2(_base_sprite_pos.x, _base_sprite_pos.y - (mult - 1.0) * 14.0)
+		var target_pos := Vector2(_base_sprite_pos.x, _base_sprite_pos.y - (mult - 1.0) * 6.0)
 		if not is_grown:
 			if animate and not sprite_2d.scale.is_equal_approx(target_sc):
 				var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -718,7 +718,7 @@ func _start_attack() -> void:
 	AttackSprite.position.x = 0.0
 	var combo_fin := (_combo_step == 3 or _attack_is_charged)
 	AttackSprite.modulate = Color(1.0, 0.92, 0.35, 0.0) if (_attack_is_overcharged or combo_fin) else Color(1.0, 1.0, 1.0, 0.0)
-	AttackSprite.scale = Vector2(0.66, 0.66) if (_attack_is_overcharged or combo_fin) else Vector2(0.5, 0.5)
+	AttackSprite.scale = Vector2(1.25, 1.25) if (_attack_is_overcharged or combo_fin) else Vector2.ONE
 	if combo_fin and prog != null and prog.has_skill("swd_wave"):
 		CombatVFX.spawn_portal_burst(self, global_position + Vector2((1.0 if look_dir.x >= 0.0 else -1.0) * 18.0, -4.0), Color("#38bdf8"))
 
@@ -736,18 +736,32 @@ func _animation(x_input: float) -> void:
 	$Sprite2D.flip_h = false if look_dir.x > 0 else true
 
 	if _hurt_anim_timer > 0.0 and frame_anim.has_animation("hurt"):
+		frame_anim.speed_scale = 1.0
 		if frame_anim.current_animation != "hurt":
 			frame_anim.play("hurt")
 		return
 
 	if Attack_duration_timer > 0.0 and frame_anim.has_animation("attack"):
+		frame_anim.speed_scale = 1.0
 		if frame_anim.current_animation != "attack":
 			frame_anim.play("attack")
 		return
 
+	if _dash_timer > 0.0 and frame_anim.has_animation("jump"):
+		frame_anim.speed_scale = 1.3
+		if frame_anim.current_animation != "jump":
+			frame_anim.play("jump")
+		return
+
 	if is_on_floor():
-		frame_anim.play("walk" if x_input else "idle")
+		if absf(x_input) > 0.05:
+			frame_anim.speed_scale = 1.30 if absf(velocity.x) > MAX_SPEED * 0.92 else 1.0
+			frame_anim.play("walk")
+		else:
+			frame_anim.speed_scale = 1.0
+			frame_anim.play("idle")
 	else:
+		frame_anim.speed_scale = 1.0
 		frame_anim.play("fall" if velocity.y > 0 else "jump")
 
 
