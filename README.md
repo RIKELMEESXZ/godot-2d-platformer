@@ -27,6 +27,40 @@ Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte 
 
 ---
 
+## Novidades — Etapa 22 (`v1.22.0` — Megaatualização de Qualidade 2.5D, Combate, Gamepad e 7 Correções Prioritárias)
+
+- **Qualidade Visual 2.5D & Atmosfera por Bioma (`Scripts/visual/biome_atmosphere_25d.gd`):**
+  - Sombras de contato elípticas 2.5D sob o protagonista, Kyra, inimigos, chefes e baús; raios de luz volumétricos sutis nas cavernas, gruta carmesim, profundezas, lua, núcleo vulcânico, cáusticas aquáticas e Natal; e vinheta atmosférica otimizada com preset `AUTO / ALTO / LEVE`.
+- **7 Correções Prioritárias Aplicadas:**
+  - **Fim do quadrado com X na entrada das fases:** `BreakableWall1/2/3` movidas para o interior das fases e `breakable_wall.png` redesenhada como parede de pedra rachada 2.5D natural.
+  - **NPCs Exploradores atrás do protagonista:** **Ancião Lúmen**, **Astrônoma Lyra**, **Ferreiro Ignis** e **Oráculo Maris** reposicionados à esquerda do spawn, virados para a direita, sem bloqueio nem diálogo automático.
+  - **Baús e Portais em Plataformas Rochosas 2.5D Naturais:** removidas todas as caixas/molduras artificiais da entrada; portais secretos e de desafio elevados em escalonamentos naturais de 2 saltos (`dy = 32 px`), 100% alcançáveis solo sem Kyra e com ativação intencional (`[W]`).
+  - **Mascote Kyra Opcional no Menu Principal (`MASCOTE KYRA: DESATIVADO / ATIVADO`):** inicia **DESATIVADA** por padrão, persistindo entre sessões; quando desativada, oculta `KyraPet`, `KyraHUD` e botões touch de Kyra, reposicionando `PowerupHUD` e ativando a evolução física solo do protagonista.
+  - **Disparos da Kyra mais responsivos:** recarga da **Bomba Bijuu** reduzida de `2,2s` → **`1,2s`** e **Super Bijuu** de `5,5s` → **`3,5s`** (preservando o intervalo global obrigatório **≥ 3,0s** nos inimigos e chefes).
+  - **Ranking Oficial Atualizado (`Rikelme Moreira [DEMO]`):** `Fase 1: 00:43`, `Fase 2: 00:31`, `Fase 3: 01:08`, `Total: 02:22.000` (soma automática), data `30/12/2026`, com rótulo transparente `[DEMO]` e migração sem duplicação.
+- **Game Feel, Combate, Áudio Ambiente, Gamepad & Polimento UI:**
+  - Câmera suavizada com look-ahead horizontal durante corrida, zoom `0,94×` em montaria e opção `TREMOR DE TELA`; squash & stretch no salto/aterrissagem, poeira de impacto, arco luminoso de corte da espada e hitstop sutil em golpes fortes.
+  - **Áudio ambiente exclusivo dos 4 biomas** (caverna, espaço lunar, lava e oceano profundo) + efeitos sonoros de passos e aterrissagem.
+  - **Suporte nativo a Gamepad (Xbox/Bluetooth):** analógico/D-Pad, `A` pulo, `X` espada, `B`/`LB` escudo, `RB` dash, `Y` interagir e `Start` pausa, além de `OPACIDADE TOUCH` (`100/80/60 PCT`) e `OptionsMenu` compacto em 2 colunas.
+
+| Antes (`v1.21.0`) — Entrada Poluída com X & Sobreposições | Depois (`v1.22.0`) — 2.5D Limpo, Ancião Atrás & 2 Saltos |
+| :---: | :---: |
+| ![Antes v1.21.0](docs/images/before_s22_stage1_entrance.png) | ![Depois v1.22.0](docs/images/after_s22_stage1_entrance.png) |
+
+| Menu Principal — Kyra Opcional (`DESATIVADO`) & Gamepad | Ranking Oficial — `Rikelme Moreira [DEMO]` (`02:22.000`) |
+| :---: | :---: |
+| ![Menu v1.22.0](docs/images/after_s22_menu.png) | ![Ranking v1.22.0](docs/images/after_s22_ranking.png) |
+
+| Mundo 2 — Superfície Lunar 2.5D (`Lyra` atrás do spawn) | Mundo 3 — Núcleo da Terra 2.5D (`Ignis` atrás do spawn) |
+| :---: | :---: |
+| ![Mundo 2 2.5D](docs/images/after_s22_world2.png) | ![Mundo 3 2.5D](docs/images/after_s22_world3.png) |
+
+| Mundo 4 — Reino Aquático 2.5D (Cáusticas & `Maris`) | Arena do Chefe — `BossHUD` + `KyraHUD` Sem Sobreposição |
+| :---: | :---: |
+| ![Mundo 4 2.5D](docs/images/after_s22_world4.png) | ![Arena Chefe v1.22.0](docs/images/after_s22_boss1.png) |
+
+---
+
 ## Novidades — Etapa 21 (`v1.21.0` — Evolução Avançada, Árvore de Habilidades, XP/Níveis, Inventário, Loja, Dificuldades e Ranking v2)
 
 - **Ranking Global v2 & Validação Definitiva (`Scripts/ranking_client.gd`, `ranking.gd`, `supabase/migrations/002_global_ranking_v2.sql`):**

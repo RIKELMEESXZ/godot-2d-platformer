@@ -1,6 +1,6 @@
 # ANDROID CAVERN — DOCUMENTO DE BALANCEAMENTO
 
-**Versão:** `v1.21.0` | **Última revisão:** Etapa 21
+**Versão:** `v1.22.0` | **Última revisão:** Etapa 22
 
 ---
 
@@ -13,13 +13,15 @@
 | **Relíquias (`8`)** | 2 por mundo (exploração e barreiras) | Coleção no Diário + ressonância espiritual com Kyra + XP/Gemas | Coleta única persistida por `relic_id` |
 | **Gemas de Expedição** | Level-up (`+10`), inimigos, segredos, baús, desafios, chefes | **Moeda exclusiva da Loja** (equipamentos, power-ups, tomos SP, cosméticos) | Carteira própria: comprar na loja nunca afeta vidas nem evolução |
 
-## 2. Regra de Evolução: Com Kyra vs Sem Kyra
+## 2. Regra de Evolução & Kyra Opcional (Padrão `DESATIVADO`)
 
-- **Com Kyra ativa (`kyra_companion_enabled = true`):**
+- **Padrão oficial (`v1.22.0`):** `MASCOTE KYRA` inicia **DESATIVADA** (`GameSettings.kyra_enabled = false`), alternável diretamente no **Menu Principal** ou em **Progresso → Status**, com persistência automática.
+- **Com Kyra ativa (`kyra_enabled = true`):**
   - Aos **15 moedas**, **Kyra** cresce fisicamente para a forma de Montaria de 9 caudas.
-  - O **protagonista permanece no tamanho físico normal (`1,0×`)** para não competir com a montaria nem causar problemas de colisão; aos 25/50 moedas recebe **melhorias espirituais** (aura, defesa em cascata e sinergia com Kyra).
-- **Sem Kyra (`kyra_companion_enabled = false`, modo solo):**
-  - O protagonista evolui fisicamente ancorado nos pés: **Normal (`1,0×`) → Ampliada (`1,18×`, 25M) → Espiritual Avançada (`1,24×`, 50M)**.
+  - Recargas responsivas da Kyra (`v1.22.0`): **Bomba Bijuu = `1,2s`** (custo `18`) e **Super Bijuu = `3,5s`** (custo `40`).
+  - O **protagonista permanece no tamanho físico normal (`1,0×`)** para não competir com a montaria; aos 25/50 moedas recebe **melhorias espirituais** (aura, defesa em cascata e sinergia).
+- **Sem Kyra (`kyra_enabled = false`, padrão solo):**
+  - Sem instância de `KyraPet`/`KyraHUD`/botões touch de Kyra; o protagonista evolui fisicamente ancorado nos pés: **Normal (`1,0×`) → Ampliada (`1,18×`, 25M) → Espiritual Avançada (`1,24×`, 50M)**.
 
 ## 3. Power-Ups & Tetos de Segurança
 
