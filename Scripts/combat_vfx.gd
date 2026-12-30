@@ -3,6 +3,7 @@ extends RefCounted
 
 const SFX_ATTACK: AudioStream = preload("res://pastas/audio/sfx_attack.wav")
 const SFX_DASH: AudioStream = preload("res://pastas/audio/sfx_dash.wav")
+const SFX_SHIELD_BLOCK: AudioStream = preload("res://pastas/audio/sfx_shield_block.wav")
 const SFX_HIT: AudioStream = preload("res://pastas/audio/sfx_hit.wav")
 const SFX_DEFEAT: AudioStream = preload("res://pastas/audio/sfx_defeat.wav")
 const SFX_CRYSTAL: AudioStream = preload("res://pastas/audio/sfx_crystal.wav")
@@ -24,6 +25,10 @@ static func play_attack_sfx(host: Node) -> void:
 
 static func play_dash_sfx(host: Node, overcharged: bool = false) -> void:
 	_play_one_shot(host, SFX_DASH, -6.5 if overcharged else -8.0, 1.06 if overcharged else 0.95, 1.16 if overcharged else 1.05)
+
+
+static func play_shield_block_sfx(host: Node) -> void:
+	_play_one_shot(host, SFX_SHIELD_BLOCK, -5.0, 0.95, 1.08)
 
 
 static func play_hit_sfx(host: Node) -> void:
@@ -130,6 +135,17 @@ static func spawn_dash_burst(host: Node, world_pos: Vector2, dir_x: float = 1.0,
 	var back_dir := -signf(dir_x) if dir_x != 0.0 else -1.0
 	var col := Color("#fbbf24") if overcharged else Color("#38bdf8")
 	_spawn_particles(host, world_pos, Vector2(back_dir, -0.15), 10 if overcharged else 7, 0.22, 34.0, 88.0, 55.0, col, 2.4)
+
+
+static func spawn_shield_block_spark(host: Node, world_pos: Vector2, dir_x: float = 1.0) -> void:
+	var dx := signf(dir_x) if dir_x != 0.0 else 1.0
+	_spawn_particles(host, world_pos, Vector2(dx, -0.45), 10, 0.24, 48.0, 110.0, 95.0, Color("#38bdf8"), 2.4)
+	_spawn_particles(host, world_pos, Vector2(dx, -0.25), 5, 0.18, 35.0, 85.0, 80.0, Color("#e0f2fe"), 1.8)
+
+
+static func spawn_stone_shatter(host: Node, world_pos: Vector2) -> void:
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 14, 0.42, 42.0, 115.0, 160.0, Color("#94a3b8"), 3.0)
+	_spawn_particles(host, world_pos, Vector2(0.0, -1.0), 8, 0.34, 34.0, 90.0, 150.0, Color("#fbbf24"), 2.2)
 
 
 static func spawn_miss_whiff(host: Node, world_pos: Vector2, dir_x: float = 1.0) -> void:

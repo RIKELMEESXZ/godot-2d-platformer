@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=4 uid="uid://bdv4lpvdggv3r"]
+[gd_scene load_steps=35 format=4 uid="uid://bdv4lpvdggv3r"]
 
 [ext_resource type="PackedScene" uid="uid://b7l4h8suro47" path="res://Scenes/character_body_2d.tscn" id="2_rgh2o"]
 [ext_resource type="PackedScene" uid="uid://csxsf5msxgv25" path="res://Scenes/spike.tscn" id="3_bmxlf"]
@@ -22,6 +22,8 @@
 [ext_resource type="PackedScene" uid="uid://c7t0uchctrls8" path="res://Scenes/touch_controls.tscn" id="21_touch"]
 [ext_resource type="PackedScene" path="res://Scenes/ground_patroller.tscn" id="22_gp"]
 [ext_resource type="PackedScene" uid="uid://c9e7crys4l2st9" path="res://Scenes/energy_crystal.tscn" id="23_cry"]
+[ext_resource type="PackedScene" path="res://Scenes/crumbling_platform.tscn" id="24_crumb"]
+[ext_resource type="PackedScene" path="res://Scenes/breakable_wall.tscn" id="25_bwall"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pbw6q"]
 size = Vector2(128, 27)
@@ -261,6 +263,16 @@ stage_id = "stage_1"
 position = Vector2(3480, 926)
 crystal_id = "stage_1_c8"
 stage_id = "stage_1"
+
+[node name="CrumblingPlatform1" parent="." instance=ExtResource("24_crumb")]
+position = Vector2(460, 218)
+
+[node name="CrumblingPlatform2" parent="." instance=ExtResource("24_crumb")]
+position = Vector2(650, 310)
+
+[node name="BreakableWall1" parent="." instance=ExtResource("25_bwall")]
+position = Vector2(22, 256)
+secret_id = "secret_stage_1"
 
 [node name="FinishAre" type="Area2D" parent="."]
 collision_layer = 0

@@ -23,6 +23,9 @@
 [ext_resource type="PackedScene" path="res://Scenes/ground_patroller.tscn" id="21_gp"]
 [ext_resource type="PackedScene" path="res://Scenes/flying_enemy.tscn" id="22_fe"]
 [ext_resource type="PackedScene" uid="uid://c9e7crys4l2st9" path="res://Scenes/energy_crystal.tscn" id="23_cry"]
+[ext_resource type="PackedScene" path="res://Scenes/crumbling_platform.tscn" id="24_crumb"]
+[ext_resource type="PackedScene" path="res://Scenes/breakable_wall.tscn" id="25_bwall"]
+[ext_resource type="PackedScene" path="res://Scenes/shielded_sentinel.tscn" id="26_ss"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlqxo"]
 size = Vector2(28, 11)
@@ -263,6 +266,19 @@ stage_id = "stage_2"
 position = Vector2(2320, 286)
 crystal_id = "stage_2_c8"
 stage_id = "stage_2"
+
+[node name="ShieldedSentinel1" parent="." instance=ExtResource("26_ss")]
+position = Vector2(1440, 206)
+
+[node name="CrumblingPlatform1" parent="." instance=ExtResource("24_crumb")]
+position = Vector2(790, 232)
+
+[node name="CrumblingPlatform2" parent="." instance=ExtResource("24_crumb")]
+position = Vector2(1680, 224)
+
+[node name="BreakableWall2" parent="." instance=ExtResource("25_bwall")]
+position = Vector2(44, 304)
+secret_id = "secret_stage_2"
 
 [node name="FinishAre" type="Area2D" parent="." unique_id=1447104206]
 collision_layer = 0

@@ -176,20 +176,21 @@ func _update_indicators(refresh_groups: bool = true) -> void:
 		if not players.is_empty():
 			_player = players[0] as Node2D
 
-	if refresh_groups:
-		var remaining := get_tree().get_nodes_in_group("enemy").size()
-		if remaining > total_enemies:
-			total_enemies = remaining
-		var defeated := maxi(0, total_enemies - remaining)
-		var next_enemy_text := "%d/%d" % [defeated, total_enemies]
-		if next_enemy_text != _last_enemy_text:
-			_last_enemy_text = next_enemy_text
-			enemy_label.text = next_enemy_text
+	# O(1) zero-allocation C++ count -> atualizacao instantanea sem polling de array
+	var remaining := get_tree().get_node_count_in_group("enemy")
+	if remaining > total_enemies:
+		total_enemies = remaining
+	var defeated := maxi(0, total_enemies - remaining)
+	var next_enemy_text := "%d/%d" % [defeated, total_enemies]
+	if next_enemy_text != _last_enemy_text:
+		_last_enemy_text = next_enemy_text
+		enemy_label.text = next_enemy_text
 
+	if refresh_groups:
 		if is_instance_valid(crystal_label):
 			var collected_stage := pm.get_stage_collected_crystals(_stage_id) if pm != null else 0
 			if total_crystals == 0:
-				var rem_crystals := get_tree().get_nodes_in_group("crystal").size()
+				var rem_crystals := get_tree().get_node_count_in_group("crystal")
 				total_crystals = collected_stage + rem_crystals
 			var next_crystal_text := "%d/%d" % [collected_stage, total_crystals]
 			if next_crystal_text != _last_crystal_text:
