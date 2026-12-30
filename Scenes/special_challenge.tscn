@@ -35,7 +35,7 @@ texture = ExtResource("5_bg")
 centered = false
 
 [node name="CharacterBody2D" parent="." instance=ExtResource("2_player")]
-position = Vector2(56, 232)
+position = Vector2(104, 260)
 scale = Vector2(2, 2)
 slide_on_ceiling = false
 

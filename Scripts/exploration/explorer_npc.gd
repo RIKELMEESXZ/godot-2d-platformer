@@ -52,17 +52,23 @@ func _ready() -> void:
 	add_child(_name_label)
 
 	_prompt_label = Label.new()
-	_prompt_label.text = "[W] CONVERSAR"
+	_prompt_label.text = "[W/CIMA] CONVERSAR"
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt_label.position = Vector2(-46.0, -60.0)
-	_prompt_label.size = Vector2(92.0, 14.0)
+	_prompt_label.position = Vector2(-50.0, -60.0)
+	_prompt_label.size = Vector2(100.0, 14.0)
 	_prompt_label.add_theme_font_size_override("font_size", 7)
 	_prompt_label.add_theme_color_override("font_color", Color("#3ddc84"))
 	_prompt_label.visible = false
 	add_child(_prompt_label)
+	set_meta("interact_label", "CONVERSAR")
 
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+
+
+func _exit_tree() -> void:
+	if is_in_group("active_interactable"):
+		remove_from_group("active_interactable")
 
 
 func _process(delta: float) -> void:
@@ -91,11 +97,22 @@ func _draw() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body is CharacterBody2D and body.is_in_group("player"):
 		_player_inside = body as CharacterBody2D
+		add_to_group("active_interactable")
 
 
 func _on_body_exited(body: Node2D) -> void:
 	if body == _player_inside:
 		_player_inside = null
+		if is_in_group("active_interactable"):
+			remove_from_group("active_interactable")
+
+
+func trigger_interaction(player: Node2D = null) -> bool:
+	var target_p := player if (player is CharacterBody2D) else _player_inside
+	if not is_instance_valid(target_p) or (target_p as CharacterBody2D).input_locked or is_instance_valid(_active_dialog):
+		return false
+	start_conversation(target_p as CharacterBody2D)
+	return true
 
 
 func start_conversation(player: CharacterBody2D = null) -> DialogBox:

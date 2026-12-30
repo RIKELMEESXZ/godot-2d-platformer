@@ -18,6 +18,9 @@ const HIT_PADDING: float = 5.0
 var kyra_bijuu_btn: PanelContainer = null
 var kyra_mode_btn: PanelContainer = null
 var kyra_mount_btn: PanelContainer = null
+var context_interact_btn: PanelContainer = null
+var _context_interact_lbl: Label = null
+var _active_context_target: Node = null
 
 var controls_enabled: bool = false
 var _force_visible: bool = false
@@ -49,6 +52,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_button_textures()
 	_create_kyra_touch_buttons()
+	_create_context_interact_button()
 	_apply_button_visuals()
 
 	controls_enabled = _detect_touch_device()
@@ -96,6 +100,7 @@ func _process(delta: float) -> void:
 		var want_alpha := GameSettings.get_touch_opacity()
 		if not is_equal_approx(root_control.modulate.a, want_alpha):
 			root_control.modulate.a = want_alpha
+	_update_context_interact_button()
 
 
 func set_touch_enabled(enabled: bool) -> void:
@@ -263,6 +268,76 @@ func _update_safe_layout() -> void:
 		kyra_mount_btn.offset_bottom = -pad_bottom
 		kyra_mount_btn.offset_top = -(pad_bottom + 32.0)
 
+	if context_interact_btn:
+		context_interact_btn.offset_right = -(pad_right + 6.0)
+		context_interact_btn.offset_left = -(pad_right + 92.0)
+		context_interact_btn.offset_bottom = -(pad_bottom + 98.0)
+		context_interact_btn.offset_top = -(pad_bottom + 124.0)
+
+
+func _create_context_interact_button() -> void:
+	if gameplay_controls == null or context_interact_btn != null:
+		return
+	var p := PanelContainer.new()
+	p.name = "ContextInteractBtn"
+	p.visible = false
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.anchor_left = 1.0
+	p.anchor_top = 1.0
+	p.anchor_right = 1.0
+	p.anchor_bottom = 1.0
+	p.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.04, 0.14, 0.22, 0.88)
+	st.border_color = Color("#3ddc84")
+	st.set_border_width_all(2)
+	st.content_margin_left = 5.0
+	st.content_margin_right = 5.0
+	st.content_margin_top = 3.0
+	st.content_margin_bottom = 3.0
+	p.add_theme_stylebox_override("panel", st)
+	var lbl := Label.new()
+	lbl.name = "Caption"
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.text = "ENTRAR"
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_color_override("font_color", Color("#fef08a"))
+	lbl.add_theme_font_size_override("font_size", 8)
+	p.add_child(lbl)
+	gameplay_controls.add_child(p)
+	context_interact_btn = p
+	_context_interact_lbl = lbl
+
+
+func _update_context_interact_button() -> void:
+	if context_interact_btn == null:
+		return
+	var target: Node = null
+	if is_visible_active() and not get_tree().paused:
+		var act := get_tree().get_nodes_in_group("active_interactable")
+		for n: Node in act:
+			if is_instance_valid(n) and n.has_method("trigger_interaction"):
+				target = n
+				break
+	_active_context_target = target
+	context_interact_btn.visible = (target != null)
+	if target != null and _context_interact_lbl != null:
+		var cap: String = str(target.get_meta("interact_label", "ENTRAR"))
+		_context_interact_lbl.text = cap
+
+
+func _fire_active_interactable() -> void:
+	var target: Node = _active_context_target
+	if not is_instance_valid(target):
+		var act := get_tree().get_nodes_in_group("active_interactable")
+		if not act.is_empty() and is_instance_valid(act[0]):
+			target = act[0]
+	if is_instance_valid(target) and target.has_method("trigger_interaction"):
+		var player_node := get_tree().get_first_node_in_group("player") as Node2D
+		target.trigger_interaction(player_node)
+
 
 func _create_kyra_touch_buttons() -> void:
 	if gameplay_controls == null:
@@ -329,6 +404,8 @@ func _hit_test_button(pos: Vector2, allow_pause: bool) -> String:
 		return "pause"
 	if get_tree().paused:
 		return ""
+	if context_interact_btn and context_interact_btn.visible and context_interact_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
+		return "context_interact"
 	if jump_btn and jump_btn.visible and jump_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
 		return "jump"
 	if attack_btn and attack_btn.visible and attack_btn.get_global_rect().grow(HIT_PADDING).has_point(pos):
@@ -369,11 +446,18 @@ func _handle_touch_down(finger_idx: int, pos: Vector2) -> void:
 			_trigger_pause_toggle()
 		return
 
+	if hit == "context_interact":
+		GameSettings.trigger_haptic(14)
+		_fire_active_interactable()
+		return
+
 	_active_touches[finger_idx] = hit
 	_touch_order.erase(finger_idx)
 	_touch_order.append(finger_idx)
 	GameSettings.trigger_haptic(12)
 	_sync_input_actions()
+	if hit == "up":
+		_fire_active_interactable()
 	_apply_button_visuals()
 
 
