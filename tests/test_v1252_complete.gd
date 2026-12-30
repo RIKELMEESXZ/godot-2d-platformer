@@ -57,26 +57,17 @@ func _reset_profile(pm: GameProgress) -> void:
 	pm.save_profile()
 
 
-func _sign_test_token(priv_key: CryptoKey, player_id: String, amount: int, nonce: String) -> String:
-	var msg := DevAuthorization.build_canonical_message(player_id, amount, nonce)
-	var digest := DevAuthorization.sha256_bytes(msg)
-	var crypto := Crypto.new()
-	var sig := crypto.sign(HashingContext.HASH_SHA256, digest, priv_key)
-	var sig_b64u := DevAuthorization.base64url_encode(sig)
-	return "%s.%d.%s.%s" % [DevAuthorization.TOKEN_PREFIX, amount, nonce, sig_b64u]
-
-
 func _run() -> void:
-	print("=== TEST SUITE v1.25.2 — CORRECOES NATIVAS, CONTROLES, DEV AUTH, CHEFE+, RANKING E ICONES ===")
+	print("=== TEST SUITE v1.25.3 — CORRECOES NATIVAS, CONTROLES, MENU DEV HASH, CHEFE+, RANKING E ICONES ===")
 	var pm := GameProgress.ensure(self)
 	var rc := OnlineRanking.ensure(self)
 	var st := PortalTransition.ensure(self)
 	_reset_profile(pm)
 
-	# 1. Versao 1.25.2 e quit_on_go_back desativado
+	# 1. Versao 1.25.3 e quit_on_go_back desativado
 	var cfg_ver := str(ProjectSettings.get_setting("application/config/version", ""))
-	_check(cfg_ver == "1.25.2" and GameProgress.GAME_VERSION == "1.25.2" and not quit_on_go_back,
-		"V1252-01: Versao 1.25.2 sincronizada e SceneTree.quit_on_go_back = false")
+	_check(cfg_ver == "1.25.3" and GameProgress.GAME_VERSION == "1.25.3" and not quit_on_go_back,
+		"V1252-01: Versao 1.25.3 sincronizada e SceneTree.quit_on_go_back = false")
 
 	# 2. Botao Voltar do Android em TODAS as telas (gameplay, pausa, submenus, menu principal, transicao)
 	await _goto("res://Scenes/MainMenu.tscn", 4)
@@ -288,8 +279,10 @@ func _run() -> void:
 			dz_ok, all_8_ok, mt_ok, release_ok, no_auto_jump, dedicated_jump_ok
 		])
 
-	# 5. Menu Secreto de Autorizacao do Desenvolvedor (7 toques na versao + RSA-2048 offline + uso unico + 5000 moedas)
+	# 5. Menu Secreto do Desenvolvedor (7 toques na versao + senha validada por hash SHA-256 + uso unico + 5000 moedas)
 	_reset_profile(pm)
+	pm.coin_wallet = 120
+	pm.save_profile()
 	await _goto("res://Scenes/titlescream.tscn", 4)
 	var dev_ov := current_scene.get_node_or_null("DevAuthOverlay") as Control
 	var hidden_initially := dev_ov != null and not dev_ov.visible
@@ -299,39 +292,30 @@ func _run() -> void:
 	current_scene.call("register_version_tap")
 	var opened_at_7 := dev_ov != null and dev_ov.visible
 
-	# Par RSA-2048 efemero de teste (valida algoritmo completo sem depender de chave privada no repositorio)
-	var crypto := Crypto.new()
-	var test_key := crypto.generate_rsa(2048)
-	var test_pub_pem := test_key.save_to_string(true)
+	var test_pw := "senha_teste_unitaria"
+	var test_hash := DevAuthorization.compute_password_hash(test_pw)
 
-	var bad_fmt := pm.redeem_dev_coin_grant("INVALIDO", test_pub_pem)
-	var wrong_pid_tok := _sign_test_token(test_key, "outro-perfil-00000000", 5000, "nonce001")
-	var bad_pid := pm.redeem_dev_coin_grant(wrong_pid_tok, test_pub_pem)
-	var wrong_amt_tok := _sign_test_token(test_key, pm.player_id, 99999, "nonce002")
-	var bad_amt := pm.redeem_dev_coin_grant(wrong_amt_tok, test_pub_pem)
-	var valid_tok := _sign_test_token(test_key, pm.player_id, 5000, "nonce777")
-	var tampered_tok := valid_tok.substr(0, valid_tok.length() - 4) + "AAAA"
-	var bad_sig := pm.redeem_dev_coin_grant(tampered_tok, test_pub_pem)
-
+	var bad_empty := pm.redeem_dev_coin_grant("", test_hash)
+	var bad_wrong := pm.redeem_dev_coin_grant("errada123", test_hash)
+	var wrong_msg_ok := str(bad_wrong.get("error", "")) == "SENHA INCORRETA."
 	var lives_before := pm.lives
-	var good_res := pm.redeem_dev_coin_grant(valid_tok, test_pub_pem)
-	var dup_res := pm.redeem_dev_coin_grant(valid_tok, test_pub_pem)
-	var valid_tok2 := _sign_test_token(test_key, pm.player_id, 5000, "nonce888")
-	var second_res := pm.redeem_dev_coin_grant(valid_tok2, test_pub_pem)
+	var good_res := pm.redeem_dev_coin_grant(test_pw, test_hash)
+	var good_msg_ok := str(good_res.get("message", "")) == "SENHA CORRETA! +5.000 MOEDAS CREDITADAS."
+	var dup_res := pm.redeem_dev_coin_grant(test_pw, test_hash)
 
-	# Recarregar perfil e gastar na loja para provar persistencia + usabilidade real
+	# Recarregar perfil e gastar na loja para provar persistencia + preservacao de saldo anterior (120 + 5000 = 5120)
 	pm.load_profile()
-	var persisted_grant := pm.coin_wallet == 5000 and pm.dev_grant_redeemed and pm.lives == lives_before
+	var persisted_grant := pm.coin_wallet == 5120 and pm.dev_grant_redeemed and pm.lives == lives_before
 	var shop_buy := pm.buy_skin("golden_royal", true)
-	var shop_worked := bool(shop_buy.get("ok", false)) and pm.coin_wallet < 5000
+	var shop_worked := bool(shop_buy.get("ok", false)) and pm.coin_wallet == 4620
 
 	_check(
 		hidden_initially and still_hidden_at_6 and opened_at_7
-		and not bool(bad_fmt["ok"]) and not bool(bad_pid["ok"]) and not bool(bad_amt["ok"]) and not bool(bad_sig["ok"])
-		and bool(good_res["ok"]) and int(good_res["amount"]) == 5000
-		and not bool(dup_res["ok"]) and not bool(second_res["ok"])
+		and not bool(bad_empty["ok"]) and not bool(bad_wrong["ok"]) and wrong_msg_ok
+		and bool(good_res["ok"]) and int(good_res["amount"]) == 5000 and good_msg_ok
+		and not bool(dup_res["ok"])
 		and persisted_grant and shop_worked,
-		"V1252-05: Menu Dev secreto (7 toques) + RSA-2048 offline + uso unico + 5000 moedas usaveis na Loja OK"
+		"V1252-05: Menu Dev secreto (7 toques) + hash SHA-256 offline + uso unico + +5.000 moedas preservando saldo OK"
 	)
 
 	# 6. Balanceamento CHEFE+: 2x HP (9->18) apenas em CHEFE+, regeneracao gradual APENAS com mascote (todos os 4), 0 regen solo, pausa e morte param regen

@@ -12,8 +12,7 @@ const SECRET_TAP_WINDOW_SEC: float = 2.5
 @onready var sanity_bar: ProgressBar = $UI/Margin/Layout/RealityPanel/RealityContent/CreditsGrid/SanityBox/SanityBar
 @onready var back_btn: Button = $UI/Margin/Layout/Footer/back_btn
 @onready var dev_auth_overlay: Control = get_node_or_null("DevAuthOverlay")
-@onready var profile_id_label: Label = get_node_or_null("DevAuthOverlay/Center/Panel/Content/ProfileRow/ProfileIdLabel")
-@onready var token_input: LineEdit = get_node_or_null("DevAuthOverlay/Center/Panel/Content/InputRow/TokenInput")
+@onready var token_input: LineEdit = get_node_or_null("DevAuthOverlay/Center/Panel/Content/TokenInput")
 @onready var dev_status_label: Label = get_node_or_null("DevAuthOverlay/Center/Panel/Content/StatusLabel")
 @onready var redeem_btn: Button = get_node_or_null("DevAuthOverlay/Center/Panel/Content/Actions/RedeemBtn")
 @onready var dev_close_btn: Button = get_node_or_null("DevAuthOverlay/Center/Panel/Content/Actions/CloseBtn")
@@ -92,8 +91,6 @@ func _open_dev_auth_modal() -> void:
 	if pm and pm.player_id.is_empty():
 		pm.save_profile()
 	dev_auth_overlay.visible = true
-	if profile_id_label and pm:
-		profile_id_label.text = "ID DO PERFIL: %s" % pm.player_id
 	if token_input:
 		token_input.text = ""
 		token_input.editable = (pm == null or not pm.dev_grant_redeemed)
@@ -101,10 +98,10 @@ func _open_dev_auth_modal() -> void:
 		redeem_btn.disabled = (pm != null and pm.dev_grant_redeemed)
 	if dev_status_label:
 		if pm != null and pm.dev_grant_redeemed:
-			dev_status_label.text = "AUTORIZAÇÃO JÁ RESGATADA NESTE PERFIL."
+			dev_status_label.text = "RESGATE JÁ REALIZADO NESTE PERFIL."
 			dev_status_label.add_theme_color_override("font_color", Color("#fbbf24"))
 		else:
-			dev_status_label.text = "INSIRA O CÓDIGO ASSINADO VINCULADO AO ID ACIMA (+5000 MOEDAS)."
+			dev_status_label.text = "DIGITE A SENHA PARA RESGATAR 5.000 MOEDAS."
 			dev_status_label.add_theme_color_override("font_color", Color("#cbd5e1"))
 	if token_input and token_input.editable:
 		token_input.grab_focus()
@@ -112,25 +109,8 @@ func _open_dev_auth_modal() -> void:
 		dev_close_btn.grab_focus()
 
 
-func _on_copy_id_btn_pressed() -> void:
-	GameSettings.trigger_haptic_event("menu")
-	var pm := GameProgress.ensure(get_tree())
-	if pm:
-		DisplayServer.clipboard_set(pm.player_id)
-		if dev_status_label:
-			dev_status_label.text = "ID DO PERFIL COPIADO PARA A ÁREA DE TRANSFERÊNCIA."
-			dev_status_label.add_theme_color_override("font_color", Color("#3ddc84"))
-
-
-func _on_paste_btn_pressed() -> void:
-	GameSettings.trigger_haptic_event("menu")
-	if token_input and token_input.editable:
-		var clip := DisplayServer.clipboard_get().strip_edges()
-		if not clip.is_empty():
-			token_input.text = clip
-			if dev_status_label:
-				dev_status_label.text = "CÓDIGO COLADO. TOQUE EM VALIDAR E RESGATAR."
-				dev_status_label.add_theme_color_override("font_color", Color("#7dd3fc"))
+func _on_token_text_submitted(_new_text: String) -> void:
+	_on_redeem_btn_pressed()
 
 
 func _on_redeem_btn_pressed() -> void:
@@ -141,18 +121,16 @@ func _on_redeem_btn_pressed() -> void:
 	var res := pm.redeem_dev_coin_grant(token_input.text)
 	if bool(res.get("ok", false)):
 		CombatVFX.play_extra_life_sfx(self)
+		token_input.text = ""
 		token_input.editable = false
 		if redeem_btn:
 			redeem_btn.disabled = true
 		if dev_status_label:
-			dev_status_label.text = "+%d MOEDAS CREDITADAS! CARTEIRA ATUAL: %d MOEDAS." % [
-				int(res.get("amount", 5000)),
-				int(res.get("wallet", pm.coin_wallet)),
-			]
+			dev_status_label.text = str(res.get("message", "SENHA CORRETA! +5.000 MOEDAS CREDITADAS."))
 			dev_status_label.add_theme_color_override("font_color", Color("#3ddc84"))
 	else:
 		if dev_status_label:
-			dev_status_label.text = str(res.get("error", "CÓDIGO DE AUTORIZAÇÃO INVÁLIDO."))
+			dev_status_label.text = str(res.get("error", "SENHA INCORRETA."))
 			dev_status_label.add_theme_color_override("font_color", Color("#fb7185"))
 
 

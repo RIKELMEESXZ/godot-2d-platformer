@@ -25,7 +25,7 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 3
-const GAME_VERSION: String = "1.25.2"
+const GAME_VERSION: String = "1.25.3"
 const MAX_LIVES: int = 5
 const COINS_PER_EXTRA_LIFE: int = 100
 const COINS_FOR_GROWTH: int = 15
@@ -831,31 +831,31 @@ func restart_world_after_gameover(world_id: String = "") -> String:
 	return get_world_first_stage_scene(target_world)
 
 
-func redeem_dev_coin_grant(raw_token: String, override_pub_pem: String = "") -> Dictionary:
+func redeem_dev_coin_grant(raw_password: String, override_hash: String = "") -> Dictionary:
 	if player_id.is_empty():
 		player_id = generate_uuid_v4()
 		save_profile()
 	if dev_grant_redeemed:
-		return {"ok": false, "reason": "already_redeemed", "error": "AUTORIZAÇÃO JÁ RESGATADA NESTE PERFIL."}
-	var check := DevAuthorization.verify_token(raw_token, player_id, override_pub_pem)
+		return {"ok": false, "reason": "already_redeemed", "error": "RESGATE JÁ REALIZADO NESTE PERFIL."}
+	var check := DevAuthorization.verify_password(raw_password, override_hash)
 	if not bool(check.get("valid", false)):
 		return {
 			"ok": false,
-			"reason": str(check.get("reason", "invalid")),
-			"error": str(check.get("error", "CÓDIGO DE AUTORIZAÇÃO INVÁLIDO.")),
+			"reason": str(check.get("reason", "wrong_password")),
+			"error": "SENHA INCORRETA.",
 		}
 	var grant_amount := clampi(int(check.get("amount", DEV_COIN_GRANT_AMOUNT)), 1, DEV_COIN_GRANT_AMOUNT)
 	coin_wallet += grant_amount
 	total_coins_lifetime += grant_amount
 	dev_grant_redeemed = true
-	dev_grant_nonce = str(check.get("nonce", ""))
+	dev_grant_nonce = "v1253_" + player_id.substr(0, mini(8, player_id.length()))
 	save_profile()
 	wallet_changed.emit(coin_wallet)
 	return {
 		"ok": true,
 		"amount": grant_amount,
 		"wallet": coin_wallet,
-		"nonce": dev_grant_nonce,
+		"message": "SENHA CORRETA! +5.000 MOEDAS CREDITADAS.",
 	}
 
 

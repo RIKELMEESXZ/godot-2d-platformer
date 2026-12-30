@@ -1,7 +1,7 @@
 # ANDROID CAVERN — CONTEXTO PERMANENTE DO PROJETO
 
 **Documento oficial de memória e regras permanentes do projeto.**  
-**Última atualização:** 30/12/2026 — Versão **`v1.25.2`** (Correções Nativas Android, D-Pad 8 Direções, Game Over por Mundo, Menu Dev Assinado, `CHEFE+`, Ranking e Novos Ícones).
+**Última atualização:** 30/12/2026 — Versão **`v1.25.3`** (Simplificação do Menu Secreto do Desenvolvedor por senha fixa validada via hash SHA-256 sobre a base `v1.25.2`).
 
 - **Engine:** Godot 4.8 (GDScript, GL Compatibility Web + Desktop)
 - **Desenvolvedores:** `RK7 TTS & MR. MAGOO`
@@ -26,7 +26,7 @@
 
 ---
 
-## 2. FUNCIONALIDADES ATUALMENTE DISPONÍVEIS (`v1.25.2`)
+## 2. FUNCIONALIDADES ATUALMENTE DISPONÍVEIS (`v1.25.3`)
 
 ### Estrutura dos 4 Mundos (12 Fases + 4 Arenas)
 | Mundo | Cor Temática | Fases | Chefe (9 HP, 3 fases) | Física Especial |
@@ -46,7 +46,7 @@
 - **Correções Nativas e Evoluções (`v1.25.2`):**
   - **Botão Voltar Nativo Android:** `SceneTree.quit_on_go_back = false` + roteamento dedicado por tela (`ProgressManager.handle_android_back_request()`): pausa/retoma em gameplay, volta ao menu anterior em submenus, ignora durante transições e abre confirmação `DESEJA SAIR DO JOGO?` (`SIM`/`NÃO`) no Menu Principal salvando os dados antes de sair.
   - **D-Pad 8 Direções Estilo Console (`Scripts/dpad_8way.gd`):** zona morta central, detecção angular em 8 setores (incluindo diagonais com 2 eixos simultâneos), arrasto suave sem levantar o dedo, liberação imediata (anti-travamento), multitouch completo e separação definitiva entre `Cima` no D-Pad e o botão dedicado de `Pulo` em terra (`water_mode` preserva nado para cima).
-  - **Menu Secreto de Autorização do Desenvolvedor (Créditos):** aberto com `7` toques consecutivos na versão (`VersionValue`); valida offline via **chave pública RSA-2048** (`Scripts/dev_authorization.gd`) um token assinado vinculado ao `player_id` (chave privada mantida estritamente fora do Git/APK/Web), concedendo uso único de `+5.000` moedas na carteira permanente.
+  - **Menu Secreto do Desenvolvedor (Créditos — `v1.25.3`):** oculto dos jogadores comuns e aberto por `7` toques consecutivos sobre a versão (`VersionValue`); aceita senha fixa do desenvolvedor validada **100% offline via hash SHA-256 com salt** (sem senha em texto puro no repositório), concedendo **uso único de `+5.000` moedas** na carteira permanente por perfil (`dev_grant_redeemed` em `player_profile.json` + Web `localStorage`), sem interferir no ranking, vidas ou campanha.
   - **Balanceamento `CHEFE+` (`Scripts/boss_plus_controller.gd`):** exclusivamente em `CHEFE+`, dobra a vida dos 4 chefes (`9 → 18 HP`) e ativa regeneração gradual contínua (`1 HP` a cada `10s`) **apenas quando houver mascote ativo** (Kyra, Ignis, Boreal ou Astral); `0` regeneração jogando solo (`MASCOTE: NENHUM`); chefes normais da campanha seguem com `9 HP`.
   - **Ranking (`Scripts/ranking_client.gd`, `Scripts/ranking.gd`):** remoção do rótulo visual `[DEMO]` (metadado interno mantido), preservação de **Rikelme Moreira** (`02:22.000` — `00:43.0 / 00:31.0 / 01:08.0`) e inclusão de **Mr. Magoo** (`02:22.500` — `00:43.0 / 00:31.0 / 01:08.5`, `500 ms` atrás), mantendo ordenação dinâmica e exibição clara de milissegundos.
   - **Novo Conjunto de Ícones Android (`pastas/ui/icons/`):** clássico `192×192`, adaptativo foreground/background `432×432`, monocromático Android 13+ `432×432` e Play Store `512×512`.
