@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+const stompable: bool = false
+
 const GRAVITY: float = 870.0
 const HURT_DURATION: float = 0.22
 const BLOCK_DURATION: float = 0.26

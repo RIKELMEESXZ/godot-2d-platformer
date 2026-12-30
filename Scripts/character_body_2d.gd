@@ -314,6 +314,8 @@ func is_stomping_over(enemy: Node2D) -> bool:
 func try_stomp_enemy(enemy: Node2D) -> bool:
 	if not is_stomping_over(enemy):
 		return false
+	if enemy.is_in_group("boss") or enemy.get("stompable") == false:
+		return false
 	_stomp_seq_id += 1
 	_stomp_grace_timer = 0.16
 	velocity.y = STOMP_BOUNCE_VELOCITY

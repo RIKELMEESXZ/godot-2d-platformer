@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=4 uid="uid://bdv4lpvdggv3r"]
+[gd_scene load_steps=37 format=4 uid="uid://bdv4lpvdggv3r"]
 
 [ext_resource type="PackedScene" uid="uid://b7l4h8suro47" path="res://Scenes/character_body_2d.tscn" id="2_rgh2o"]
 [ext_resource type="PackedScene" uid="uid://csxsf5msxgv25" path="res://Scenes/spike.tscn" id="3_bmxlf"]
@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/crumbling_platform.tscn" id="24_crumb"]
 [ext_resource type="PackedScene" path="res://Scenes/breakable_wall.tscn" id="25_bwall"]
 [ext_resource type="PackedScene" path="res://Scenes/coin.tscn" id="26_coin"]
+[ext_resource type="PackedScene" path="res://Scenes/secret_portal.tscn" id="27_sportal"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pbw6q"]
 size = Vector2(128, 27)
@@ -274,6 +275,13 @@ position = Vector2(650, 310)
 [node name="BreakableWall1" parent="." instance=ExtResource("25_bwall")]
 position = Vector2(22, 256)
 secret_id = "secret_stage_1"
+
+[node name="SecretPortalLunar" parent="." instance=ExtResource("27_sportal")]
+position = Vector2(216, 250)
+portal_id = "cavern_to_lunar_1"
+target_scene = "res://Scenes/world2_stage1.tscn"
+target_world_id = "world_2"
+prompt_text = "[↑] PORTAL LUNAR"
 
 [node name="Coin1" parent="." instance=ExtResource("26_coin")]
 position = Vector2(128, 254)

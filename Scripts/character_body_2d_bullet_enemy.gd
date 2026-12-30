@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+const stompable: bool = false
+
 const BULLET = preload("uid://e7a1ybnnb5r3")
 const HEALTH_BAR_SCENE: PackedScene = preload("res://Scenes/enemy_health_bar.tscn")
 

@@ -237,10 +237,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 10
 
 [node name="Layout" type="HBoxContainer" parent="UI/Margin"]
 layout_mode = 2
@@ -284,7 +284,7 @@ size_flags_vertical = 3
 [node name="HintLabel" type="Label" parent="UI/Margin/Layout/BrandArea"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 0.9)
-text = "SETAS/AD: MOVER  |  Z: PULAR  |  X: ATACAR  |  SHIFT/C: DASH"
+text = "AD: MOVER | Z: PULO | X: ESPADA | V: ESCUDO | C: DASH"
 
 [node name="MenuPanel" type="PanelContainer" parent="UI/Margin/Layout"]
 custom_minimum_size = Vector2(176, 0)
@@ -293,7 +293,7 @@ size_flags_vertical = 4
 
 [node name="MenuButtons" type="VBoxContainer" parent="UI/Margin/Layout/MenuPanel"]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
 [node name="MenuHeader" type="Label" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
@@ -314,6 +314,11 @@ text = "JOGAR"
 visible = false
 layout_mode = 2
 text = "NOVO JOGO"
+
+[node name="worlds_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.52, 0.99, 1)
+text = "MUNDOS"
 
 [node name="christmas_btn" type="Button" parent="UI/Margin/Layout/MenuPanel/MenuButtons"]
 layout_mode = 2
@@ -412,6 +417,7 @@ autoplay = "reveal"
 
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/START_btn" to="." method="_on_start_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/new_game_btn" to="." method="_on_new_game_btn_pressed"]
+[connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/worlds_btn" to="." method="_on_worlds_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/christmas_btn" to="." method="_on_christmas_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/challenges_btn" to="." method="_on_challenges_btn_pressed"]
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/ranking_btn" to="." method="_on_ranking_btn_pressed"]

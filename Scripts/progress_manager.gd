@@ -438,8 +438,8 @@ func _show_achievement_toast(title: String) -> void:
 	panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	panel.offset_left = -128.0
 	panel.offset_right = 128.0
-	panel.offset_top = 34.0
-	panel.offset_bottom = 54.0
+	panel.offset_top = 56.0
+	panel.offset_bottom = 76.0
 	layer.add_child(panel)
 
 	var lbl := Label.new()
@@ -718,10 +718,6 @@ func activate_checkpoint(checkpoint_id: String, stage_id: String, spawn_pos: Vec
 
 
 func handle_player_death(player: Node, source_pos: Vector2 = Vector2.INF, allow_growth_absorb: bool = true) -> bool:
-	var active_scene := get_tree().current_scene if get_tree() else null
-	if active_scene != null and active_scene.has_method("handle_special_stage_death"):
-		active_scene.handle_special_stage_death(player)
-		return true
 	if get_tree().paused or _death_locked:
 		return false
 	if is_instance_valid(player) and player.has_method("is_invulnerable") and player.is_invulnerable():
@@ -738,8 +734,14 @@ func handle_player_death(player: Node, source_pos: Vector2 = Vector2.INF, allow_
 		if player.get("is_grown") == true:
 			player.absorb_hit_with_growth()
 			is_player_grown = false
-			save_progress()
+			if not is_practice_mode():
+				save_progress()
 			return false
+
+	var active_scene := get_tree().current_scene if get_tree() else null
+	if active_scene != null and active_scene.has_method("handle_special_stage_death"):
+		active_scene.handle_special_stage_death(player)
+		return true
 
 	_death_locked = true
 	lives = clampi(lives - 1, 0, MAX_LIVES)
