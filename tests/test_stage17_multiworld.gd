@@ -42,15 +42,15 @@ func _run() -> void:
 	pm.total_coins_lifetime = 0
 	pm.save_profile()
 
-	# 1. Versao oficial v1.17.0
+	# 1. Versao oficial sincronizada
 	var cfg_ver := str(ProjectSettings.get_setting("application/config/version", ""))
-	_check(GameProgress.GAME_VERSION == "1.17.0" and cfg_ver == "1.17.0",
-		"Versao oficial v1.17.0 sincronizada entre project.godot e GameProgress (%s)" % cfg_ver)
+	_check(GameProgress.GAME_VERSION == cfg_ver and not cfg_ver.is_empty(),
+		"Versao oficial sincronizada entre project.godot e GameProgress (%s)" % cfg_ver)
 
 	# 2. Menu Principal: botao MUNDOS presente e MenuPanel cabe em 640x320 sem corte
 	await _goto("res://Scenes/MainMenu.tscn")
-	var menu_panel := current_scene.get_node_or_null("UI/Margin/Layout/MenuPanel") as Control
-	var worlds_btn := current_scene.get_node_or_null("UI/Margin/Layout/MenuPanel/MenuButtons/worlds_btn") as Button
+	var menu_panel := current_scene.find_child("MenuPanel", true, false) as Control
+	var worlds_btn := current_scene.find_child("worlds_btn", true, false) as Button
 	_check(worlds_btn != null and worlds_btn.visible, "Botao MUNDOS presente e visivel no Menu Principal")
 	_check(menu_panel != null and menu_panel.size.y <= 316.0,
 		"MenuPanel com MUNDOS cabe em 640x320 (h=%.1f)" % (menu_panel.size.y if menu_panel else -1.0))
@@ -68,8 +68,8 @@ func _run() -> void:
 	_check(current_scene != null and current_scene.scene_file_path.ends_with("world_select.tscn"),
 		"Botao MUNDOS abre Scenes/world_select.tscn")
 	var playable_ids := WorldRegistry.get_playable_world_ids()
-	_check(playable_ids == ["world_1", "world_2"] and WorldRegistry.WORLDS.size() == 4,
-		"WorldRegistry registra 4 mundos (2 jogaveis + 2 Em Breve: %s)" % str(playable_ids))
+	_check(playable_ids == ["world_1", "world_2", "world_3", "world_4"] and WorldRegistry.WORLDS.size() == 4,
+		"WorldRegistry registra todos os 4 mundos jogaveis (%s)" % str(playable_ids))
 	var grid := current_scene.get_node_or_null("UI/Margin/RootVBox/WorldsGrid") as GridContainer
 	_check(grid != null and grid.get_child_count() == 4, "WorldSelect renderiza 4 cards de mundo")
 	if capture:
