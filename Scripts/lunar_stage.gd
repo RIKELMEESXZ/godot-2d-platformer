@@ -271,6 +271,17 @@ func _build_stage_3(tm: TileMapLayer) -> void:
 	_fill_ground(tm, 99, 120, 15, 23)
 	_goal_pos = Vector2(1832.0, 214.0)
 
+	# Portal Secreto ligando a Cidadela Estelar (2-3) ao Nucleo da Terra (Mundo 3)
+	var core_portal := SECRET_PORTAL_SCENE.instantiate()
+	core_portal.name = "SecretPortalCore"
+	core_portal.position = Vector2(150.0, 244.0)
+	core_portal.portal_id = "lunar_to_core_1"
+	core_portal.target_scene = "res://Scenes/world3_stage1.tscn"
+	core_portal.target_world_id = "world_3"
+	core_portal.prompt_text = "[↑] PORTAL DO NÚCLEO"
+	core_portal.portal_color = Color("#f97316")
+	add_child(core_portal)
+
 	for cx: float in [356.0, 1420.0]:
 		var cp := CRUMBLING_SCENE.instantiate()
 		cp.position = Vector2(cx, 224.0)

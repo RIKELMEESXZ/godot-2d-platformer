@@ -10,6 +10,10 @@ const BGM_STAGE_3: AudioStreamWAV = preload("res://pastas/audio/bgm_stage3_depth
 const BGM_BOSS: AudioStreamWAV = preload("res://pastas/audio/bgm_boss.wav")
 const BGM_WORLD2_LUNAR: AudioStreamWAV = preload("res://pastas/audio/bgm_world2_lunar.wav")
 const BGM_WORLD2_BOSS: AudioStreamWAV = preload("res://pastas/audio/bgm_world2_boss.wav")
+const BGM_WORLD3_CORE: AudioStreamWAV = preload("res://pastas/audio/bgm_world3_core.wav")
+const BGM_WORLD3_BOSS: AudioStreamWAV = preload("res://pastas/audio/bgm_world3_boss.wav")
+const BGM_WORLD4_AQUATIC: AudioStreamWAV = preload("res://pastas/audio/bgm_world4_aquatic.wav")
+const BGM_WORLD4_BOSS: AudioStreamWAV = preload("res://pastas/audio/bgm_world4_boss.wav")
 
 const BASE_MUSIC_DB: float = -12.0
 const FADE_DURATION: float = 0.42
@@ -113,8 +117,26 @@ func _resolve_track_id(scene_path: String) -> String:
 		return "boss"
 	if scene_path.ends_with("world2_boss_arena.tscn"):
 		return "world2_boss"
-	if scene_path.contains("world2_stage") or scene_path.ends_with("procedural_stage.tscn"):
+	if scene_path.contains("world2_stage"):
 		return "world2_lunar"
+	if scene_path.ends_with("world3_boss_arena.tscn"):
+		return "world3_boss"
+	if scene_path.contains("world3_stage"):
+		return "world3_core"
+	if scene_path.ends_with("world4_boss_arena.tscn"):
+		return "world4_boss"
+	if scene_path.contains("world4_stage"):
+		return "world4_aquatic"
+	if scene_path.ends_with("procedural_stage.tscn"):
+		const ProcScript = preload("res://Scripts/procedural_stage.gd")
+		var pb: String = ProcScript.requested_biome
+		if pb == "lunar":
+			return "world2_lunar"
+		if pb == "core":
+			return "world3_core"
+		if pb == "aquatic":
+			return "world4_aquatic"
+		return "stage_1"
 	if scene_path.ends_with("MainMenu.tscn") or scene_path.ends_with("options_menu.tscn") or scene_path.ends_with("ranking.tscn") or scene_path.ends_with("titlescream.tscn") or scene_path.ends_with("stage_select.tscn") or scene_path.ends_with("world_select.tscn"):
 		return "menu"
 	return ""
@@ -137,6 +159,14 @@ func _get_stream_for_id(track_id: String) -> AudioStreamWAV:
 			src = BGM_WORLD2_LUNAR
 		"world2_boss":
 			src = BGM_WORLD2_BOSS
+		"world3_core":
+			src = BGM_WORLD3_CORE
+		"world3_boss":
+			src = BGM_WORLD3_BOSS
+		"world4_aquatic":
+			src = BGM_WORLD4_AQUATIC
+		"world4_boss":
+			src = BGM_WORLD4_BOSS
 		_:
 			return null
 	if src == null:

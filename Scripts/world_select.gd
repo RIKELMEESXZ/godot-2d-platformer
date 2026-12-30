@@ -113,11 +113,14 @@ func _build_world_cards() -> void:
 				btn_row.add_child(ab)
 
 			var status := Label.new()
-			if str(w["id"]) == "world_2" and pm != null and "lunar_conqueror" in pm.world_badges:
-				status.text = "STATUS: CONQUISTADO [CONQUISTADOR LUNAR]"
+			var b_id: String = str(w.get("badge_id", ""))
+			var b_title: String = str(w.get("badge_title", ""))
+			var conquered := pm != null and ((not b_id.is_empty() and b_id in pm.world_badges) or (b_id == "sanctuary_victor" and pm.is_achievement_unlocked("sanctuary_victor")))
+			if conquered:
+				status.text = "CONQUISTADO [%s]" % b_title
 				status.add_theme_color_override("font_color", Color("#3ddc84"))
 			else:
-				status.text = "STATUS: JOGÁVEL (3 FASES + CHEFE)"
+				status.text = "JOGÁVEL (3 FASES + ARENA)"
 				status.add_theme_color_override("font_color", Color("#7dd3fc"))
 			vbox.add_child(status)
 		else:
@@ -149,6 +152,18 @@ func _on_proc_cavern_btn_pressed() -> void:
 func _on_proc_lunar_btn_pressed() -> void:
 	const ProcScript = preload("res://Scripts/procedural_stage.gd")
 	ProcScript.configure_next_run(0, "lunar")
+	get_tree().change_scene_to_file("res://Scenes/procedural_stage.tscn")
+
+
+func _on_proc_core_btn_pressed() -> void:
+	const ProcScript = preload("res://Scripts/procedural_stage.gd")
+	ProcScript.configure_next_run(0, "core")
+	get_tree().change_scene_to_file("res://Scenes/procedural_stage.tscn")
+
+
+func _on_proc_aquatic_btn_pressed() -> void:
+	const ProcScript = preload("res://Scripts/procedural_stage.gd")
+	ProcScript.configure_next_run(0, "aquatic")
 	get_tree().change_scene_to_file("res://Scenes/procedural_stage.tscn")
 
 
