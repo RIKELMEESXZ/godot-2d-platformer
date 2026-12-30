@@ -27,6 +27,18 @@ Acesse a versão Web diretamente pelo navegador (sem instalação), com suporte 
 
 ---
 
+## Novidades — Etapa 16 (`v1.16.0` — Créditos, Versão Oficial e Polimento Mobile)
+
+- **Tela de Créditos Reformulada ([Scenes/titlescream.tscn](Scenes/titlescream.tscn)):** identidade retrô preservada exibindo **Desenvolvedor: `RK7 TTS`**, campos de nomes de equipe/colaboradores organizados em branco para preenchimento futuro, atribuição CC BY 3.0 do mascote Android e a **versão oficial `v1.16.0`** alimentada diretamente pela constante única `GameProgress.GAME_VERSION` (`project.godot` + `Scripts/progress_manager.gd`).
+- **Correção de Sobreposição Mobile no Shell Web (`web/index_shell.html`):** posicionamento geométrico responsivo do botão `TELA CHEIA`, que se posiciona automaticamente na faixa inferior em telas com margem vertical (`1280×720`, `1920×1080`, `720×1280`, `1024×768`) e muda para ícone compacto na faixa lateral direita fora do canvas em telas largas `>= 2:1` (como `844×390` e `1680×720`), eliminando a sobreposição sobre o botão `VOLTAR`.
+- **Isolamento Completo da Revanche do Senhor do Santuário:** iniciar, perder todas as vidas ou vencer a Revanche nunca desbloqueia a Fase 2 ou Fase 3, nunca apaga o save oficial e nunca altera o ranking da campanha — preservando o recorde próprio da Revanche e conquistas legítimas.
+
+| Tela de Créditos (`v1.16.0` — `RK7 TTS`) | Desafios com Isolamento da Revanche |
+| :---: | :---: |
+| ![Tela de Créditos v1.16.0](docs/images/tela_creditos.png) | ![Desafios e Conquistas](docs/images/desafios_conquistas.png) |
+
+---
+
 ## Novidades — Etapa 15 (Evolução de Gameplay, Áudio Dinâmico e Desafios)
 
 - **Dash Energético & Sobrecarga de Cristais:** novo impulso horizontal (`Shift` / `C` no teclado ou botão virtual `⚡` no touchscreen) com rastro luminoso, invulnerabilidade tática e barra de recarga integrada à HUD. Os **24 Cristais Energéticos** agora aceleram a recarga do Dash (de `0,85 s` até `0,55 s`) e, a partir de 4 cristais, desbloqueiam o **Golpe Sobrecarregado** logo após o Dash (dano ampliado contra inimigos comuns, preservando exatamente o balanceamento de `9 HP` do chefe final).
@@ -228,7 +240,9 @@ Os controles virtuais em pixel art aparecem automaticamente em dispositivos com 
 
 ## Créditos e Licenças
 
-Os créditos completos da equipe envolvida no desenvolvimento estão preservados integralmente dentro do jogo e podem ser acessados pelo botão **CRÉDITOS** no Menu Principal (`Scenes/titlescream.tscn` / `pastas/letras.png`).
+- **Desenvolvedor:** **RK7 TTS**
+- **Versão atual:** `v1.16.0` *(exibida diretamente na tela **CRÉDITOS** dentro do jogo via `GameProgress.GAME_VERSION`)*
+- A tela de créditos interna (`Scenes/titlescream.tscn`) está organizada para futuras atribuições de equipe/colaboradores, preservando o recurso original `pastas/letras.png` no repositório.
 
 ### Atribuição do Mascote Android (CC BY 3.0)
 
