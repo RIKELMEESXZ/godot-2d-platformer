@@ -23,7 +23,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/ground_patroller.tscn" id="21_gp"]
 [ext_resource type="PackedScene" path="res://Scenes/flying_enemy.tscn" id="22_fe"]
 [ext_resource type="PackedScene" uid="uid://c9e7crys4l2st9" path="res://Scenes/energy_crystal.tscn" id="23_cry"]
-[ext_resource type="PackedScene" path="res://Scenes/crumbling_platform.tscn" id="24_crumb"]
 [ext_resource type="PackedScene" path="res://Scenes/breakable_wall.tscn" id="25_bwall"]
 [ext_resource type="PackedScene" path="res://Scenes/shielded_sentinel.tscn" id="26_ss"]
 
@@ -278,12 +277,6 @@ stage_id = "stage_3"
 position = Vector2(2424, 238)
 crystal_id = "stage_3_c8"
 stage_id = "stage_3"
-
-[node name="CrumblingPlatform1" parent="." instance=ExtResource("24_crumb")]
-position = Vector2(1110, 220)
-
-[node name="CrumblingPlatform2" parent="." instance=ExtResource("24_crumb")]
-position = Vector2(1790, 230)
 
 [node name="BreakableWall3" parent="." instance=ExtResource("25_bwall")]
 position = Vector2(40, 256)

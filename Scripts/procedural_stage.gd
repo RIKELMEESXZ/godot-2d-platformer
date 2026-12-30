@@ -1,15 +1,23 @@
 extends Node2D
 
 const LUNAR_TILESET_TEX: Texture2D = preload("res://pastas/lunar/lunar_tileset.png")
+const CORE_TILESET_TEX: Texture2D = preload("res://pastas/core/core_tileset.png")
+const AQUATIC_TILESET_TEX: Texture2D = preload("res://pastas/aquatic/aquatic_tileset.png")
 const XMAS_TILESET_TEX: Texture2D = preload("res://pastas/christmas/xmas_tileset.png")
 const CAVERN_SKY_TEX: Texture2D = preload("res://pastas/underground/bg_cavern_far.png")
 const LUNAR_SKY_TEX: Texture2D = preload("res://pastas/lunar/bg_lunar_sky.png")
+const CORE_SKY_TEX: Texture2D = preload("res://pastas/core/bg_core_sky.png")
+const AQUATIC_SKY_TEX: Texture2D = preload("res://pastas/aquatic/bg_aquatic_sky.png")
 const COIN_SCENE: PackedScene = preload("res://Scenes/coin.tscn")
 const JUMP_PAD_SCENE: PackedScene = preload("res://Scenes/jump_pad.tscn")
 const GROUND_PATROLLER_SCENE: PackedScene = preload("res://Scenes/ground_patroller.tscn")
 const FLYING_ENEMY_SCENE: PackedScene = preload("res://Scenes/flying_enemy.tscn")
 const LUNAR_JUMPER_SCENE: PackedScene = preload("res://Scenes/lunar_jumper.tscn")
 const LUNAR_DRONE_SCENE: PackedScene = preload("res://Scenes/lunar_drone.tscn")
+const MAGMA_CRAWLER_SCENE: PackedScene = preload("res://Scenes/magma_crawler.tscn")
+const EMBER_WISP_SCENE: PackedScene = preload("res://Scenes/ember_wisp.tscn")
+const CORAL_CRAB_SCENE: PackedScene = preload("res://Scenes/coral_crab.tscn")
+const ABYSSAL_JELLY_SCENE: PackedScene = preload("res://Scenes/abyssal_jelly.tscn")
 
 static var requested_seed: int = 0
 static var requested_biome: String = "cavern"
@@ -39,7 +47,7 @@ var _overlay: CanvasLayer = null
 
 static func configure_next_run(new_seed: int, new_biome: String = "cavern") -> void:
 	requested_seed = new_seed
-	requested_biome = new_biome if new_biome in ["cavern", "lunar"] else "cavern"
+	requested_biome = new_biome if new_biome in ["cavern", "lunar", "core", "aquatic"] else "cavern"
 
 
 func _ready() -> void:
@@ -66,7 +74,8 @@ func _ready() -> void:
 	if is_instance_valid(player):
 		player.global_position = SPAWN_POS
 		player.scale = Vector2(2.0, 2.0)
-		player.gravity_scale = 0.56 if active_biome == "lunar" else 1.0
+		player.water_mode = (active_biome == "aquatic")
+		player.gravity_scale = 0.24 if active_biome == "aquatic" else (0.56 if active_biome == "lunar" else 1.0)
 	_update_hud()
 
 
@@ -95,8 +104,18 @@ func _on_coins_changed(_new_val: int) -> void:
 
 func _apply_biome_visuals() -> void:
 	if bg_sprite:
-		bg_sprite.texture = LUNAR_SKY_TEX if active_biome == "lunar" else CAVERN_SKY_TEX
-		bg_sprite.modulate = Color(1.0, 1.0, 1.0, 1.0) if active_biome == "lunar" else Color(0.86, 0.92, 1.0, 1.0)
+		if active_biome == "lunar":
+			bg_sprite.texture = LUNAR_SKY_TEX
+			bg_sprite.modulate = Color.WHITE
+		elif active_biome == "core":
+			bg_sprite.texture = CORE_SKY_TEX
+			bg_sprite.modulate = Color.WHITE
+		elif active_biome == "aquatic":
+			bg_sprite.texture = AQUATIC_SKY_TEX
+			bg_sprite.modulate = Color.WHITE
+		else:
+			bg_sprite.texture = CAVERN_SKY_TEX
+			bg_sprite.modulate = Color(0.86, 0.92, 1.0, 1.0)
 
 
 func _generate_deterministic_stage(seed_val: int, biome_id: String) -> void:
@@ -116,7 +135,14 @@ func _generate_deterministic_stage(seed_val: int, biome_id: String) -> void:
 	ts.set_physics_layer_collision_mask(0, 0)
 
 	var atlas := TileSetAtlasSource.new()
-	atlas.texture = LUNAR_TILESET_TEX if biome_id == "lunar" else XMAS_TILESET_TEX
+	if biome_id == "lunar":
+		atlas.texture = LUNAR_TILESET_TEX
+	elif biome_id == "core":
+		atlas.texture = CORE_TILESET_TEX
+	elif biome_id == "aquatic":
+		atlas.texture = AQUATIC_TILESET_TEX
+	else:
+		atlas.texture = XMAS_TILESET_TEX
 	atlas.texture_region_size = Vector2i(16, 16)
 	ts.add_source(atlas, 0)
 
@@ -142,15 +168,24 @@ func _generate_deterministic_stage(seed_val: int, biome_id: String) -> void:
 	var enemy_count: int = 0
 	var sig_parts: Array[String] = ["seed=%d" % seed_val, "biome=%s" % biome_id]
 
-	# 5 modulos validados garantindo saltos <= 4 tiles e degraus <= 3 tiles (sempre completavel!)
-	var module_pool: Array[String] = ["bridge_arc", "safe_gap", "twin_ledges", "enemy_arena", "jump_pad_climb", "coin_run"]
-	for seg_idx: int in range(5):
-		var m_name: String = module_pool[rng.randi_range(0, module_pool.size() - 1)]
+	# 6 modulos com dificuldade progressiva e alcova secreta bonus alcancavel (saltos <= 3 tiles, degraus <= 3 tiles)
+	var early_pool: Array[String] = ["coin_run", "bridge_arc", "safe_gap"]
+	var late_pool: Array[String] = ["bridge_arc", "safe_gap", "twin_ledges", "enemy_arena", "jump_pad_climb", "secret_bonus"]
+	for seg_idx: int in range(6):
+		var pool: Array[String] = early_pool if seg_idx < 2 else late_pool
+		var m_name: String = pool[rng.randi_range(0, pool.size() - 1)]
 		generated_modules.append(m_name)
 		var next_y := clampi(cur_y + rng.randi_range(-1, 1), 14, 18)
 		sig_parts.append("%d:%s@%d,%d" % [seg_idx, m_name, cursor_x, next_y])
 
 		match m_name:
+			"secret_bonus":
+				_fill_ground(tm, cursor_x, cursor_x + 15, next_y, 23)
+				_fill_bridge(tm, cursor_x + 3, cursor_x + 12, next_y - 3)
+				for ci: int in range(5):
+					_spawn_coin(Vector2(float(cursor_x + 4 + ci * 2) * 16.0, float(next_y - 4) * 16.0), "proc_%d_%d" % [seed_val, coin_count])
+					coin_count += 1
+				cursor_x += 16
 			"bridge_arc":
 				_fill_ground(tm, cursor_x, cursor_x + 15, next_y, 23)
 				_fill_bridge(tm, cursor_x + 4, cursor_x + 11, next_y - 3)
@@ -248,6 +283,10 @@ func _spawn_biome_enemy(biome_id: String, pos: Vector2, flying: bool) -> void:
 	var scene: PackedScene = null
 	if biome_id == "lunar":
 		scene = LUNAR_DRONE_SCENE if flying else LUNAR_JUMPER_SCENE
+	elif biome_id == "core":
+		scene = EMBER_WISP_SCENE if flying else MAGMA_CRAWLER_SCENE
+	elif biome_id == "aquatic":
+		scene = ABYSSAL_JELLY_SCENE if flying else CORAL_CRAB_SCENE
 	else:
 		scene = FLYING_ENEMY_SCENE if flying else GROUND_PATROLLER_SCENE
 	var e := scene.instantiate()
@@ -299,7 +338,13 @@ func complete_procedural_stage() -> void:
 func _update_hud() -> void:
 	var pm := GameProgress.current
 	var cur_coins := pm.coins if pm else 0
-	var bname := "LUNAR" if active_biome == "lunar" else "CAVERNA"
+	var bname := "CAVERNA"
+	if active_biome == "lunar":
+		bname = "LUNAR"
+	elif active_biome == "core":
+		bname = "NÚCLEO"
+	elif active_biome == "aquatic":
+		bname = "AQUÁTICO"
 	if seed_label:
 		seed_label.text = "ALEATÓRIA #%d - %s" % [active_seed, bname]
 	if lives_label:
@@ -374,10 +419,12 @@ func _show_completion_overlay() -> void:
 	)
 	row.add_child(new_btn)
 
+	var next_biomes := {"cavern": "lunar", "lunar": "core", "core": "aquatic", "aquatic": "cavern"}
+	var next_b: String = str(next_biomes.get(active_biome, "cavern"))
 	var bio_btn := Button.new()
-	bio_btn.text = "BIOMA: %s" % ("CAVERNA" if active_biome == "lunar" else "LUNAR")
+	bio_btn.text = "PRÓX. BIOMA"
 	bio_btn.pressed.connect(func() -> void:
-		configure_next_run(0, "cavern" if active_biome == "lunar" else "lunar")
+		configure_next_run(0, next_b)
 		get_tree().reload_current_scene()
 	)
 	row.add_child(bio_btn)

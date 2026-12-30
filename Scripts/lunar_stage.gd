@@ -3,7 +3,6 @@ extends Node2D
 const LUNAR_TILESET_TEX: Texture2D = preload("res://pastas/lunar/lunar_tileset.png")
 const LIGHT_GLOW_TEX: Texture2D = preload("res://pastas/underground/modern/light_glow_soft.png")
 const COIN_SCENE: PackedScene = preload("res://Scenes/coin.tscn")
-const CRUMBLING_SCENE: PackedScene = preload("res://Scenes/crumbling_platform.tscn")
 const JUMP_PAD_SCENE: PackedScene = preload("res://Scenes/jump_pad.tscn")
 const LUNAR_DRONE_SCENE: PackedScene = preload("res://Scenes/lunar_drone.tscn")
 const LUNAR_JUMPER_SCENE: PackedScene = preload("res://Scenes/lunar_jumper.tscn")
@@ -173,14 +172,14 @@ func _build_stage_1(tm: TileMapLayer) -> void:
 	_fill_ground(tm, 103, 120, 16, 23)
 	_goal_pos = Vector2(1832.0, 230.0)
 
-	# Portal Secreto de retorno a Caverna Azul (Fase 1)
+	# Portal Secreto de retorno a Caverna Azul (Fase 1) sobre a ponte elevada natural
 	var back_portal := SECRET_PORTAL_SCENE.instantiate()
 	back_portal.name = "ReturnSecretPortal"
-	back_portal.position = Vector2(146.0, 244.0)
+	back_portal.position = Vector2(216.0, 186.0)
 	back_portal.portal_id = "lunar_to_cavern_1"
 	back_portal.target_scene = "res://Scenes/Main.tscn"
 	back_portal.target_world_id = "world_1"
-	back_portal.prompt_text = "[↑] VOLTAR À CAVERNA"
+	back_portal.prompt_text = "[W/CIMA] VOLTAR À CAVERNA"
 	back_portal.portal_color = Color("#38bdf8")
 	add_child(back_portal)
 
@@ -205,24 +204,21 @@ func _build_stage_1(tm: TileMapLayer) -> void:
 
 
 func _build_stage_2(tm: TileMapLayer) -> void:
-	# 2-2 Plataformas Orbitais: travessia aerea com plataformas frageis, jump pads e drones
+	# 2-2 Plataformas Orbitais: travessia aerea com pontes solidas lunares, jump pads e drones
 	_fill_ground(tm, 1, 16, 17, 23)
 	_fill_bridge(tm, 19, 24, 15)
+	_fill_bridge(tm, 25, 27, 14)
 	_fill_bridge(tm, 28, 33, 12)
 	_fill_ground(tm, 37, 50, 17, 23)
 	_fill_bridge(tm, 54, 59, 14)
+	_fill_bridge(tm, 60, 62, 13)
 	_fill_bridge(tm, 63, 68, 11)
 	_fill_ground(tm, 72, 86, 16, 23)
 	_fill_bridge(tm, 90, 95, 13)
+	_fill_bridge(tm, 96, 98, 12)
 	_fill_bridge(tm, 99, 104, 11)
 	_fill_ground(tm, 108, 120, 15, 23)
 	_goal_pos = Vector2(1832.0, 214.0)
-
-	# Plataformas frageis orbitais
-	for cx: float in [424.0, 984.0, 1528.0]:
-		var cp := CRUMBLING_SCENE.instantiate()
-		cp.position = Vector2(cx, 230.0)
-		add_child(cp)
 
 	var jp := JUMP_PAD_SCENE.instantiate()
 	jp.position = Vector2(736.0, 264.0)
@@ -252,6 +248,7 @@ func _build_stage_3(tm: TileMapLayer) -> void:
 	_fill_ground(tm, 1, 18, 17, 23)
 	_fill_ground(tm, 19, 25, 20, 23)
 	_place_lunar_spikes(tm, 19, 25, 19)
+	_fill_bridge(tm, 21, 24, 14)
 	_fill_ground(tm, 26, 44, 16, 23)
 	_fill_bridge(tm, 30, 38, 11)
 
@@ -265,16 +262,22 @@ func _build_stage_3(tm: TileMapLayer) -> void:
 
 	_fill_ground(tm, 81, 98, 21, 23)
 	_place_lunar_spikes(tm, 81, 98, 20)
-	_fill_bridge(tm, 83, 87, 15)
+	_fill_bridge(tm, 83, 89, 15)
 	_fill_bridge(tm, 90, 94, 12)
 
 	_fill_ground(tm, 99, 120, 15, 23)
 	_goal_pos = Vector2(1832.0, 214.0)
 
-	for cx: float in [356.0, 1420.0]:
-		var cp := CRUMBLING_SCENE.instantiate()
-		cp.position = Vector2(cx, 224.0)
-		add_child(cp)
+	# Portal Secreto ligando a Cidadela Estelar (2-3) ao Nucleo da Terra (Mundo 3) sobre a ponte elevada natural
+	var core_portal := SECRET_PORTAL_SCENE.instantiate()
+	core_portal.name = "SecretPortalCore"
+	core_portal.position = Vector2(544.0, 154.0)
+	core_portal.portal_id = "lunar_to_core_1"
+	core_portal.target_scene = "res://Scenes/world3_stage1.tscn"
+	core_portal.target_world_id = "world_3"
+	core_portal.prompt_text = "[W/CIMA] PORTAL DO NÚCLEO"
+	core_portal.portal_color = Color("#f97316")
+	add_child(core_portal)
 
 	var coin_positions: Array[Vector2] = [
 		Vector2(204, 248), Vector2(228, 248), Vector2(512, 154), Vector2(536, 154), Vector2(560, 154),

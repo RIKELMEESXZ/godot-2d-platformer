@@ -30,6 +30,9 @@ const SHIELD_BREAK_COOLDOWN: float = 1.20
 const STOMP_BOUNCE_VELOCITY: float = -215.0
 
 @export var gravity_scale: float = 1.0
+@export var jump_height_scale: float = 1.0
+@export var jump_cut_override: float = -1.0
+@export var water_mode: bool = false
 
 var look_dir: Vector2 = Vector2.RIGHT
 
@@ -134,8 +137,10 @@ func _physics_process(delta: float) -> void:
 	_update_shield(delta)
 
 	var x_input: float = Input.get_axis("ui_left", "ui_right")
-	var move_cap := MAX_SPEED * (0.45 if _shield_active else 1.0)
-	var velocity_weight_x: float = 1.0 - exp(-(ACCELERATION if x_input else FRICTION) * delta)
+	var move_cap := MAX_SPEED * (0.45 if _shield_active else (0.78 if water_mode else 1.0))
+	var accel_rate := (ACCELERATION * 0.65) if water_mode else ACCELERATION
+	var fric_rate := (FRICTION * 0.55) if water_mode else FRICTION
+	var velocity_weight_x: float = 1.0 - exp(-(accel_rate if x_input else fric_rate) * delta)
 	velocity.x = lerp(velocity.x, x_input * move_cap, velocity_weight_x)
 
 	if x_input:
@@ -164,6 +169,25 @@ func _physics_process(delta: float) -> void:
 		_animation(_dash_dir)
 		return
 
+	if water_mode:
+		# Fisica subaquatica (Mundo 4 - Reino Aquatico): flutuabilidade, nado livre e mergulho controlado
+		if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_up"):
+			velocity.y = -156.0
+			CombatVFX.play_jump_sfx(self)
+		elif Input.is_action_pressed("ui_up") and velocity.y > -96.0:
+			velocity.y = move_toward(velocity.y, -96.0, 260.0 * delta)
+		elif Input.is_action_pressed("ui_down"):
+			velocity.y = move_toward(velocity.y, 130.0, 280.0 * delta)
+		else:
+			velocity.y += (GRAVITY * gravity_scale) * delta
+			velocity.y = minf(velocity.y, 92.0)
+		velocity.x += conveyor_velocity
+		velocity += wind_velocity * 60.0 * delta
+		move_and_slide()
+		_attack_logic(delta)
+		_animation(x_input)
+		return
+
 	# Coyote Time e Jump Buffer (preservando forca/altura maxima original do pulo)
 	if is_on_floor():
 		_coyote_timer = COYOTE_TIME
@@ -176,14 +200,15 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
 
 	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
-		velocity.y = JUMP_HEIGHT
+		velocity.y = JUMP_HEIGHT * jump_height_scale
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
 		CombatVFX.play_jump_sfx(self)
 
 	# Controle variavel da altura do pulo ao soltar o botao durante a subida
+	var cut_mult := jump_cut_override if jump_cut_override > 0.0 else JUMP_CUT_MULTIPLIER
 	if (Input.is_action_just_released("jump") or Input.is_action_just_released("ui_up")) and velocity.y < -100.0:
-		velocity.y *= JUMP_CUT_MULTIPLIER
+		velocity.y *= cut_mult
 
 	velocity.y += (GRAVITY * gravity_scale) * delta if wind_velocity.y == 0.0 else 0.0
 	velocity.x += conveyor_velocity

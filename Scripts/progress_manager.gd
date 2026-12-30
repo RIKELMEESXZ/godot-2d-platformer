@@ -22,7 +22,7 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.17.0"
+const GAME_VERSION: String = "1.24.0"
 const MAX_LIVES: int = 5
 const COINS_PER_EXTRA_LIFE: int = 100
 const COINS_FOR_GROWTH: int = 15
@@ -111,7 +111,7 @@ var last_known_rank: int = 0
 var pending_submission: Dictionary = {}
 var unlocked_achievements: Array[String] = []
 var unlocked_stages_ever: Array[String] = ["stage_1"]
-var unlocked_worlds: Array[String] = ["world_1", "world_2"]
+var unlocked_worlds: Array[String] = ["world_1", "world_2", "world_3", "world_4"]
 var completed_world_stages: Array[String] = []
 var world_best_times_ms: Dictionary = {}
 var world_badges: Array[String] = []
@@ -344,26 +344,57 @@ func start_practice_stage(stage_id: String) -> String:
 	return stage_data["scene_path"]
 
 
-func start_boss_rematch() -> String:
+func start_practice_world_stage(world_id: String, stage_key: String, scene_path: String) -> String:
+	if world_id == "world_1" and STAGES.has(stage_key):
+		return start_practice_stage(stage_key)
+	practice_mode = "stage_select"
+	lives = MAX_LIVES
+	_death_locked = false
+	_timer_running = false
+	_timer_finished = false
+	lives_changed.emit(lives)
+	return scene_path
+
+
+func start_boss_rematch(world_id: String = "world_1") -> String:
 	practice_mode = "boss_rematch"
 	lives = MAX_LIVES
-	current_stage_id = "stage_3"
-	current_checkpoint_id = "stage_3_start"
-	respawn_position = Vector2(104.0, 252.0)
 	_death_locked = false
 	_timer_running = false
 	_timer_finished = false
 	_rematch_start_msec = Time.get_ticks_msec()
 	lives_changed.emit(lives)
-	return "res://Scenes/sanctuary_boss_arena.tscn"
+	match world_id:
+		"world_2":
+			return "res://Scenes/world2_boss_arena.tscn"
+		"world_3":
+			return "res://Scenes/world3_boss_arena.tscn"
+		"world_4":
+			return "res://Scenes/world4_boss_arena.tscn"
+		_:
+			current_stage_id = "stage_3"
+			current_checkpoint_id = "stage_3_start"
+			respawn_position = Vector2(104.0, 252.0)
+			return "res://Scenes/sanctuary_boss_arena.tscn"
 
 
-func finish_boss_rematch() -> int:
+func finish_boss_rematch(world_id: String = "world_1") -> int:
 	var elapsed := maxi(1, Time.get_ticks_msec() - _rematch_start_msec)
-	if best_boss_rematch_ms <= 0 or elapsed < best_boss_rematch_ms:
-		best_boss_rematch_ms = elapsed
-		save_profile()
+	if world_id == "world_1":
+		if best_boss_rematch_ms <= 0 or elapsed < best_boss_rematch_ms:
+			best_boss_rematch_ms = elapsed
+	var rk := "rematch_" + world_id
+	var prev := int(world_best_times_ms.get(rk, 0))
+	if prev <= 0 or elapsed < prev:
+		world_best_times_ms[rk] = elapsed
+	save_profile()
 	return elapsed
+
+
+func get_boss_rematch_best_ms(world_id: String = "world_1") -> int:
+	if world_id == "world_1":
+		return maxi(best_boss_rematch_ms, int(world_best_times_ms.get("rematch_world_1", 0)))
+	return int(world_best_times_ms.get("rematch_" + world_id, 0))
 
 
 func exit_practice_mode() -> void:
@@ -657,7 +688,7 @@ func is_world_stage_unlocked(world_id: String, stage_index: int) -> bool:
 
 
 func complete_world_stage(stage_key: String, elapsed_ms: int = 0) -> void:
-	if stage_key.is_empty():
+	if stage_key.is_empty() or is_practice_mode():
 		return
 	if stage_key not in completed_world_stages:
 		completed_world_stages.append(stage_key)
@@ -667,6 +698,12 @@ func complete_world_stage(stage_key: String, elapsed_ms: int = 0) -> void:
 			world_best_times_ms[stage_key] = elapsed_ms
 	if stage_key == "world_2_boss":
 		award_world_badge("lunar_conqueror")
+		unlock_world("world_3")
+	elif stage_key == "world_3_boss":
+		award_world_badge("core_master")
+		unlock_world("world_4")
+	elif stage_key == "world_4_boss":
+		award_world_badge("abyss_master")
 	save_profile()
 
 
@@ -677,6 +714,8 @@ func award_world_badge(badge_id: String) -> bool:
 	save_profile()
 	var titles := {
 		"lunar_conqueror": "CONQUISTADOR LUNAR",
+		"core_master": "SENHOR DO MAGMA",
+		"abyss_master": "MESTRE DOS ABISMOS",
 		"coin_tycoon": "COLECIONADOR DE MOEDAS",
 		"secret_traveler": "VIAJANTE DE PORTAIS",
 	}
@@ -1036,9 +1075,9 @@ func load_profile(custom_path: String = PROFILE_PATH) -> bool:
 			if not sc_str.is_empty() and sc_str not in secrets_found:
 				secrets_found.append(sc_str)
 	best_boss_rematch_ms = maxi(0, int(dict.get("best_boss_rematch_ms", 0)))
-	unlocked_worlds = ["world_1", "world_2"]
+	unlocked_worlds = ["world_1", "world_2", "world_3", "world_4"]
 	var raw_uw = dict.get("unlocked_worlds", [])
-	if typeof(raw_uw) == TYPE_ARRAY:
+	if typeof(raw_uw) == TYPE_ARRAY and not raw_uw.is_empty():
 		for w in raw_uw:
 			var ws := str(w).strip_edges()
 			if not ws.is_empty() and ws not in unlocked_worlds:

@@ -1,0 +1,46 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://Scripts/world4_boss_arena.gd" id="1_arena"]
+[ext_resource type="PackedScene" uid="uid://b7l4h8suro47" path="res://Scenes/character_body_2d.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://Scenes/abyssal_leviathan.tscn" id="3_boss"]
+[ext_resource type="PackedScene" uid="uid://b12b0sshud001" path="res://Scenes/boss_hud.tscn" id="4_bhud"]
+[ext_resource type="PackedScene" uid="uid://d6p4u5e2pmenu" path="res://Scenes/pause_menu.tscn" id="5_pause"]
+[ext_resource type="PackedScene" uid="uid://c7t0uchctrls8" path="res://Scenes/touch_controls.tscn" id="6_touch"]
+[ext_resource type="Texture2D" path="res://pastas/aquatic/bg_aquatic_sky.png" id="7_sky"]
+[ext_resource type="Texture2D" path="res://pastas/aquatic/bg_aquatic_far.png" id="8_far"]
+
+[node name="World4BossArena" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_arena")
+
+[node name="AmbientTint" type="CanvasModulate" parent="."]
+color = Color(0.82, 0.94, 1.0, 1.0)
+
+[node name="SkySprite" type="Sprite2D" parent="."]
+z_index = -10
+scale = Vector2(2, 2)
+texture = ExtResource("7_sky")
+centered = false
+
+[node name="FarSprite" type="Sprite2D" parent="."]
+z_index = -8
+scale = Vector2(2, 2)
+texture = ExtResource("8_far")
+centered = false
+
+[node name="ArenaCamera" type="Camera2D" parent="."]
+position = Vector2(320, 160)
+
+[node name="CharacterBody2D" parent="." instance=ExtResource("2_player")]
+position = Vector2(96, 210)
+scale = Vector2(1.65, 1.65)
+slide_on_ceiling = false
+
+[node name="AbyssalLeviathan" parent="." instance=ExtResource("3_boss")]
+position = Vector2(490, 150)
+
+[node name="BossHUD" parent="." instance=ExtResource("4_bhud")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("5_pause")]
+
+[node name="TouchControls" parent="." instance=ExtResource("6_touch")]

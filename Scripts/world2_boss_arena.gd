@@ -61,7 +61,16 @@ func handle_special_stage_death(body: Node, source_pos: Vector2 = Vector2.INF) -
 		body.absorb_hit_with_growth()
 		return
 
-	local_lives = maxi(1, local_lives - 1) if local_lives > 1 else 5
+	var pm := GameProgress.ensure(get_tree())
+	var is_rematch := pm != null and pm.is_boss_rematch_active()
+	if is_rematch:
+		local_lives -= 1
+		if local_lives <= 0:
+			pm.exit_practice_mode()
+			get_tree().call_deferred("change_scene_to_file", "res://Scenes/stage_select.tscn")
+			return
+	else:
+		local_lives = maxi(1, local_lives - 1) if local_lives > 1 else 5
 	if is_instance_valid(body) and body.has_method("respawn_at"):
 		body.call_deferred("respawn_at", ARENA_SPAWN)
 
@@ -116,7 +125,10 @@ func _on_boss_defeated() -> void:
 	var elapsed_ms := int(local_elapsed * 1000.0)
 	var pm := GameProgress.ensure(get_tree())
 	if pm:
-		pm.complete_world_stage("world_2_boss", elapsed_ms)
+		if pm.is_boss_rematch_active():
+			elapsed_ms = pm.finish_boss_rematch("world_2")
+		else:
+			pm.complete_world_stage("world_2_boss", elapsed_ms)
 
 	CombatVFX.play_boss_victory_sfx(self)
 	await get_tree().create_timer(1.0, true).timeout
@@ -174,16 +186,22 @@ func _show_lunar_victory(elapsed_ms: int) -> void:
 	row.add_theme_constant_override("separation", 10)
 	box.add_child(row)
 
+	var pm := GameProgress.ensure(get_tree())
+	var is_rematch := pm != null and pm.is_boss_rematch_active()
 	var worlds_btn := Button.new()
-	worlds_btn.text = "MUNDOS"
+	worlds_btn.text = "DESAFIOS" if is_rematch else "MUNDOS"
 	worlds_btn.pressed.connect(func() -> void:
-		get_tree().change_scene_to_file("res://Scenes/world_select.tscn")
+		if pm and pm.is_practice_mode():
+			pm.exit_practice_mode()
+		get_tree().change_scene_to_file("res://Scenes/stage_select.tscn" if is_rematch else "res://Scenes/world_select.tscn")
 	)
 	row.add_child(worlds_btn)
 
 	var menu_btn := Button.new()
 	menu_btn.text = "MENU PRINCIPAL"
 	menu_btn.pressed.connect(func() -> void:
+		if pm and pm.is_practice_mode():
+			pm.exit_practice_mode()
 		get_tree().change_scene_to_file("res://Scenes/MainMenu.tscn")
 	)
 	row.add_child(menu_btn)
