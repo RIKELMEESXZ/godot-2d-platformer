@@ -3,8 +3,11 @@
 🎮 **Jogue diretamente no navegador (Desktop e Celular):**  
 👉 **https://rikelmeesxz.github.io/godot-2d-platformer/**
 
-**Versão atual:** `v1.25.1` — *Polimento, Otimização e Estabilidade sobre a Loja de Skins 2D, Mascotes Opcionais, Carteira Permanente e Novos Créditos*  
+**Versão atual:** `v1.25.2` — *Correções Nativas Android, D-Pad 8 Direções, Game Over por Mundo, `CHEFE+`, Ranking e Novos Ícones*  
 **Engine:** Godot Engine 4.8 (GDScript) | **Desenvolvedores:** `RK7 TTS & MR. MAGOO`
+
+📦 **Download APK Android (`arm64-v8a`, Android 7.0+ / API 36):**  
+👉 **https://github.com/RIKELMEESXZ/godot-2d-platformer/releases/latest**
 
 ![Menu Principal — Android Cavern v1.25.0](docs/images/s25_menu.png)
 
@@ -13,6 +16,18 @@
 ## Sobre o Jogo
 
 **Android Cavern** é um jogo de plataforma 2D clássico com exploração, combate corpo a corpo, segredos, desafios opcionais, personalização com moedas do jogo, mascotes opcionais e quatro mundos temáticos limpos — preservando o **Android clássico em 2D** e cenários sem poluição de blocos frágeis, baús, barreiras ou pedestais artificiais.
+
+---
+
+## Novidades da Versão `v1.25.2`
+
+- **Botão Voltar Nativo do Android Corrigido:** o botão/gesto Voltar não encerra mais o jogo abruptamente (`quit_on_go_back = false`) — pausa/retoma durante fases, retorna ao menu anterior em submenus, bloqueia interrupções durante transições e exibe confirmação `DESEJA SAIR DO JOGO?` (`SIM`/`NÃO`) no Menu Principal salvando os dados antes de sair.
+- **Game Over Definitivo por Mundo:** perder todas as `5` vidas reinicia automaticamente na **Fase 1 do mundo atual** (`1-1`, `2-1`, `3-1` ou `4-1`) com `5` vidas, preservando carteira permanente, skins, mascotes, mundos desbloqueados, conquistas e recordes.
+- **D-Pad 8 Direções Estilo Console:** direcional circular/cruz ergonômico com zona morta central, 8 setores angulares (incluindo diagonais simultâneas), arrasto fluido sem levantar o polegar, liberação imediata anti-travamento, multitouch completo e fim definitivo do pulo automático ao tocar em Cima (pulo exclusivo no botão de Pulo em terra; nado preservado na água).
+- **Balanceamento Exclusivo do Modo `CHEFE+`:** dobra a vida máxima dos 4 chefes (`9 → 18 HP`) apenas em `CHEFE+` e ativa regeneração gradual contínua (`1 HP / 10s`) **exclusivamente quando houver mascote ativo** (`0` regeneração jogando solo).
+- **Ranking Atualizado:** remoção da marca visual `[DEMO]`, preservação de **Rikelme Moreira** (`02:22.000`) e inclusão de **Mr. Magoo** (`02:22.500`, `500 ms` atrás) com exibição nítida de milissegundos e ordenação dinâmica.
+- **Menu Secreto Assinado do Desenvolvedor (Créditos):** validação 100% offline via **RSA-2048** vinculada ao perfil (`+5.000` moedas de uso único na carteira, sem senha universal no código público).
+- **Novo Conjunto de Ícones Android:** clássico `192×192`, adaptativo foreground/background `432×432`, monocromático Android 13+ `432×432` e `512×512`.
 
 ---
 
@@ -89,9 +104,10 @@
 | Habilidades do Mascote (quando ativo) | `Q` (Orb) / `E` (Super) / `R` (Onda) / `F` (Modo/Manto) / `G` (Montaria) | `LT` / `RT` / `L3` / `R3` |
 | Pausar / Voltar | `Esc` | `Start` |
 
-### Celular e Tablet (Touchscreen Web)
-- **Esquerda:** D-Pad de 4 direções (`←`, `→`, `↑`, `↓`).
+### Celular e Tablet (Touchscreen Web e APK Android)
+- **Esquerda:** **D-Pad de 8 direções estilo console** (arrasto contínuo, zona morta central e diagonais; `Cima` mira espada/interage/nada sem disparar pulo automático em terra).
 - **Direita:** **Espada**, **Escudo**, **Pulo**, **Dash** e **Pausa** (mais `HAB`, `MOD` e `MNT` exibidos **apenas** quando um mascote está ativo).
+- **Botão Voltar Android:** pausa/retoma durante partidas, volta em submenus e pede confirmação no Menu Principal.
 - **Botão Contextual:** aparece na base central somente próximo a portais ou exploradores.
 
 ---

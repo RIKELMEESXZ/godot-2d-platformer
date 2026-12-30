@@ -1,4 +1,4 @@
-# Android Cavern — Guia de Build Android (`v1.25.1`)
+# Android Cavern — Guia de Build Android (`v1.25.2`)
 
 Guia operacional para compilar, validar, atualizar e preparar o **Android Cavern** para distribuição Android (**APK de teste** e **AAB de produção** na Google Play Store) com **Godot Engine 4.8**, preservando a versão Web e todos os sistemas do projeto.
 
@@ -20,7 +20,8 @@ Guia operacional para compilar, validar, atualizar e preparar o **Android Cavern
 
 - **Aplicativo:** `Android Cavern`
 - **Identificador (provisório):** `com.rk7tts.cavern`
-- **Versão:** `1.25.1` (`version/code = 12501`)
+- **Versão:** `1.25.2` (`version/code = 12502`, atualização direta sobre `v1.25.1` mantendo mesma `debug.keystore` e `com.rk7tts.cavern`)
+- **Ícones (`pastas/ui/icons/`):** `icon_classic_192.png` (`192×192`), `icon_adaptive_fg_432.png` (`432×432`), `icon_adaptive_bg_432.png` (`432×432`), `icon_monochrome_432.png` (`432×432`) e `icon_playstore_512.png` (`512×512`).
 - **Arquitetura:** `arm64-v8a` (64 bits)
 - **Orientação e Tela:** Horizontal (`window/handheld/orientation=0`) + Tela cheia imersiva (`screen/immersive_mode=true`)
 - **Renderizador Mobile:** `gl_compatibility` (`project.godot`) + compressão `textures/vram_compression/import_etc2_astc=true`
@@ -105,3 +106,28 @@ O Android preserva automaticamente os arquivos locais em `user://` (`player_prof
 3. **`version/code` estritamente crescente** a cada release (ex.: `12501` → `12502` → `12600`).
 4. **Compatibilidade de schema JSON:** manter leitura retrocompatível em `ProgressManager.load_profile()` / `load_progress()` / `GameSettings.load_audio_settings()` (chaves novas sempre com valor padrão seguro, preservando `coin_wallet`, `owned_skins`, `owned_mascots`, `selected_skin_id`, `selected_mascot_id`, conquistas e recordes).
 5. Manter `user_data_backup/allow=true` para compatibilidade com backup nativo do Android.
+
+---
+
+## 8. Procedimento do Menu Secreto de Autorização do Desenvolvedor (RK7 TTS)
+
+O jogo inclui um menu secreto discreto na tela de **Créditos** para conceder uma única vez **`+5.000 moedas`** na carteira permanente, validado **100% offline** por assinatura criptográfica **RSA-2048 + SHA-256** (`Scripts/dev_authorization.gd`).
+
+### Arquitetura de Segurança
+- **No repositório Git, APK e build Web:** existe **somente a chave pública RSA-2048** (`DevAuthorization.PUBLIC_KEY_PEM`). Não existe senha universal nem chave privada no código distribuído.
+- **Fora do repositório (máquina local do desenvolvedor):** a chave privada (`dev_auth_private.pem`) e os emissores (`issue_dev_token.gd` / `issue_dev_token.bat` / `issue_dev_token.ps1`) ficam estritamente fora do Git (ex.: `../android_cavern_dev_keys_PRIVATE/`).
+
+### Como Emitir e Resgatar um Código Assinado
+1. No jogo, abra **CRÉDITOS** e toque/clique **7 vezes consecutivas** na versão (`VERSÃO: v1.25.2`) no canto superior direito.
+2. No modal **AUTORIZAÇÃO DO DESENVOLVEDOR**, toque em **COPIAR ID** para copiar o `player_id` (UUID único daquele perfil).
+3. Na máquina local do desenvolvedor (onde está a chave privada fora do Git), emita o código vinculado àquele `player_id`:
+   ```cmd
+   issue_dev_token.bat <player_id_copiado>
+   ```
+   Formato emitido: `ACDEV1.5000.<nonce>.<assinatura_rsa2048_base64url>`
+4. No jogo, toque em **COLAR** e depois em **VALIDAR E RESGATAR**.
+   - Se a assinatura RSA-2048 conferir com o `player_id` local e o perfil ainda não tiver resgatado, **+5.000 moedas** são adicionadas diretamente à carteira permanente (`coin_wallet`) e `dev_grant_redeemed = true` é persistido em `user://player_profile.json` (e Web `localStorage`).
+   - Códigos inválidos, adulterados, gerados para outro `player_id` ou reutilizados são rejeitados.
+
+### Limitação Honesta de Ambiente Offline
+Como o jogo é 100% offline sem backend de validação, a assinatura RSA-2048 impede que qualquer pessoa descubra uma senha universal no código-fonte ou forje códigos válidos para terceiros, mas **não pode impedir** que um usuário com acesso root/desktop edite manualmente o arquivo local `user://player_profile.json`.

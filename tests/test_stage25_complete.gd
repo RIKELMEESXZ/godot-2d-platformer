@@ -83,10 +83,10 @@ func _run() -> void:
 	var rc := OnlineRanking.ensure(self)
 	_reset_clean_profile(pm)
 
-	# 1. Versao v1.25.1 sincronizada
+	# 1. Versao oficial sincronizada entre project.godot e GameProgress
 	var cfg_ver := str(ProjectSettings.get_setting("application/config/version", ""))
 	var expected_disp := "v" + cfg_ver
-	_check(cfg_ver == "1.25.1" and GameProgress.GAME_VERSION == "1.25.1" and GameProgress.get_display_version() == expected_disp,
+	_check(not cfg_ver.is_empty() and cfg_ver == GameProgress.GAME_VERSION and GameProgress.get_display_version() == expected_disp,
 		"S25-01: Versao oficial %s sincronizada entre project.godot e GameProgress" % expected_disp)
 
 	# 2. Menu Principal: LOJA, MASCOTE: NENHUM (padrao), Carteira e Android 2D
@@ -495,11 +495,12 @@ func _run() -> void:
 			for b_idx in range(a + 1, rects.size()):
 				if rects[a].intersects(rects[b_idx]):
 					touch_no_overlap = false
-		tc4._active_touches[0] = "right"
+		tc4._dpad_finger = 0
+		tc4._dpad_dir_state = {"dir": "right", "vec": Vector2i(1, 0), "left": false, "right": true, "up": false, "down": false}
 		tc4._active_touches[1] = "jump"
 		tc4._active_touches[2] = "attack"
 		tc4._active_touches[3] = "kyra_bijuu"
-		tc4._touch_order.assign([0, 1, 2, 3])
+		tc4._touch_order.assign([1, 2, 3])
 		tc4.call("_sync_input_actions")
 		var th: Dictionary = tc4.get("_touch_holding")
 		multitouch_ok = bool(th.get("ui_right", false)) and bool(th.get("jump", false)) and bool(th.get("attack", false)) and bool(th.get("kyra_bijuu", false))

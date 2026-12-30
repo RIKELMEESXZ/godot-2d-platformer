@@ -526,7 +526,7 @@ window.__acNickBridge = (function () {
 const GODOT_CONFIG = $GODOT_CONFIG;
 const __acPckName = (GODOT_CONFIG.executable || 'index') + '.pck';
 const __acPckSize = (GODOT_CONFIG.fileSizes && GODOT_CONFIG.fileSizes[__acPckName]) || 0;
-const __acBustedPack = __acPckName + '?v=1.25.1-' + __acPckSize;
+const __acBustedPack = __acPckName + '?v=1.25.2-' + __acPckSize;
 GODOT_CONFIG.mainPack = __acBustedPack;
 if (GODOT_CONFIG.fileSizes && __acPckSize > 0) {
 	GODOT_CONFIG.fileSizes[__acBustedPack] = __acPckSize;

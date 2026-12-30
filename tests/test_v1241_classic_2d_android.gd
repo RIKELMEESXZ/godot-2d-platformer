@@ -280,7 +280,11 @@ func _run() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_rank))
 	rc.ensure_demo_benchmark_seeded(tmp_rank)
 	var rl := rc.load_local_ranking(tmp_rank)
-	var rank_ok := rl.size() == 1 and str(rl[0]["nickname"]) == "Rikelme Moreira" and int(rl[0]["completion_time_ms"]) == 142000
+	var rikelme_cnt := 0
+	for r_item: Dictionary in rl:
+		if str(r_item["nickname"]) == "Rikelme Moreira":
+			rikelme_cnt += 1
+	var rank_ok := rl.size() >= 1 and rikelme_cnt == 1 and str(rl[0]["nickname"]) == "Rikelme Moreira" and int(rl[0]["completion_time_ms"]) == 142000
 	if FileAccess.file_exists(tmp_rank):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_rank))
 	_check(rank_ok, "Check 16: Ranking Rikelme Moreira 02:22 (142000ms) preservado sem duplicacao")
