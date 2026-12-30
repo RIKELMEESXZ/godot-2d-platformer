@@ -55,6 +55,7 @@ var _dash_bar_bg: ColorRect = null
 var _dash_bar_fill: ColorRect = null
 var _coin_label: Label = null
 var _last_coin_count: int = -1
+var _last_wallet_count: int = -1
 
 var _player: Node2D = null
 var _heart_full_atlas: AtlasTexture
@@ -91,6 +92,8 @@ func _ready() -> void:
 		pm.crystals_changed.connect(_on_crystals_changed)
 		if not pm.coins_changed.is_connected(_on_coins_changed):
 			pm.coins_changed.connect(_on_coins_changed)
+		if not pm.wallet_changed.is_connected(_on_wallet_changed):
+			pm.wallet_changed.connect(_on_wallet_changed)
 		_update_lives_display(pm.lives)
 		_on_coins_changed(pm.coins)
 		var st := PortalTransition.current
@@ -160,9 +163,17 @@ func _on_crystals_changed(_total: int) -> void:
 
 
 func _on_coins_changed(total_coins: int) -> void:
-	if is_instance_valid(_coin_label) and total_coins != _last_coin_count:
+	var pm := GameProgress.current
+	var w := pm.coin_wallet if pm else 0
+	if is_instance_valid(_coin_label) and (total_coins != _last_coin_count or w != _last_wallet_count):
 		_last_coin_count = total_coins
-		_coin_label.text = "MOEDAS: %d" % total_coins
+		_last_wallet_count = w
+		_coin_label.text = "MOEDAS: %d | CART: %d" % [total_coins, w]
+
+
+func _on_wallet_changed(_new_wallet: int) -> void:
+	var pm := GameProgress.current
+	_on_coins_changed(pm.coins if pm else 0)
 
 
 func _update_lives_display(count: int) -> void:

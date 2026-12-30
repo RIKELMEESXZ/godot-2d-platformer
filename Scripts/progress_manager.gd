@@ -9,6 +9,9 @@ signal stage_completed(stage_id: String)
 signal journey_completed(run_data: Dictionary)
 signal crystals_changed(total_collected: int)
 signal coins_changed(total_coins: int)
+signal wallet_changed(new_wallet: int)
+signal customization_changed(skin_id: String, mascot_id: String)
+signal mascot_coin_fed(amount: int)
 signal extra_life_earned(new_lives: int)
 signal achievement_unlocked(achievement_id: String, title: String)
 
@@ -21,8 +24,8 @@ const PROFILE_TMP_PATH: String = "user://player_profile.tmp"
 const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
-const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.24.1"
+const PROFILE_VERSION: int = 2
+const GAME_VERSION: String = "1.25.0"
 const MAX_LIVES: int = 5
 const COINS_PER_EXTRA_LIFE: int = 100
 const COINS_FOR_GROWTH: int = 15
@@ -91,6 +94,9 @@ var coins: int = 0
 var stage_coins_earned: int = 0
 var collected_coin_ids: Array[String] = []
 var is_player_grown: bool = false
+var kyra_energy: float = 35.0
+var kyra_evolved: bool = false
+var kyra_evolution_coins: int = 0
 var has_saved_progress: bool = false
 
 # Cronometro geral e por fase de speedrun (referencia temporal monotonica em milissegundos)
@@ -116,6 +122,11 @@ var completed_world_stages: Array[String] = []
 var world_best_times_ms: Dictionary = {}
 var world_badges: Array[String] = []
 var total_coins_lifetime: int = 0
+var coin_wallet: int = 0
+var owned_skins: Array[String] = ["classic_green"]
+var selected_skin_id: String = "classic_green"
+var owned_mascots: Array[String] = ["kyra"]
+var selected_mascot_id: String = "none"
 var secrets_found: Array[String] = []
 var best_boss_rematch_ms: int = 0
 
@@ -534,6 +545,9 @@ func reset_in_memory() -> void:
 	stage_coins_earned = 0
 	collected_coin_ids = []
 	is_player_grown = false
+	kyra_energy = 35.0
+	kyra_evolved = false
+	kyra_evolution_coins = 0
 	current_run_id = generate_uuid_v4()
 	journey_elapsed_ms = 0
 	stage_times_ms = {
@@ -588,6 +602,13 @@ func collect_crystal(crystal_id: String, stage_id: String) -> bool:
 	if crystal_id in collected_crystals:
 		return false
 	collected_crystals.append(crystal_id)
+	if has_active_mascot():
+		kyra_energy = minf(100.0, kyra_energy + 15.0)
+		var tree := get_tree()
+		if tree != null:
+			var pet := tree.get_first_node_in_group("kyra_pet")
+			if is_instance_valid(pet) and pet.has_method("absorb_natural_energy"):
+				pet.absorb_natural_energy(15.0)
 	save_progress()
 	crystals_changed.emit(collected_crystals.size())
 	if collected_crystals.size() >= 4:
@@ -625,6 +646,7 @@ func collect_coin(coin_id: String = "", value: int = 1, collector: Node = null) 
 
 	coins += amount
 	stage_coins_earned += amount
+	coin_wallet += amount
 	total_coins_lifetime += amount
 	GameSettings.trigger_haptic_event("coin")
 	if ExplorationManager.current != null:
@@ -632,8 +654,9 @@ func collect_coin(coin_id: String = "", value: int = 1, collector: Node = null) 
 
 	var gained_lives := 0
 	var grew := false
+	var mascot_active := has_active_mascot()
 
-	# 100 moedas = +1 vida extra na campanha oficial (NUNCA concede vidas extras em Revanche/Treino)
+	# 100 moedas da campanha = +1 vida extra (NUNCA altera a carteira permanente da loja!)
 	if not is_practice_mode():
 		while coins >= COINS_PER_EXTRA_LIFE:
 			coins -= COINS_PER_EXTRA_LIFE
@@ -641,7 +664,7 @@ func collect_coin(coin_id: String = "", value: int = 1, collector: Node = null) 
 				lives = clampi(lives + 1, 1, MAX_LIVES)
 				gained_lives += 1
 				lives_changed.emit(lives)
-			else:
+			elif not mascot_active:
 				if is_instance_valid(collector) and collector.has_method("try_grow"):
 					if collector.try_grow():
 						grew = true
@@ -650,21 +673,136 @@ func collect_coin(coin_id: String = "", value: int = 1, collector: Node = null) 
 				CombatVFX.play_extra_life_sfx(collector)
 			extra_life_earned.emit(lives)
 
-	# Crescimento automatico ao atingir o limiar de moedas da fase
-	if not is_player_grown and stage_coins_earned >= COINS_FOR_GROWTH:
-		if is_instance_valid(collector) and collector.has_method("try_grow"):
-			if collector.try_grow():
-				grew = true
-				is_player_grown = true
+	# Regra de evolucao por moedas:
+	# - Com mascote ativo: moedas alimentam a evolucao do mascote (15 moedas) e o protagonista mantem tamanho normal.
+	# - Sem mascote (NENHUM): 15 moedas ampliam o protagonista normalmente.
+	if mascot_active:
+		mascot_coin_fed.emit(amount)
+		var tree := get_tree()
+		var pet := tree.get_first_node_in_group("kyra_pet") if tree != null else null
+		if is_instance_valid(pet) and pet.has_method("on_coin_collected"):
+			pet.on_coin_collected(amount)
+		else:
+			kyra_energy = minf(100.0, kyra_energy + float(amount) * 2.5)
+			kyra_evolution_coins += amount
+			if kyra_evolution_coins >= 15:
+				kyra_evolved = true
+	else:
+		if not is_player_grown and stage_coins_earned >= COINS_FOR_GROWTH:
+			if is_instance_valid(collector) and collector.has_method("try_grow"):
+				if collector.try_grow():
+					grew = true
+					is_player_grown = true
 
 	if total_coins_lifetime >= 100:
 		award_world_badge("coin_tycoon")
 
 	coins_changed.emit(coins)
+	wallet_changed.emit(coin_wallet)
 	if not is_practice_mode():
 		save_progress()
 	save_profile()
-	return {"collected": true, "extra_lives": gained_lives, "grew": grew}
+	return {"collected": true, "extra_lives": gained_lives, "grew": grew, "wallet": coin_wallet}
+
+
+# ============================================================================
+# CARTEIRA PERMANENTE, LOJA DE SKINS E SELECAO OPCIONAL DE MASCOTES
+# ============================================================================
+
+func has_active_mascot() -> bool:
+	return not selected_mascot_id.is_empty() and selected_mascot_id != "none" and selected_mascot_id in owned_mascots
+
+
+func get_active_mascot_id() -> String:
+	return selected_mascot_id if has_active_mascot() else "none"
+
+
+func is_skin_owned(skin_id: String) -> bool:
+	return skin_id in owned_skins
+
+
+func is_mascot_owned(mascot_id: String) -> bool:
+	return mascot_id in owned_mascots
+
+
+func can_afford(price: int) -> bool:
+	return price >= 0 and coin_wallet >= price
+
+
+func buy_skin(skin_id: String, auto_equip: bool = false) -> Dictionary:
+	if not CustomizationCatalog.has_skin(skin_id):
+		return {"ok": false, "reason": "invalid_skin"}
+	if skin_id in owned_skins:
+		return {"ok": false, "reason": "already_owned"}
+	var info := CustomizationCatalog.get_skin(skin_id)
+	var price := maxi(0, int(info.get("price", 0)))
+	if coin_wallet < price:
+		return {"ok": false, "reason": "insufficient_coins", "needed": price - coin_wallet}
+	coin_wallet -= price
+	owned_skins.append(skin_id)
+	if auto_equip:
+		selected_skin_id = skin_id
+	save_profile()
+	wallet_changed.emit(coin_wallet)
+	customization_changed.emit(selected_skin_id, selected_mascot_id)
+	return {"ok": true, "skin_id": skin_id, "wallet": coin_wallet}
+
+
+func equip_skin(skin_id: String) -> bool:
+	if not CustomizationCatalog.has_skin(skin_id) or skin_id not in owned_skins:
+		return false
+	if selected_skin_id == skin_id:
+		return true
+	selected_skin_id = skin_id
+	save_profile()
+	customization_changed.emit(selected_skin_id, selected_mascot_id)
+	return true
+
+
+func buy_mascot(mascot_id: String, auto_equip: bool = false) -> Dictionary:
+	if not CustomizationCatalog.has_mascot(mascot_id):
+		return {"ok": false, "reason": "invalid_mascot"}
+	if mascot_id in owned_mascots:
+		return {"ok": false, "reason": "already_owned"}
+	var info := CustomizationCatalog.get_mascot(mascot_id)
+	var price := maxi(0, int(info.get("price", 0)))
+	if coin_wallet < price:
+		return {"ok": false, "reason": "insufficient_coins", "needed": price - coin_wallet}
+	coin_wallet -= price
+	owned_mascots.append(mascot_id)
+	if auto_equip:
+		selected_mascot_id = mascot_id
+	save_profile()
+	wallet_changed.emit(coin_wallet)
+	customization_changed.emit(selected_skin_id, selected_mascot_id)
+	return {"ok": true, "mascot_id": mascot_id, "wallet": coin_wallet}
+
+
+func equip_mascot(mascot_id: String) -> bool:
+	var target := mascot_id.strip_edges()
+	if target.is_empty() or target == "none":
+		selected_mascot_id = "none"
+		save_profile()
+		customization_changed.emit(selected_skin_id, selected_mascot_id)
+		return true
+	if not CustomizationCatalog.has_mascot(target) or target not in owned_mascots:
+		return false
+	selected_mascot_id = target
+	save_profile()
+	customization_changed.emit(selected_skin_id, selected_mascot_id)
+	return true
+
+
+func cycle_selected_mascot() -> String:
+	var options: Array[String] = ["none"]
+	for m: Dictionary in CustomizationCatalog.MASCOTS:
+		var mid := str(m["id"])
+		if mid in owned_mascots:
+			options.append(mid)
+	var idx := options.find(selected_mascot_id)
+	var next_id: String = options[(idx + 1) % options.size()] if idx >= 0 else "none"
+	equip_mascot(next_id)
+	return selected_mascot_id
 
 
 func is_world_unlocked(world_id: String) -> bool:
@@ -777,6 +915,17 @@ func handle_player_death(player: Node, source_pos: Vector2 = Vector2.INF, allow_
 	if source_pos != Vector2.INF and is_instance_valid(player) and player.has_method("is_shield_blocking_from"):
 		if player.is_shield_blocking_from(source_pos):
 			player.on_shield_blocked()
+			var kpet := get_tree().get_first_node_in_group("kyra_pet")
+			if is_instance_valid(kpet) and kpet.has_method("try_defensive_counter"):
+				kpet.try_defensive_counter(source_pos)
+			return false
+
+	# 1b. Escudo do Manto do Mascote evoluido (absorve 1 impacto enquanto ativo)
+	var active_pet := get_tree().get_first_node_in_group("kyra_pet")
+	if is_instance_valid(active_pet) and active_pet.has_method("try_mantle_absorb"):
+		if active_pet.try_mantle_absorb():
+			if is_instance_valid(player) and player.has_method("grant_brief_invuln"):
+				player.grant_brief_invuln(0.55)
 			return false
 
 	# 2. Protecao da Forma Ampliada: absorve 1 impacto e reverte para Forma Normal sem perder vida
@@ -815,13 +964,19 @@ func handle_player_death(player: Node, source_pos: Vector2 = Vector2.INF, allow_
 			call_deferred("_unlock_death")
 			get_tree().call_deferred("change_scene_to_file", "res://Scenes/stage_select.tscn")
 			return true
-		# Game Over encerra a tentativa e NUNCA registra conclusao de jornada
+		# Game Over encerra a tentativa, NUNCA registra ranking e reinicia campanha na Fase 1 preservando carteira/loja
 		pause_journey_timer()
 		last_gameover_stage_id = current_stage_id
-		_saved_stage_times_before_gameover = stage_times_ms.duplicate()
-		_saved_crystals_before_gameover = collected_crystals.duplicate()
+		_saved_stage_times_before_gameover = {}
+		_saved_crystals_before_gameover = []
+		last_completed_run = {}
 		_timer_finished = true
+		kyra_energy = 35.0
+		kyra_evolved = false
+		kyra_evolution_coins = 0
+		is_player_grown = false
 		clear_save_file()
+		save_profile()
 		call_deferred("_unlock_death")
 		get_tree().call_deferred("change_scene_to_file", "res://Scenes/gameover.tscn")
 
@@ -843,31 +998,8 @@ func restart_current_stage() -> void:
 
 
 func retry_stage_3_checkpoint() -> String:
-	_death_locked = false
-	lives = MAX_LIVES
-	current_stage_id = "stage_3"
-	current_checkpoint_id = STAGES["stage_3"]["initial_checkpoint_id"]
-	respawn_position = STAGES["stage_3"]["initial_spawn"]
-	completed_stages = ["stage_1", "stage_2"]
-	activated_checkpoints = ["stage_1_start", "stage_2_start", "stage_3_start"]
-	if not _saved_stage_times_before_gameover.is_empty():
-		stage_times_ms = {
-			"stage_1": maxi(0, int(_saved_stage_times_before_gameover.get("stage_1", 0))),
-			"stage_2": maxi(0, int(_saved_stage_times_before_gameover.get("stage_2", 0))),
-			"stage_3": maxi(0, int(_saved_stage_times_before_gameover.get("stage_3", 0))),
-		}
-		journey_elapsed_ms = int(stage_times_ms["stage_1"]) + int(stage_times_ms["stage_2"]) + int(stage_times_ms["stage_3"])
-	if not _saved_crystals_before_gameover.is_empty():
-		collected_crystals = _saved_crystals_before_gameover.duplicate()
-	_active_stage_timer_id = "stage_3"
-	_timer_finished = false
-	_timer_paused_by_tree = false
-	_pending_stage_entry_id = ""
-	resume_journey_timer()
-	save_progress()
-	lives_changed.emit(lives)
-	crystals_changed.emit(collected_crystals.size())
-	return STAGES["stage_3"]["scene_path"]
+	# Etapa 25: Game Over reinicia sempre na Fase 1 do Mundo 1 (Caverna Azul)
+	return start_new_journey()
 
 
 func on_stage_loaded(stage_id: String) -> void:
@@ -1026,6 +1158,11 @@ func save_profile(custom_path: String = PROFILE_PATH) -> bool:
 		"world_best_times_ms": world_best_times_ms.duplicate(true),
 		"world_badges": world_badges.duplicate(),
 		"total_coins_lifetime": maxi(0, total_coins_lifetime),
+		"coin_wallet": maxi(0, coin_wallet),
+		"owned_skins": owned_skins.duplicate(),
+		"selected_skin_id": selected_skin_id,
+		"owned_mascots": owned_mascots.duplicate(),
+		"selected_mascot_id": selected_mascot_id,
 		"secrets_found": secrets_found.duplicate(),
 		"best_boss_rematch_ms": maxi(0, best_boss_rematch_ms),
 	}
@@ -1111,6 +1248,33 @@ func load_profile(custom_path: String = PROFILE_PATH) -> bool:
 			if not bs.is_empty() and bs not in world_badges:
 				world_badges.append(bs)
 	total_coins_lifetime = maxi(0, int(dict.get("total_coins_lifetime", 0)))
+	if dict.has("coin_wallet"):
+		coin_wallet = maxi(0, int(dict.get("coin_wallet", 0)))
+	else:
+		# Migracao segura de perfis legados: herda o saldo historico de moedas acumuladas
+		coin_wallet = total_coins_lifetime
+	owned_skins = ["classic_green"]
+	var raw_os = dict.get("owned_skins", [])
+	if typeof(raw_os) == TYPE_ARRAY:
+		for sk in raw_os:
+			var sk_str := str(sk).strip_edges()
+			if CustomizationCatalog.has_skin(sk_str) and sk_str not in owned_skins:
+				owned_skins.append(sk_str)
+	var loaded_skin := str(dict.get("selected_skin_id", "classic_green")).strip_edges()
+	selected_skin_id = loaded_skin if (loaded_skin in owned_skins) else "classic_green"
+
+	owned_mascots = ["kyra"]
+	var raw_om = dict.get("owned_mascots", [])
+	if typeof(raw_om) == TYPE_ARRAY:
+		for mc in raw_om:
+			var mc_str := str(mc).strip_edges()
+			if CustomizationCatalog.has_mascot(mc_str) and mc_str not in owned_mascots:
+				owned_mascots.append(mc_str)
+	var loaded_mascot := str(dict.get("selected_mascot_id", "none")).strip_edges()
+	if loaded_mascot.is_empty() or loaded_mascot == "none":
+		selected_mascot_id = "none"
+	else:
+		selected_mascot_id = loaded_mascot if (loaded_mascot in owned_mascots) else "none"
 	return true
 
 
@@ -1137,6 +1301,9 @@ func build_save_data() -> Dictionary:
 		"coins": maxi(0, coins),
 		"collected_coin_ids": collected_coin_ids.duplicate(),
 		"is_player_grown": is_player_grown,
+		"kyra_energy": clampf(kyra_energy, 0.0, 100.0),
+		"kyra_evolved": kyra_evolved,
+		"kyra_evolution_coins": maxi(0, kyra_evolution_coins),
 		"lives": clampi(lives, 0, MAX_LIVES),
 		"journey_elapsed_ms": maxi(0, journey_elapsed_ms),
 		"stage_times_ms": {
@@ -1244,6 +1411,9 @@ func load_progress(custom_path: String = SAVE_PATH) -> bool:
 			if not cn_str.is_empty() and cn_str not in collected_coin_ids:
 				collected_coin_ids.append(cn_str)
 	is_player_grown = bool(dict.get("is_player_grown", false))
+	kyra_energy = clampf(float(dict.get("kyra_energy", 35.0)), 0.0, 100.0)
+	kyra_evolved = bool(dict.get("kyra_evolved", false))
+	kyra_evolution_coins = maxi(0, int(dict.get("kyra_evolution_coins", 0)))
 	coins_changed.emit(coins)
 
 	_death_locked = false
