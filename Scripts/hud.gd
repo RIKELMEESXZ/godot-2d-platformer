@@ -46,6 +46,11 @@ var current_region_theme: String = "blue"
 
 var _stage_id: String = "stage_1"
 var _crystal_pulse_timer: float = 0.0
+var _group_poll_timer: float = 0.0
+var _last_enemy_text: String = ""
+var _last_crystal_text: String = ""
+var _last_crystal_color_state: int = -1
+var _last_time_text: String = ""
 
 var _player: Node2D = null
 var _heart_full_atlas: AtlasTexture
@@ -113,14 +118,21 @@ func _init_stage_refs() -> void:
 		_apply_theme("crimson" if is_crimson else "blue")
 	else:
 		_apply_theme(theme_mode)
-	_update_indicators()
+	_update_indicators(true)
 
 
 func _process(delta: float) -> void:
 	elapsed_time += delta
+	var force_counts := false
 	if _crystal_pulse_timer > 0.0:
 		_crystal_pulse_timer = maxf(0.0, _crystal_pulse_timer - delta)
-	_update_indicators()
+		if _crystal_pulse_timer == 0.0:
+			force_counts = true
+	_group_poll_timer -= delta
+	if _group_poll_timer <= 0.0:
+		_group_poll_timer = 0.10
+		force_counts = true
+	_update_indicators(force_counts)
 
 
 func _make_icon_atlas(index: int) -> AtlasTexture:
@@ -136,7 +148,7 @@ func _on_lives_changed(new_lives: int) -> void:
 
 func _on_crystals_changed(_total: int) -> void:
 	_crystal_pulse_timer = 0.35
-	_update_indicators()
+	_update_indicators(true)
 
 
 func _update_lives_display(count: int) -> void:
@@ -146,7 +158,7 @@ func _update_lives_display(count: int) -> void:
 			hearts[i].texture = _heart_full_atlas if i < displayed_lives else _heart_empty_atlas
 
 
-func _update_indicators() -> void:
+func _update_indicators(refresh_groups: bool = true) -> void:
 	var pm := GameProgress.current
 	if pm and pm.lives != displayed_lives:
 		_update_lives_display(pm.lives)
@@ -156,38 +168,52 @@ func _update_indicators() -> void:
 			var target_theme := "crimson" if _player.global_position.y > REGION_SPLIT_Y else "blue"
 			if target_theme != current_region_theme:
 				_apply_theme(target_theme)
-	else:
+	elif refresh_groups:
 		var players := get_tree().get_nodes_in_group("player")
 		if not players.is_empty():
 			_player = players[0] as Node2D
 
-	var remaining := get_tree().get_nodes_in_group("enemy").size()
-	if remaining > total_enemies:
-		total_enemies = remaining
-	var defeated := maxi(0, total_enemies - remaining)
-	enemy_label.text = "%d/%d" % [defeated, total_enemies]
+	if refresh_groups:
+		var remaining := get_tree().get_nodes_in_group("enemy").size()
+		if remaining > total_enemies:
+			total_enemies = remaining
+		var defeated := maxi(0, total_enemies - remaining)
+		var next_enemy_text := "%d/%d" % [defeated, total_enemies]
+		if next_enemy_text != _last_enemy_text:
+			_last_enemy_text = next_enemy_text
+			enemy_label.text = next_enemy_text
 
-	if is_instance_valid(crystal_label):
-		var collected_stage := pm.get_stage_collected_crystals(_stage_id) if pm != null else 0
-		if total_crystals == 0:
-			var rem_crystals := get_tree().get_nodes_in_group("crystal").size()
-			total_crystals = collected_stage + rem_crystals
-		crystal_label.text = "%d/%d" % [collected_stage, total_crystals]
-		if _crystal_pulse_timer > 0.0:
-			crystal_label.add_theme_color_override("font_color", Color("#7dd3fc"))
-		elif total_crystals > 0 and collected_stage >= total_crystals:
-			crystal_label.add_theme_color_override("font_color", Color("#3ddc84"))
-		else:
-			crystal_label.add_theme_color_override("font_color", Color(0.97, 0.98, 1.0, 1.0))
+		if is_instance_valid(crystal_label):
+			var collected_stage := pm.get_stage_collected_crystals(_stage_id) if pm != null else 0
+			if total_crystals == 0:
+				var rem_crystals := get_tree().get_nodes_in_group("crystal").size()
+				total_crystals = collected_stage + rem_crystals
+			var next_crystal_text := "%d/%d" % [collected_stage, total_crystals]
+			if next_crystal_text != _last_crystal_text:
+				_last_crystal_text = next_crystal_text
+				crystal_label.text = next_crystal_text
+			var color_state := 2 if _crystal_pulse_timer > 0.0 else (1 if (total_crystals > 0 and collected_stage >= total_crystals) else 0)
+			if color_state != _last_crystal_color_state:
+				_last_crystal_color_state = color_state
+				if color_state == 2:
+					crystal_label.add_theme_color_override("font_color", Color("#7dd3fc"))
+				elif color_state == 1:
+					crystal_label.add_theme_color_override("font_color", Color("#3ddc84"))
+				else:
+					crystal_label.add_theme_color_override("font_color", Color(0.97, 0.98, 1.0, 1.0))
 
 	var pm_t := GameProgress.current
+	var next_time_text := ""
 	if pm_t:
-		time_label.text = GameProgress.format_time_ms(pm_t.get_journey_time_ms())
+		next_time_text = GameProgress.format_time_ms(pm_t.get_journey_time_ms())
 	else:
 		var total_sec := int(elapsed_time)
 		var mins := total_sec / 60
 		var secs := total_sec % 60
-		time_label.text = "%02d:%02d.000" % [mins, secs]
+		next_time_text = "%02d:%02d.000" % [mins, secs]
+	if next_time_text != _last_time_text:
+		_last_time_text = next_time_text
+		time_label.text = next_time_text
 
 
 func _apply_theme(tkey: String) -> void:

@@ -238,6 +238,7 @@ func _handle_touch_down(finger_idx: int, pos: Vector2) -> void:
 	if hit == "pause":
 		if _pause_finger == -1:
 			_pause_finger = finger_idx
+			GameSettings.trigger_haptic(10)
 			_apply_button_visuals()
 			_trigger_pause_toggle()
 		return
@@ -245,6 +246,7 @@ func _handle_touch_down(finger_idx: int, pos: Vector2) -> void:
 	_active_touches[finger_idx] = hit
 	_touch_order.erase(finger_idx)
 	_touch_order.append(finger_idx)
+	GameSettings.trigger_haptic(12)
 	_sync_input_actions()
 	_apply_button_visuals()
 

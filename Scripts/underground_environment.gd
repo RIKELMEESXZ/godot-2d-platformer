@@ -42,7 +42,7 @@ func _ready() -> void:
 	if tilemap == null:
 		return
 
-	_is_mobile_perf = OS.has_feature("web") and DisplayServer.is_touchscreen_available()
+	_is_mobile_perf = GameSettings.is_low_perf_mode()
 	_player_ref = main.get_node_or_null("CharacterBody2D")
 	_bg_sky_sprite = main.get_node_or_null("BG/ParallaxLayer/Sprite2D")
 	_bg_far_sprite = main.get_node_or_null("BG/ParallaxLayerFar/Sprite2D")
@@ -133,7 +133,7 @@ func _upgrade_parallax_layers(main: Node) -> void:
 			_atmo_mat.set_shader_parameter("mist_color", Color(0.55, 0.14, 0.12, 1.0))
 			_atmo_mat.set_shader_parameter("ray_strength", 0.08)
 			_atmo_mat.set_shader_parameter("mist_strength", 0.20)
-			_atmo_mat.set_shader_parameter("heat_wave", 0.85)
+			_atmo_mat.set_shader_parameter("heat_wave", 0.0 if _is_mobile_perf else 0.85)
 		elif region_theme == "depths":
 			_atmo_mat.set_shader_parameter("ray_color", Color(0.56, 0.42, 1.0, 1.0))
 			_atmo_mat.set_shader_parameter("mist_color", Color(0.18, 0.10, 0.38, 1.0))
@@ -153,13 +153,15 @@ func _upgrade_parallax_layers(main: Node) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	for item in _pulsing_lights:
-		var light: PointLight2D = item["light"]
-		if is_instance_valid(light):
+		var raw_light = item["light"]
+		if is_instance_valid(raw_light):
+			var light := raw_light as PointLight2D
 			light.energy = item["base"] + sin(_time * item["speed"] + item["phase"]) * item["amp"]
 
 	for b in _pulsing_beams:
-		var sp: Sprite2D = b["sprite"]
-		if is_instance_valid(sp):
+		var raw_sp = b["sprite"]
+		if is_instance_valid(raw_sp):
+			var sp := raw_sp as Sprite2D
 			var c: Color = b["color"]
 			var a := clampf(b["base_a"] + sin(_time * b["speed"] + b["phase"]) * b["amp"], 0.03, 0.28)
 			sp.modulate = Color(c.r, c.g, c.b, a)
@@ -425,9 +427,9 @@ func _build_modern_terrain_and_props(main: Node, tilemap: TileMapLayer) -> void:
 						if beam_candidates.size() < 4:
 							beam_candidates.append(world_cp + Vector2(0.0, 52.0))
 
-	# Criar luzes pontuais suaves nos cristais/braseiros (limite estrito de 15 para otimo FPS mobile/WebGL2)
+	# Criar luzes pontuais suaves nos cristais/braseiros (otimizado para 5 em modo leve/mobile e 15 em desktop)
 	if enable_lighting:
-		var max_lights := 12 if _is_mobile_perf else 15
+		var max_lights := 5 if _is_mobile_perf else 15
 		var count := 0
 		for cp in crystal_positions:
 			if count >= max_lights:
@@ -525,8 +527,8 @@ func _setup_ambient_particles(main: Node) -> void:
 	if player == null:
 		return
 
-	var dust_count := 12 if _is_mobile_perf else 18
-	var mote_count := 6 if _is_mobile_perf else 10
+	var dust_count := 8 if _is_mobile_perf else 18
+	var mote_count := 4 if _is_mobile_perf else 10
 
 	# Camada 1: Poeira subterranea sutil
 	var dust := CPUParticles2D.new()

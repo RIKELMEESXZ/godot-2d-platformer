@@ -16,8 +16,16 @@ const WINDOW_PRESETS: Array[Dictionary] = [
 	{"label": "1920x1080 (FHD)", "size": Vector2i(1920, 1080)},
 ]
 
+const QUALITY_PRESETS: Array[Dictionary] = [
+	{"label": "AUTO", "key": "auto"},
+	{"label": "ALTO", "key": "high"},
+	{"label": "LEVE", "key": "low"},
+]
+
 static var audio_preset_index: int = 0
 static var window_preset_index: int = 1 # Padrao 1280x720 (HD) conforme project.godot
+static var quality_preset_index: int = 0 # 0=AUTO, 1=ALTO, 2=LEVE
+static var haptic_enabled: bool = true
 
 
 static func is_web() -> bool:
@@ -123,10 +131,56 @@ static func cycle_audio_preset(custom_path: String = SETTINGS_PATH) -> String:
 	return get_audio_preset_label()
 
 
+static func is_mobile_web_touch() -> bool:
+	if DisplayServer.is_touchscreen_available():
+		return true
+	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
+		return true
+	if OS.has_feature("web"):
+		var js_expr := "(() => { try { if (window.__acTouchState && window.__acTouchState.check()) return 1; if ((navigator.maxTouchPoints || 0) > 0 || (navigator.msMaxTouchPoints || 0) > 0 || ('ontouchstart' in window)) return 1; if (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(any-pointer: coarse)').matches || window.matchMedia('(hover: none) and (any-hover: none)').matches)) return 1; return 0; } catch (e) { return 0; } })()"
+		var res = JavaScriptBridge.eval(js_expr)
+		return int(res) == 1
+	return false
+
+
+static func get_quality_preset_label() -> String:
+	return str(QUALITY_PRESETS[clampi(quality_preset_index, 0, QUALITY_PRESETS.size() - 1)]["label"])
+
+
+static func is_low_perf_mode() -> bool:
+	var idx := clampi(quality_preset_index, 0, QUALITY_PRESETS.size() - 1)
+	if idx == 2:
+		return true
+	if idx == 1:
+		return false
+	return OS.has_feature("web") and is_mobile_web_touch()
+
+
+static func apply_quality_preset(idx: int, persist: bool = true, custom_path: String = SETTINGS_PATH) -> void:
+	quality_preset_index = clampi(idx, 0, QUALITY_PRESETS.size() - 1)
+	if persist:
+		save_audio_settings(custom_path)
+
+
+static func cycle_quality_preset(custom_path: String = SETTINGS_PATH) -> String:
+	var next_idx := (quality_preset_index + 1) % QUALITY_PRESETS.size()
+	apply_quality_preset(next_idx, true, custom_path)
+	return get_quality_preset_label()
+
+
+static func trigger_haptic(duration_ms: int = 12) -> void:
+	if not haptic_enabled or duration_ms <= 0:
+		return
+	if OS.has_feature("web") and is_mobile_web_touch():
+		JavaScriptBridge.eval("try { if (navigator && navigator.vibrate) navigator.vibrate(%d); } catch (e) {}" % clampi(duration_ms, 5, 45))
+
+
 static func save_audio_settings(custom_path: String = SETTINGS_PATH) -> bool:
 	var data := {
-		"version": 1,
+		"version": 2,
 		"audio_preset_index": clampi(audio_preset_index, 0, AUDIO_PRESETS.size() - 1),
+		"quality_preset_index": clampi(quality_preset_index, 0, QUALITY_PRESETS.size() - 1),
+		"haptic_enabled": haptic_enabled,
 	}
 	var json_text := JSON.stringify(data, "\t")
 	if json_text.is_empty():
@@ -160,14 +214,20 @@ static func load_audio_settings(custom_path: String = SETTINGS_PATH) -> bool:
 
 	if raw_text.is_empty():
 		apply_audio_preset(0, false)
+		quality_preset_index = 0
+		haptic_enabled = true
 		return false
 
 	var json := JSON.new()
 	if json.parse(raw_text) != OK or typeof(json.data) != TYPE_DICTIONARY:
 		apply_audio_preset(0, false)
+		quality_preset_index = 0
+		haptic_enabled = true
 		return false
 
 	var dict: Dictionary = json.data
 	var loaded_idx := clampi(int(dict.get("audio_preset_index", 0)), 0, AUDIO_PRESETS.size() - 1)
 	apply_audio_preset(loaded_idx, false)
+	quality_preset_index = clampi(int(dict.get("quality_preset_index", 0)), 0, QUALITY_PRESETS.size() - 1)
+	haptic_enabled = bool(dict.get("haptic_enabled", true))
 	return true

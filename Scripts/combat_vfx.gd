@@ -73,6 +73,19 @@ static func play_boss_victory_sfx(host: Node) -> void:
 	_play_one_shot(host, SFX_BOSS_VICTORY, -3.0, 1.0, 1.0)
 
 
+const MAX_ACTIVE_SFX: int = 8
+const MAX_ACTIVE_PARTICLES: int = 12
+
+static var _active_sfx: Array = []
+static var _active_particles: Array = []
+
+
+static func _prune_pool(pool: Array) -> void:
+	for i in range(pool.size() - 1, -1, -1):
+		if not is_instance_valid(pool[i]):
+			pool.remove_at(i)
+
+
 static func _play_one_shot(host: Node, stream: AudioStream, vol_db: float, min_pitch: float, max_pitch: float) -> void:
 	if host == null or not is_instance_valid(host) or not host.is_inside_tree() or stream == null:
 		return
@@ -80,11 +93,20 @@ static func _play_one_shot(host: Node, stream: AudioStream, vol_db: float, min_p
 	var parent := tree.current_scene if tree else null
 	if parent == null:
 		return
+	_prune_pool(_active_sfx)
+	if _active_sfx.size() >= MAX_ACTIVE_SFX:
+		var oldest = _active_sfx.pop_front()
+		if is_instance_valid(oldest):
+			oldest.stop()
+			oldest.queue_free()
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.volume_db = vol_db
 	player.pitch_scale = randf_range(min_pitch, max_pitch)
+	if AudioServer.get_bus_index("SFX") >= 0:
+		player.bus = "SFX"
 	parent.add_child(player)
+	_active_sfx.append(player)
 	player.finished.connect(player.queue_free)
 	player.play()
 
@@ -140,13 +162,19 @@ static func _spawn_particles(
 	var parent := tree.current_scene if tree else null
 	if parent == null:
 		return
+	_prune_pool(_active_particles)
+	var max_p := 6 if GameSettings.is_low_perf_mode() else MAX_ACTIVE_PARTICLES
+	if _active_particles.size() >= max_p:
+		var old_p = _active_particles.pop_front()
+		if is_instance_valid(old_p):
+			old_p.queue_free()
 	var p := CPUParticles2D.new()
 	p.global_position = world_pos
 	p.z_index = 14
 	p.emitting = false
 	p.one_shot = true
 	p.explosiveness = 0.92
-	p.amount = amount
+	p.amount = maxi(3, amount / 2) if GameSettings.is_low_perf_mode() else amount
 	p.lifetime = lifetime
 	p.direction = direction.normalized()
 	p.spread = spread
@@ -157,5 +185,6 @@ static func _spawn_particles(
 	p.scale_amount_max = scale_px * 1.4
 	p.color = color
 	parent.add_child(p)
+	_active_particles.append(p)
 	p.finished.connect(p.queue_free)
 	p.emitting = true

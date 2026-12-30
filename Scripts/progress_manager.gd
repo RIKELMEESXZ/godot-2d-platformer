@@ -19,7 +19,7 @@ const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
 const PROFILE_VERSION: int = 1
-const GAME_VERSION: String = "1.1.0"
+const GAME_VERSION: String = "1.15.0"
 const MAX_LIVES: int = 5
 const TOTAL_JOURNEY_CRYSTALS: int = 24
 const DEFAULT_STAGE_ID: String = "stage_1"

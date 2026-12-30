@@ -2,6 +2,7 @@ extends Control
 
 @onready var parallax_bg: ParallaxBackground = $ParallaxBackground
 @onready var audio_btn: Button = $UI/Center/Panel/Content/Grid/AudioBtn
+@onready var quality_btn: Button = $UI/Center/Panel/Content/Grid/QualityBtn
 @onready var fullscreen_btn: Button = $UI/Center/Panel/Content/Grid/FullscreenBtn
 @onready var window_size_btn: Button = $UI/Center/Panel/Content/Grid/WindowSizeBtn
 @onready var scale_mode_btn: Button = $UI/Center/Panel/Content/Grid/ScaleModeBtn
@@ -40,6 +41,9 @@ func _refresh_labels() -> void:
 	if audio_btn:
 		audio_btn.text = GameSettings.get_audio_preset_label()
 
+	if quality_btn:
+		quality_btn.text = GameSettings.get_quality_preset_label()
+
 	fullscreen_btn.text = "TELA CHEIA" if is_fs else "JANELA"
 
 	window_size_btn.text = "AUTO (WEB)" if is_web else GameSettings.get_current_window_preset_label()
@@ -56,6 +60,11 @@ func _on_audio_btn_pressed() -> void:
 	_refresh_labels()
 	if not GameSettings.is_audio_muted():
 		CombatVFX.play_crystal_sfx(self)
+
+
+func _on_quality_btn_pressed() -> void:
+	GameSettings.cycle_quality_preset()
+	_refresh_labels()
 
 
 func _on_fullscreen_btn_pressed() -> void:
