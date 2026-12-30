@@ -63,8 +63,8 @@ func _run() -> void:
 
 	# 1. Versao oficial sincronizada + zero arquivos orfaos de blocos/baus/poderes/Kyra
 	var cfg_ver := str(ProjectSettings.get_setting("application/config/version", ""))
-	_check(cfg_ver == "1.24.0" and GameProgress.GAME_VERSION == "1.24.0" and GameProgress.get_display_version() == "v1.24.0",
-		"Check 01a: Versao oficial v1.24.0 sincronizada entre project.godot e GameProgress")
+	_check(not cfg_ver.is_empty() and cfg_ver == GameProgress.GAME_VERSION and GameProgress.get_display_version() == "v" + cfg_ver,
+		"Check 01a: Versao oficial %s sincronizada entre project.godot e GameProgress" % GameProgress.get_display_version())
 	_check(
 		not FileAccess.file_exists("res://Scenes/crumbling_platform.tscn")
 		and not FileAccess.file_exists("res://Scripts/crumbling_platform.gd")
@@ -455,11 +455,11 @@ func _run() -> void:
 	await _goto("res://Scenes/titlescream.tscn", 4)
 	var dev_v := current_scene.find_child("DeveloperValue", true, false) as Label
 	var ver_v := current_scene.find_child("VersionValue", true, false) as Label
-	var cred_ok := dev_v != null and dev_v.text == "RK7 TTS" and ver_v != null and ver_v.text == "v1.24.0"
+	var cred_ok := dev_v != null and dev_v.text == "RK7 TTS" and ver_v != null and ver_v.text == GameProgress.get_display_version()
 	if win_sz.x == 1280 and do_capture:
 		await _save_shot("s24_credits.png")
 	_check(xmas_ok and has_cmds and has_exp_btn and cred_ok,
-		"Check 20: Fase de Natal (pulo 2x/4x), Menu com comandos + Exploracao e Creditos (RK7 TTS v1.24.0) OK")
+		"Check 20: Fase de Natal (pulo 2x/4x), Menu com comandos + Exploracao e Creditos (RK7 TTS %s) OK" % GameProgress.get_display_version())
 
 	# Limpar arquivos temporarios de teste
 	for tf: String in [tmp_save, tmp_settings, tmp_rank, tmp_exp]:
