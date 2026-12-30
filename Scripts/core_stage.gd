@@ -41,7 +41,14 @@ func _ready() -> void:
 	if pm:
 		pm.pause_journey_timer()
 		pm.unlock_world("world_3")
+		pm.set_active_world("world_3")
 		pm.stage_coins_earned = 0
+		if pm.is_practice_mode():
+			local_lives = GameProgress.MAX_LIVES
+		else:
+			if stage_index <= 1 or pm.get_world_lives("world_3") <= 0:
+				pm.reset_world_lives("world_3")
+			local_lives = pm.get_world_lives("world_3")
 		if not pm.coins_changed.is_connected(_on_coins_changed):
 			pm.coins_changed.connect(_on_coins_changed)
 		if not pm.wallet_changed.is_connected(_on_coins_changed):
@@ -113,8 +120,20 @@ func handle_special_stage_death(body: Node, source_pos: Vector2 = Vector2.INF) -
 		if pm:
 			pm.is_player_grown = false
 		return
-	local_lives = maxi(1, local_lives - 1) if local_lives > 1 else 5
+	local_lives = maxi(0, local_lives - 1)
+	var pm := GameProgress.ensure(get_tree())
+	if pm and not pm.is_practice_mode():
+		pm.set_world_lives("world_3", local_lives)
 	_update_hud()
+	if local_lives <= 0:
+		if pm and pm.is_practice_mode():
+			pm.exit_practice_mode()
+			get_tree().call_deferred("change_scene_to_file", "res://Scenes/stage_select.tscn")
+		elif pm:
+			pm.trigger_world_gameover("world_3", true)
+		else:
+			get_tree().call_deferred("change_scene_to_file", "res://Scenes/gameover.tscn")
+		return
 	if is_instance_valid(body) and body.has_method("respawn_at"):
 		body.call_deferred("respawn_at", _respawn_pos)
 

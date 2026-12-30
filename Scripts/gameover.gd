@@ -13,24 +13,28 @@ const AUTO_RESTART_DELAY: float = 2.2
 var _countdown: float = AUTO_RESTART_DELAY
 var _restarting: bool = false
 var auto_restart_enabled: bool = true
+var _target_world_id: String = "world_1"
 
 
 func _ready() -> void:
 	get_tree().paused = false
 	var pm := GameProgress.ensure(get_tree())
-	if pm and hero_sprite:
-		CustomizationCatalog.apply_skin_to_canvas_item(hero_sprite, pm.selected_skin_id)
+	if pm:
+		_target_world_id = pm.last_gameover_world_id if GameProgress.WORLD_FIRST_STAGES.has(pm.last_gameover_world_id) else "world_1"
+		if hero_sprite:
+			CustomizationCatalog.apply_skin_to_canvas_item(hero_sprite, pm.selected_skin_id)
 	if anim_player and anim_player.has_animation("fade_in"):
 		anim_player.play("fade_in")
 	if hero_anim and hero_anim.has_animation("death"):
 		hero_anim.play("death")
 	if OS.has_feature("web") and quit_btn:
 		quit_btn.visible = false
-	# Nova regra oficial (Etapa 25): Game Over nunca permite continuar na fase em que perdeu a ultima vida
+	# Regra oficial v1.25.2: Game Over nunca continua na fase da ultima morte; reinicia na Fase 1 do mundo atual
 	if retry_stage3_btn:
 		retry_stage3_btn.visible = false
 	if restart_btn:
-		restart_btn.text = "REINICIAR AGORA (FASE 1)"
+		var w_num := _target_world_id.replace("world_", "")
+		restart_btn.text = "REINICIAR AGORA (MUNDO %s - FASE 1)" % w_num
 		restart_btn.grab_focus()
 	_update_countdown_label()
 
@@ -48,7 +52,9 @@ func _update_countdown_label() -> void:
 	if message_lbl == null:
 		return
 	var secs := maxi(1, int(ceil(_countdown)))
-	message_lbl.text = "REINICIANDO EM FASE 1 - CAVERNA AZUL (%dS)..." % secs
+	var pm := GameProgress.current
+	var w_lbl := pm.get_world_stage1_label(_target_world_id) if pm else "MUNDO 1 - FASE 1 (CAVERNA AZUL)"
+	message_lbl.text = "REINICIANDO EM %s (%dS)..." % [w_lbl, secs]
 
 
 func _trigger_campaign_restart() -> void:
@@ -59,7 +65,7 @@ func _trigger_campaign_restart() -> void:
 	var target_scene := "res://Scenes/Main.tscn"
 	var pm := GameProgress.ensure(get_tree())
 	if pm:
-		target_scene = pm.start_new_journey()
+		target_scene = pm.restart_world_after_gameover(_target_world_id)
 	get_tree().change_scene_to_file(target_scene)
 
 

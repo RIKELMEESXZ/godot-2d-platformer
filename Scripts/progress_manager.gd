@@ -24,11 +24,26 @@ const PROFILE_TMP_PATH: String = "user://player_profile.tmp"
 const WEB_PROFILE_KEY: String = "android_cavern_profile_v1"
 
 const SAVE_VERSION: int = 1
-const PROFILE_VERSION: int = 2
-const GAME_VERSION: String = "1.25.1"
+const PROFILE_VERSION: int = 3
+const GAME_VERSION: String = "1.25.2"
 const MAX_LIVES: int = 5
 const COINS_PER_EXTRA_LIFE: int = 100
 const COINS_FOR_GROWTH: int = 15
+const DEV_COIN_GRANT_AMOUNT: int = 5000
+
+const WORLD_FIRST_STAGES: Dictionary = {
+	"world_1": "res://Scenes/Main.tscn",
+	"world_2": "res://Scenes/world2_stage1.tscn",
+	"world_3": "res://Scenes/world3_stage1.tscn",
+	"world_4": "res://Scenes/world4_stage1.tscn",
+}
+
+const WORLD_STAGE1_LABELS: Dictionary = {
+	"world_1": "MUNDO 1 - FASE 1 (CAVERNA AZUL)",
+	"world_2": "MUNDO 2 - FASE 1 (CRATERAS DA LUA)",
+	"world_3": "MUNDO 3 - FASE 1 (CAVERNAS DE LAVA)",
+	"world_4": "MUNDO 4 - FASE 1 (RECIFE SUBMERSO)",
+}
 
 
 static func get_display_version() -> String:
@@ -129,6 +144,18 @@ var owned_mascots: Array[String] = ["kyra"]
 var selected_mascot_id: String = "none"
 var secrets_found: Array[String] = []
 var best_boss_rematch_ms: int = 0
+var dev_grant_redeemed: bool = false
+var dev_grant_nonce: String = ""
+
+# Controle de mundo ativo, Game Over por mundo e modo CHEFE+
+var active_world_id: String = "world_1"
+var last_gameover_world_id: String = "world_1"
+var world_lives: Dictionary = {
+	"world_2": MAX_LIVES,
+	"world_3": MAX_LIVES,
+	"world_4": MAX_LIVES,
+}
+var boss_plus_active: bool = false
 
 # Isolamento de Modo Treino / Selecao de Fases / Revanche do Chefe (nunca altera save/ranking da campanha)
 var practice_mode: String = ""
@@ -175,6 +202,10 @@ static func ensure(tree: SceneTree = null) -> GameProgress:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var tree := get_tree()
+	if tree != null:
+		# Impedir encerramento nativo imediato ao pressionar o botao Voltar no Android
+		tree.quit_on_go_back = false
 	GameSettings.load_audio_settings()
 	load_profile()
 	load_progress()
@@ -193,11 +224,68 @@ func _notification(what: int) -> void:
 				if pm_node != null and pm_node.has_method("pause_game"):
 					pm_node.call_deferred("pause_game")
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		# Botao/gesto Voltar nativo do Android mapeado para ui_cancel (voltar menu ou pausar gameplay)
-		var ev := InputEventAction.new()
-		ev.action = "ui_cancel"
-		ev.pressed = true
-		Input.parse_input_event(ev)
+		# Botao/gesto Voltar nativo do Android tratado por tela sem encerrar o jogo acidentalmente
+		handle_android_back_request()
+
+
+func handle_android_back_request() -> String:
+	var tree := get_tree()
+	if tree == null:
+		return "no_tree"
+	# Bloquear encerramento ou navegacao durante transicoes de portal/fase
+	if PortalTransition.current != null and PortalTransition.current.is_transitioning:
+		return "blocked_transition"
+	var scene := tree.current_scene
+	if scene == null:
+		return "no_scene"
+
+	# 1. Menu Principal ou telas com manipulador dedicado de Voltar (ex.: Creditos com modal dev)
+	if scene.has_method("handle_back_request"):
+		var res = scene.call("handle_back_request")
+		return str(res) if res != null else "handled_custom"
+
+	# 2. Telas de jogo com PauseMenu (fases, arenas, natal, procedural, desafios)
+	var pause_menu := scene.get_node_or_null("PauseMenu")
+	if pause_menu != null and pause_menu.has_method("toggle_pause"):
+		# Se houver overlay de vitoria aberto na fase de Natal, voltar ao menu principal
+		var xmas_victory := scene.get_node_or_null("ChristmasHUD/VictoryOverlay")
+		if xmas_victory != null and xmas_victory.visible:
+			tree.paused = false
+			tree.change_scene_to_file("res://Scenes/MainMenu.tscn")
+			return "back_from_christmas_victory"
+		if tree.paused:
+			if pause_menu.has_method("resume_game"):
+				pause_menu.resume_game()
+			else:
+				pause_menu.toggle_pause()
+			return "resumed_from_pause"
+		else:
+			if pause_menu.has_method("pause_game"):
+				pause_menu.pause_game()
+			else:
+				pause_menu.toggle_pause()
+			return "opened_pause"
+
+	# 3. Submenus (Loja, Opcoes, Creditos, Ranking, Exploracao, Desafios, Mundos)
+	if scene.has_method("_on_back_btn_pressed"):
+		scene.call("_on_back_btn_pressed")
+		return "back_to_previous_menu"
+
+	# 4. Telas finais (Game Over / Jornada Concluida)
+	if scene.has_method("_on_menu_btn_pressed"):
+		scene.call("_on_menu_btn_pressed")
+		return "back_to_main_menu"
+
+	tree.paused = false
+	tree.change_scene_to_file("res://Scenes/MainMenu.tscn")
+	return "fallback_main_menu"
+
+
+func save_all_before_exit() -> void:
+	pause_journey_timer()
+	save_profile()
+	save_progress()
+	GameSettings.save_audio_settings()
 
 
 func _process(_delta: float) -> void:
@@ -251,6 +339,15 @@ static func format_time_short_ms(total_ms: int) -> String:
 	var mins := total_ms / 60000
 	var secs := (total_ms % 60000) / 1000
 	return "%02d:%02d" % [mins, secs]
+
+
+static func format_time_tenths_ms(total_ms: int) -> String:
+	if total_ms < 0:
+		return "--:--.-"
+	var mins := total_ms / 60000
+	var secs := (total_ms % 60000) / 1000
+	var tenths := (total_ms % 1000) / 100
+	return "%02d:%02d.%d" % [mins, secs, tenths]
 
 
 func get_stage_time_ms(stage_id: String) -> int:
@@ -358,9 +455,65 @@ func is_boss_rematch_active() -> bool:
 	return practice_mode == "boss_rematch"
 
 
+func is_boss_plus_active() -> bool:
+	return boss_plus_active
+
+
+func set_boss_plus_active(enabled: bool) -> void:
+	boss_plus_active = enabled
+
+
+func is_world_boss_defeated(world_id: String) -> bool:
+	match world_id:
+		"world_1":
+			return is_achievement_unlocked("sanctuary_victor")
+		"world_2":
+			return is_world_stage_completed("world_2_boss")
+		"world_3":
+			return is_world_stage_completed("world_3_boss")
+		"world_4":
+			return is_world_stage_completed("world_4_boss")
+		_:
+			return false
+
+
+func set_active_world(world_id: String) -> void:
+	if WORLD_FIRST_STAGES.has(world_id):
+		active_world_id = world_id
+
+
+func get_world_first_stage_scene(world_id: String) -> String:
+	return str(WORLD_FIRST_STAGES.get(world_id, "res://Scenes/Main.tscn"))
+
+
+func get_world_stage1_label(world_id: String) -> String:
+	return str(WORLD_STAGE1_LABELS.get(world_id, WORLD_STAGE1_LABELS["world_1"]))
+
+
+func get_world_lives(world_id: String) -> int:
+	if world_id == "world_1":
+		return lives
+	return clampi(int(world_lives.get(world_id, MAX_LIVES)), 0, MAX_LIVES)
+
+
+func set_world_lives(world_id: String, value: int) -> void:
+	var clamped := clampi(value, 0, MAX_LIVES)
+	if world_id == "world_1":
+		lives = clamped
+		lives_changed.emit(lives)
+		return
+	world_lives[world_id] = clamped
+	lives_changed.emit(clamped)
+
+
+func reset_world_lives(world_id: String) -> void:
+	set_world_lives(world_id, MAX_LIVES)
+
+
 func start_practice_stage(stage_id: String) -> String:
 	if not STAGES.has(stage_id):
 		return ""
+	boss_plus_active = false
 	practice_mode = "stage_select"
 	var stage_data: Dictionary = STAGES[stage_id]
 	lives = MAX_LIVES
@@ -378,6 +531,7 @@ func start_practice_stage(stage_id: String) -> String:
 func start_practice_world_stage(world_id: String, stage_key: String, scene_path: String) -> String:
 	if world_id == "world_1" and STAGES.has(stage_key):
 		return start_practice_stage(stage_key)
+	boss_plus_active = false
 	practice_mode = "stage_select"
 	lives = MAX_LIVES
 	_death_locked = false
@@ -387,8 +541,9 @@ func start_practice_world_stage(world_id: String, stage_key: String, scene_path:
 	return scene_path
 
 
-func start_boss_rematch(world_id: String = "world_1") -> String:
+func start_boss_rematch(world_id: String = "world_1", enable_boss_plus: bool = false) -> String:
 	practice_mode = "boss_rematch"
+	boss_plus_active = enable_boss_plus
 	lives = MAX_LIVES
 	_death_locked = false
 	_timer_running = false
@@ -429,6 +584,7 @@ func get_boss_rematch_best_ms(world_id: String = "world_1") -> int:
 
 
 func exit_practice_mode() -> void:
+	boss_plus_active = false
 	if practice_mode.is_empty():
 		return
 	practice_mode = ""
@@ -587,6 +743,9 @@ func reset_in_memory() -> void:
 
 func start_new_journey() -> String:
 	practice_mode = ""
+	boss_plus_active = false
+	active_world_id = "world_1"
+	last_gameover_world_id = "world_1"
 	reset_in_memory()
 	clear_save_file()
 	resume_journey_timer()
@@ -598,6 +757,8 @@ func start_new_journey() -> String:
 
 func continue_journey() -> String:
 	practice_mode = ""
+	boss_plus_active = false
+	active_world_id = "world_1"
 	_death_locked = false
 	if not has_valid_save():
 		return start_new_journey()
@@ -610,6 +771,92 @@ func continue_journey() -> String:
 	lives_changed.emit(lives)
 	crystals_changed.emit(collected_crystals.size())
 	return STAGES[current_stage_id]["scene_path"]
+
+
+func trigger_world_gameover(world_id: String, defer_scene_change: bool = true) -> void:
+	var target_world := world_id if WORLD_FIRST_STAGES.has(world_id) else "world_1"
+	active_world_id = target_world
+	last_gameover_world_id = target_world
+	boss_plus_active = false
+	pause_journey_timer()
+
+	# Zerar apenas estado temporario da tentativa (vidas, crescimento, energia/evolucao temporaria do mascote)
+	# Preservar integralmente carteira permanente, skins, mascotes, mundos desbloqueados, conquistas e recordes!
+	coins = 0
+	stage_coins_earned = 0
+	is_player_grown = false
+	kyra_energy = 35.0
+	kyra_evolved = false
+	kyra_evolution_coins = 0
+
+	if target_world == "world_1":
+		lives = 0
+		last_gameover_stage_id = current_stage_id
+		_saved_stage_times_before_gameover = {}
+		_saved_crystals_before_gameover = []
+		last_completed_run = {}
+		_timer_finished = true
+		clear_save_file()
+	else:
+		world_lives[target_world] = 0
+
+	save_profile()
+	lives_changed.emit(0)
+	if defer_scene_change and get_tree() != null:
+		get_tree().call_deferred("change_scene_to_file", "res://Scenes/gameover.tscn")
+
+
+func restart_world_after_gameover(world_id: String = "") -> String:
+	var target_world := world_id if WORLD_FIRST_STAGES.has(world_id) else last_gameover_world_id
+	if not WORLD_FIRST_STAGES.has(target_world):
+		target_world = "world_1"
+	practice_mode = ""
+	boss_plus_active = false
+	active_world_id = target_world
+	_death_locked = false
+
+	if target_world == "world_1":
+		return start_new_journey()
+
+	# Mundos 2, 3 e 4: reinicia na Fase 1 do mundo atual com 5 vidas e tentativa limpa, preservando perfil e carteira
+	world_lives[target_world] = MAX_LIVES
+	coins = 0
+	stage_coins_earned = 0
+	is_player_grown = false
+	kyra_energy = 35.0
+	kyra_evolved = false
+	kyra_evolution_coins = 0
+	save_profile()
+	lives_changed.emit(MAX_LIVES)
+	return get_world_first_stage_scene(target_world)
+
+
+func redeem_dev_coin_grant(raw_token: String, override_pub_pem: String = "") -> Dictionary:
+	if player_id.is_empty():
+		player_id = generate_uuid_v4()
+		save_profile()
+	if dev_grant_redeemed:
+		return {"ok": false, "reason": "already_redeemed", "error": "AUTORIZAÇÃO JÁ RESGATADA NESTE PERFIL."}
+	var check := DevAuthorization.verify_token(raw_token, player_id, override_pub_pem)
+	if not bool(check.get("valid", false)):
+		return {
+			"ok": false,
+			"reason": str(check.get("reason", "invalid")),
+			"error": str(check.get("error", "CÓDIGO DE AUTORIZAÇÃO INVÁLIDO.")),
+		}
+	var grant_amount := clampi(int(check.get("amount", DEV_COIN_GRANT_AMOUNT)), 1, DEV_COIN_GRANT_AMOUNT)
+	coin_wallet += grant_amount
+	total_coins_lifetime += grant_amount
+	dev_grant_redeemed = true
+	dev_grant_nonce = str(check.get("nonce", ""))
+	save_profile()
+	wallet_changed.emit(coin_wallet)
+	return {
+		"ok": true,
+		"amount": grant_amount,
+		"wallet": coin_wallet,
+		"nonce": dev_grant_nonce,
+	}
 
 
 func is_crystal_collected(crystal_id: String) -> bool:
@@ -984,21 +1231,9 @@ func handle_player_death(player: Node, source_pos: Vector2 = Vector2.INF, allow_
 			call_deferred("_unlock_death")
 			get_tree().call_deferred("change_scene_to_file", "res://Scenes/stage_select.tscn")
 			return true
-		# Game Over encerra a tentativa, NUNCA registra ranking e reinicia campanha na Fase 1 preservando carteira/loja
-		pause_journey_timer()
-		last_gameover_stage_id = current_stage_id
-		_saved_stage_times_before_gameover = {}
-		_saved_crystals_before_gameover = []
-		last_completed_run = {}
-		_timer_finished = true
-		kyra_energy = 35.0
-		kyra_evolved = false
-		kyra_evolution_coins = 0
-		is_player_grown = false
-		clear_save_file()
-		save_profile()
+		# Game Over no Mundo 1: encerra tentativa, NUNCA registra ranking e reinicia em Mundo 1 - Fase 1 preservando carteira/loja
+		trigger_world_gameover("world_1", true)
 		call_deferred("_unlock_death")
-		get_tree().call_deferred("change_scene_to_file", "res://Scenes/gameover.tscn")
 
 	return true
 
@@ -1185,6 +1420,8 @@ func save_profile(custom_path: String = PROFILE_PATH) -> bool:
 		"selected_mascot_id": selected_mascot_id,
 		"secrets_found": secrets_found.duplicate(),
 		"best_boss_rematch_ms": maxi(0, best_boss_rematch_ms),
+		"dev_grant_redeemed": dev_grant_redeemed,
+		"dev_grant_nonce": dev_grant_nonce,
 	}
 	var json_text := JSON.stringify(data, "\t")
 	if json_text.is_empty():
@@ -1295,6 +1532,8 @@ func load_profile(custom_path: String = PROFILE_PATH) -> bool:
 		selected_mascot_id = "none"
 	else:
 		selected_mascot_id = loaded_mascot if (loaded_mascot in owned_mascots) else "none"
+	dev_grant_redeemed = bool(dict.get("dev_grant_redeemed", false))
+	dev_grant_nonce = str(dict.get("dev_grant_nonce", "")).strip_edges()
 	return true
 
 

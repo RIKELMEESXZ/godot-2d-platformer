@@ -502,7 +502,7 @@ clip_text = true
 [node name="MobileLine" type="Label" parent="UI/CommandsMargin/CommandsPanel/CommandsVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.24, 0.86, 0.52, 1)
-text = "CELULAR: DIRECIONAL 4 DIREÇÕES | ESPADA ATACAR | ESCUDO DEFENDER | PULO SALTAR | DASH AVANÇAR"
+text = "CELULAR: D-PAD 8 DIREÇÕES | ESPADA ATACAR | ESCUDO DEFENDER | PULO SALTAR | DASH AVANÇAR"
 horizontal_alignment = 1
 clip_text = true
 
@@ -569,6 +569,69 @@ custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 text = "CANCELAR"
 
+[node name="ExitConfirmOverlay" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="ExitConfirmOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.09, 0.78)
+
+[node name="Center" type="CenterContainer" parent="ExitConfirmOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="ExitConfirmOverlay/Center"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="ExitConfirmOverlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="ExitConfirmOverlay/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.443137, 0.521569, 1)
+theme_override_fonts/font = ExtResource("3_flarge")
+theme_override_font_sizes/font_size = 16
+text = "DESEJA SAIR DO JOGO?"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="ExitConfirmOverlay/Center/Panel/Content"]
+layout_mode = 2
+text = "SEUS DADOS, CARTEIRA E PROGRESSO SERÃO SALVOS ANTES DE SAIR."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="ExitConfirmOverlay/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ExitYesBtn" type="Button" parent="ExitConfirmOverlay/Center/Panel/Content/Actions"]
+custom_minimum_size = Vector2(108, 0)
+layout_mode = 2
+text = "SIM"
+
+[node name="ExitNoBtn" type="Button" parent="ExitConfirmOverlay/Center/Panel/Content/Actions"]
+custom_minimum_size = Vector2(108, 0)
+layout_mode = 2
+text = "NÃO"
+
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
 &"": SubResource("AnimationLibrary_nf7l7")
@@ -589,3 +652,5 @@ autoplay = "reveal"
 [connection signal="pressed" from="UI/Margin/Layout/MenuPanel/MenuButtons/sair_btn" to="." method="_on_sair_btn_pressed"]
 [connection signal="pressed" from="ConfirmNewGameOverlay/Center/Panel/Content/Actions/ConfirmYesBtn" to="." method="_on_confirm_yes_btn_pressed"]
 [connection signal="pressed" from="ConfirmNewGameOverlay/Center/Panel/Content/Actions/ConfirmNoBtn" to="." method="_on_confirm_no_btn_pressed"]
+[connection signal="pressed" from="ExitConfirmOverlay/Center/Panel/Content/Actions/ExitYesBtn" to="." method="_on_exit_yes_btn_pressed"]
+[connection signal="pressed" from="ExitConfirmOverlay/Center/Panel/Content/Actions/ExitNoBtn" to="." method="_on_exit_no_btn_pressed"]

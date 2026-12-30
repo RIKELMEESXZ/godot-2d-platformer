@@ -31,8 +31,16 @@ func _ready() -> void:
 	if pm:
 		pm.pause_journey_timer()
 		pm.unlock_world("world_3")
+		pm.set_active_world("world_3")
+		if pm.is_practice_mode():
+			local_lives = GameProgress.MAX_LIVES
+		else:
+			if pm.get_world_lives("world_3") <= 0:
+				pm.reset_world_lives("world_3")
+			local_lives = pm.get_world_lives("world_3")
 	if boss and boss_hud:
 		boss_hud.bind_boss(boss)
+		BossPlusController.attach_if_enabled(self, boss, boss_hud)
 	if boss and not boss.boss_defeated.is_connected(_on_boss_defeated):
 		boss.boss_defeated.connect(_on_boss_defeated)
 
@@ -44,21 +52,38 @@ func _process(delta: float) -> void:
 		handle_special_stage_death(player)
 
 
-func handle_special_stage_death(body: Node) -> void:
+func handle_special_stage_death(body: Node, source_pos: Vector2 = Vector2.INF) -> void:
 	if _victory_started:
 		return
 	if is_instance_valid(body) and body.has_method("is_invulnerable") and body.is_invulnerable():
 		return
+	if source_pos != Vector2.INF and is_instance_valid(body) and body.has_method("is_shield_blocking_from"):
+		if body.is_shield_blocking_from(source_pos):
+			body.on_shield_blocked()
+			return
+	var active_pet := get_tree().get_first_node_in_group("kyra_pet")
+	if is_instance_valid(active_pet) and active_pet.has_method("try_mantle_absorb"):
+		if active_pet.try_mantle_absorb():
+			if is_instance_valid(body) and body.has_method("grant_brief_invuln"):
+				body.grant_brief_invuln(0.55)
+			return
+	if is_instance_valid(body) and body.has_method("absorb_hit_with_growth") and body.get("is_grown") == true:
+		body.absorb_hit_with_growth()
+		return
 	var pm := GameProgress.ensure(get_tree())
-	var is_rematch := pm != null and pm.is_boss_rematch_active()
-	if is_rematch:
-		local_lives -= 1
-		if local_lives <= 0:
+	var is_rematch := pm != null and pm.is_practice_mode()
+	local_lives = maxi(0, local_lives - 1)
+	if pm and not is_rematch:
+		pm.set_world_lives("world_3", local_lives)
+	if local_lives <= 0:
+		if is_rematch:
 			pm.exit_practice_mode()
 			get_tree().call_deferred("change_scene_to_file", "res://Scenes/stage_select.tscn")
-			return
-	else:
-		local_lives = maxi(1, local_lives - 1) if local_lives > 1 else 5
+		elif pm:
+			pm.trigger_world_gameover("world_3", true)
+		else:
+			get_tree().call_deferred("change_scene_to_file", "res://Scenes/gameover.tscn")
+		return
 	if is_instance_valid(body) and body.has_method("respawn_at"):
 		body.call_deferred("respawn_at", ARENA_SPAWN)
 

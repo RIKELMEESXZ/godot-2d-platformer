@@ -18,6 +18,9 @@ const CLASSIC_2D_HERO_TEX: Texture2D = preload("res://pastas/player/android/andr
 @onready var confirm_overlay: Control = $ConfirmNewGameOverlay
 @onready var confirm_yes_btn: Button = $ConfirmNewGameOverlay/Center/Panel/Content/Actions/ConfirmYesBtn
 @onready var confirm_no_btn: Button = $ConfirmNewGameOverlay/Center/Panel/Content/Actions/ConfirmNoBtn
+@onready var exit_confirm_overlay: Control = get_node_or_null("ExitConfirmOverlay")
+@onready var exit_yes_btn: Button = get_node_or_null("ExitConfirmOverlay/Center/Panel/Content/Actions/ExitYesBtn")
+@onready var exit_no_btn: Button = get_node_or_null("ExitConfirmOverlay/Center/Panel/Content/Actions/ExitNoBtn")
 
 var _time: float = 0.0
 
@@ -26,6 +29,7 @@ func _ready() -> void:
 	get_tree().paused = false
 	var pm := GameProgress.ensure(get_tree())
 	if pm:
+		pm.set_boss_plus_active(false)
 		if pm.is_practice_mode():
 			pm.exit_practice_mode()
 		pm.pause_journey_timer()
@@ -40,6 +44,8 @@ func _ready() -> void:
 		hero_anim.play("idle")
 	if confirm_overlay:
 		confirm_overlay.visible = false
+	if exit_confirm_overlay:
+		exit_confirm_overlay.visible = false
 	if OS.has_feature("web"):
 		if sair_btn:
 			sair_btn.visible = false
@@ -60,9 +66,45 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if confirm_overlay and confirm_overlay.visible and event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
+		handle_back_request()
+
+
+func handle_back_request() -> String:
+	if confirm_overlay and confirm_overlay.visible:
 		_on_confirm_no_btn_pressed()
+		return "closed_new_game_confirm"
+	if exit_confirm_overlay and exit_confirm_overlay.visible:
+		_on_exit_no_btn_pressed()
+		return "closed_exit_confirm"
+	if OS.has_feature("web"):
+		return "ignored_web_menu"
+	_open_exit_confirm()
+	return "opened_exit_confirm"
+
+
+func _open_exit_confirm() -> void:
+	if exit_confirm_overlay:
+		exit_confirm_overlay.visible = true
+		if exit_no_btn:
+			exit_no_btn.grab_focus()
+
+
+func _on_exit_yes_btn_pressed() -> void:
+	GameSettings.trigger_haptic_event("menu")
+	var pm := GameProgress.ensure(get_tree())
+	if pm:
+		pm.save_all_before_exit()
+	get_tree().quit()
+
+
+func _on_exit_no_btn_pressed() -> void:
+	GameSettings.trigger_haptic_event("menu")
+	if exit_confirm_overlay:
+		exit_confirm_overlay.visible = false
+	if start_btn:
+		start_btn.grab_focus()
 
 
 func _refresh_save_buttons() -> void:
@@ -191,4 +233,7 @@ func _on_creditos_btn_pressed() -> void:
 
 func _on_sair_btn_pressed() -> void:
 	GameSettings.trigger_haptic_event("menu")
-	get_tree().quit()
+	if exit_confirm_overlay:
+		_open_exit_confirm()
+	else:
+		_on_exit_yes_btn_pressed()
